@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" class="qg-daylight" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>QirvoGlow — Quran &amp; Dua</title>
+    <meta name="description" content="Read the Quran in light. Calm, offline-first Quran reader with glowing word-by-word follow, 11 languages, tafsir, audio reciters, prayer times, Qibla, Fajr alarm, adhkar, dhikr counter, 99 Names, and hadith." />
+    <meta property="og:title" content="QirvoGlow — Quran &amp; Dua" />
+    <meta property="og:description" content="Read the Quran in light. A serene, emerald-and-gold Quran &amp; daily worship companion." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#041410" />
+    <style>
+      /* Critical first paint (Sheikh 2026-12-21): the opening animation
+         is dark emerald in EVERY theme. Paint that background inline,
+         before any bundle/CSS/font loads, so a Day Light default can
+         never flash a white screen before the animation appears. */
+      html, body { margin: 0; background: #041410; }
+      #qg-boot {
+        position: fixed; inset: 0; z-index: 9999; overflow: hidden;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(ellipse at 50% 48%, #0a2d22 0%, #041410 56%, #020806 100%);
+        color: #f2d89d; font-family: Georgia, 'Times New Roman', serif;
+      }
+      /* Exact first frame of the real opening (Sheikh video 2026-12-21):
+         same stage/book size/position/emblem as OpeningSplash, so cold
+         start looks like the animation itself, never a flat placeholder. */
+      #qg-boot .qg-boot-stage { position: relative; width: 360px; height: 320px; display: flex; align-items: center; justify-content: center; flex: none; }
+      #qg-boot .qg-boot-wrap { position: relative; margin-top: 96px; width: 344px; height: 198px; display: flex; align-items: center; justify-content: center; animation: qgBootArrive 1100ms cubic-bezier(0.16,1,0.3,1) both; }
+      @keyframes qgBootArrive { 0% { opacity: 0; transform: translateY(46px) scale(0.72); filter: blur(6px); } 55% { opacity: 1; filter: blur(0); } 75% { transform: translateY(-7px) scale(1.04); } 100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); } }
+      #qg-boot .qg-boot-glow { position: absolute; inset: -24px; border-radius: 9999px; opacity: .25; background: radial-gradient(ellipse, rgba(94,242,165,0.34), rgba(216,178,104,0.16) 45%, transparent 72%); filter: blur(14px); pointer-events: none; }
+      #qg-boot .qg-boot-book {
+        position: relative; width: 168px; height: 188px; border-radius: 0 8px 8px 0; overflow: hidden;
+        border: 1px solid rgba(216,178,104,.6);
+        background: linear-gradient(135deg, #0b3a2b, #051c15);
+        box-shadow: 0 10px 28px rgba(0,0,0,.65);
+      }
+      #qg-boot .qg-boot-spine { position: relative; z-index: 2; width: 6px; height: 190px; margin-right: -3px; border-radius: 9999px; background: linear-gradient(180deg, #5ef2a5 0%, #d8b268 45%, #8c6623 100%); box-shadow: 0 0 8px rgba(216,178,104,0.45); }
+      #qg-boot .qg-boot-cover { height: 100%; width: 100%; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, rgba(216,178,104,0.20), transparent 62%); }
+      #qg-boot .qg-boot-frame1 { position: absolute; inset: 7px; border-radius: 5px; border: 1.4px solid rgba(216,178,104,0.75); pointer-events: none; }
+      #qg-boot .qg-boot-frame2 { position: absolute; inset: 11px; border-radius: 4px; border: 0.7px solid rgba(216,178,104,0.45); pointer-events: none; }
+      #qg-boot .qg-boot-emblem { width: 104px; height: 104px; filter: drop-shadow(0 0 10px rgba(216,178,104,0.55)); }
+      #qg-boot .qg-boot-arabic { margin-top: 8px; font-size: 23px; font-weight: 700; line-height: 1.5; color: #f2d89d; text-shadow: 0 0 12px rgba(216,178,104,0.7); }
+      #qg-boot .qg-boot-skip { position: fixed; bottom: 32px; right: 24px; padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: 9999px; border: 1px solid rgba(216,178,104,.6); color: #f2d89d; background: rgba(255,255,255,.1); cursor: pointer; z-index: 10; font-family: inherit; }
+    </style>
+    <script>
+      // Pre-paint theme: fresh installs default to Day Light;
+      // a theme the user chose later is applied before first paint.
+      // Theme-color stays the opening emerald so no white flash.
+      window.__qgBootAt = performance.now();
+      try {
+        var s = JSON.parse(localStorage.getItem('qg_settings_v1') || '{}');
+        window.__qgBootLang = s.language || 'en';
+        var t = ['dark', 'amoled', 'light', 'daylight'].indexOf(s.theme) >= 0 ? s.theme : 'daylight';
+        var h = document.documentElement;
+        h.setAttribute('data-theme', t === 'daylight' ? 'light' : t);
+        h.classList.toggle('qg-daylight', t === 'daylight');
+        h.classList.toggle('dark', t === 'dark' || t === 'amoled');
+        h.style.backgroundColor = { dark: '#041410', amoled: '#000000', light: '#f6f2e8', daylight: '#ffffff' }[t];
+      } catch (e) {}
+    </script>
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="QirvoGlow" />
+    <link rel="preload" as="image" href="/reader-banner.jpg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Fonts load async: a slow/offline font fetch must never hold
+         back the first paint of the opening animation. -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'"
+    />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Playfair+Display:wght@700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Static first frame of the opening animation; React replaces
+           this the moment the real animation mounts. -->
+      <div id="qg-boot" aria-hidden="true">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.06;pointer-events:none" aria-hidden="true"><defs><pattern id="qg-boot-geo" width="72" height="72" patternUnits="userSpaceOnUse"><rect x="18" y="18" width="36" height="36" fill="none" stroke="#d8b268" stroke-width="0.7"/><rect x="18" y="18" width="36" height="36" fill="none" stroke="#d8b268" stroke-width="0.7" transform="rotate(45 36 36)"/></pattern></defs><rect width="100%" height="100%" fill="url(#qg-boot-geo)"/></svg>
+        <div class="qg-boot-stage"><div class="qg-boot-wrap"><div class="qg-boot-glow"></div><div class="qg-boot-spine"></div><div class="qg-boot-book"><div class="qg-boot-cover"><div class="qg-boot-frame1"></div><div class="qg-boot-frame2"></div><svg viewBox="0 0 100 100" class="qg-boot-emblem" fill="none" aria-label="Quran emblem"><rect x="24" y="24" width="52" height="52" stroke="#d8b268" stroke-width="2"/><rect x="24" y="24" width="52" height="52" stroke="#d8b268" stroke-width="2" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="25" stroke="#f2d89d" stroke-width="1.6" fill="rgba(4,20,16,0.55)"/><circle cx="50" cy="50" r="20.5" stroke="rgba(216,178,104,0.6)" stroke-width="0.8"/><g stroke="#5ef2a5" stroke-width="1.7" stroke-linecap="round" opacity="0.95"><path d="M50 30 L50 38"/><path d="M38 34 L42 41"/><path d="M62 34 L58 41"/><path d="M31 43 L38 46"/><path d="M69 43 L62 46"/></g><circle cx="50" cy="42" r="4.5" fill="#5ef2a5"/><circle cx="50" cy="42" r="8" fill="rgba(94,242,165,0.22)"/><path d="M50 52 Q41 46 31 49 L31 68 Q41 65 50 71 Q59 65 69 68 L69 49 Q59 46 50 52 Z" stroke="#f2d89d" stroke-width="2" fill="rgba(242,216,157,0.20)" stroke-linejoin="round"/><path d="M50 52 L50 71" stroke="#f2d89d" stroke-width="1.6"/><g stroke="#f2d89d" stroke-width="1.3" stroke-linecap="round" opacity="0.9"><path d="M35 54 Q42 52 46 55"/><path d="M35 59 Q42 57 46 60"/><path d="M35 64 Q42 62 46 65"/><path d="M54 55 Q58 52 65 54"/><path d="M54 60 Q58 57 65 59"/><path d="M54 65 Q58 62 65 64"/></g><path d="M36 74 L64 74 M41 74 L38 79 M59 74 L62 79" stroke="#d8b268" stroke-width="1.8" stroke-linecap="round"/></svg><div class="qg-boot-arabic" dir="rtl" lang="ar">ٱلْقُرْآن ٱلْكَرِيم</div></div></div></div></div>
+        <div style="margin-top:24px;height:40px;flex:none"></div>
+        <div style="margin-top:12px;height:20px;flex:none"></div>
+        <div style="margin-top:20px;height:53px;flex:none"></div>
+        <button type="button" class="qg-boot-skip" onclick="window.__qgSkipBoot=1;this.parentNode.style.display='none'">Skip</button>
+      </div>
+    </div>
+    <script>
+      // Lock/autostart launches skip the opening: drop the boot frame.
+      try {
+        var q = new URLSearchParams(location.search);
+        if (window.__qgBootLang === 'bn') { var sk = document.querySelector('.qg-boot-skip'); if (sk) sk.textContent = 'এড়িয়ে যান'; }
+        if (q.get('autostart') === '1' || q.get('open') === 'lock') {
+          var b = document.getElementById('qg-boot');
+          if (b) b.remove();
+        }
+      } catch (e) {}
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

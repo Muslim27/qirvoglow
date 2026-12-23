@@ -1,0 +1,39 @@
+{
+  "id": "/",
+  "name": "QirvoGlow — Quran & Dua",
+  "short_name": "QirvoGlow",
+  "description": "Read the Quran in light. Calm, offline-first Quran reader with glowing word-by-word follow, 10 languages, tafsir, prayer times, Qibla, Fajr alarm, adhkar, dhikr counter, 99 Names, and hadith.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#041410",
+  "background_color": "#041410",
+  "categories": ["books", "lifestyle", "education"],
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

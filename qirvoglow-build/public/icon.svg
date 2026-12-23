@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="#0d3b2c" />
+      <stop offset="55%" stop-color="#051b14" />
+      <stop offset="100%" stop-color="#020a08" />
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="48%" r="36%">
+      <stop offset="0%" stop-color="#5ef2a5" stop-opacity="0.65" />
+      <stop offset="45%" stop-color="#d8b268" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#5ef2a5" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2d89d" />
+      <stop offset="50%" stop-color="#d8b268" />
+      <stop offset="100%" stop-color="#9a742b" />
+    </linearGradient>
+    <linearGradient id="pageL" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#f5ecd4" />
+      <stop offset="100%" stop-color="#d9f9e6" />
+    </linearGradient>
+    <linearGradient id="pageR" x1="1" y1="0" x2="0" y2="0.4">
+      <stop offset="0%" stop-color="#f5ecd4" />
+      <stop offset="100%" stop-color="#d9f9e6" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="256" cy="240" r="190" fill="url(#aura)" />
+  <!-- Subtle geometric octagon -->
+  <g stroke="url(#gold)" stroke-opacity="0.24" stroke-width="2">
+    <rect x="116" y="116" width="280" height="280" rx="16" />
+    <rect x="116" y="116" width="280" height="280" rx="16" transform="rotate(45 256 256)" />
+  </g>
+  <!-- Rising light rays -->
+  <path d="M256 286 L202 110 L236 110 Z" fill="#5ef2a5" fill-opacity="0.16" />
+  <path d="M256 286 L246 84 L266 84 Z" fill="#f2d89d" fill-opacity="0.28" />
+  <path d="M256 286 L276 110 L310 110 Z" fill="#5ef2a5" fill-opacity="0.16" />
+  <!-- Open glowing Quran -->
+  <path d="M126 320 C168 302, 220 304, 256 326 C292 304, 344 302, 386 320 L386 244 C344 226, 292 228, 256 252 C220 228, 168 226, 126 244 Z" fill="url(#gold)" />
+  <path d="M138 308 C176 292, 220 294, 252 314 L252 246 C220 226, 176 226, 138 242 Z" fill="url(#pageL)" />
+  <path d="M374 308 C336 292, 292 294, 260 314 L260 246 C292 226, 336 226, 374 242 Z" fill="url(#pageR)" />
+  <!-- Spine light -->
+  <line x1="256" y1="246" x2="256" y2="322" stroke="#0b3b2c" stroke-width="3" />
+  <!-- Calligraphic page lines -->
+  <g stroke="#0f4734" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round">
+    <line x1="160" y1="262" x2="232" y2="262" />
+    <line x1="160" y1="278" x2="226" y2="278" />
+    <line x1="280" y1="262" x2="352" y2="262" />
+    <line x1="286" y1="278" x2="352" y2="278" />
+  </g>
+  <!-- Rising star of light -->
+  <path d="M256 126 L266 154 L294 164 L266 174 L256 202 L246 174 L218 164 L246 154 Z" fill="#f2d89d" />
+  <circle cx="256" cy="164" r="10" fill="#5ef2a5" />
+</svg>
