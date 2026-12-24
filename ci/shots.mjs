@@ -25,7 +25,7 @@ for (const theme of ['dark', 'daylight']) {
     const match = (el) => {
       const rules = [];
       const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && /border|box-shadow|outline/.test(r.style.cssText)) { try { if (el.matches(r.selectorText)) rules.push(`${r.selectorText.slice(0, 160)} { ${r.style.cssText.slice(0, 260)} }`); } catch {} } } };
-      for (const s of document.styleSheets) walk(s.cssRules);
+      for (const s of document.styleSheets) { try { walk(s.cssRules); } catch {} }
       return rules;
     };
     for (const sel of ['.qg-lock-page h2', '.qg-lock-page h2 + p', '.qg-lock-tab span', '.qg-enable-lock-row span.block']) {
