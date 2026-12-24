@@ -3,48 +3,46 @@ import fs from 'fs';
 
 fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch();
-const log = [];
-const runs = [
-  { name: 'ru-day', lang: 'ru', theme: 'daylight', geo: null },
-  { name: 'ar-dark', lang: 'ar', theme: 'dark', geo: { latitude: 40.71, longitude: -74.0 } },
-  { name: 'bn-light', lang: 'bn', theme: 'light', geo: { latitude: 23.81, longitude: 90.41 } },
-  { name: 'tr-day', lang: 'tr', theme: 'daylight', geo: { latitude: -6.2, longitude: 106.8 } },
-];
-for (const run of runs) {
-  const ctx = await browser.newContext({ viewport: { width: 384, height: 832 }, deviceScaleFactor: 1, timezoneId: 'Asia/Dhaka', permissions: run.geo ? ['geolocation'] : [], ...(run.geo ? { geolocation: run.geo } : {}) });
-  await ctx.addInitScript(({ lang, theme }) => {
+const out = [];
+for (const theme of ['dark', 'daylight']) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript((theme) => {
     window.__qgSkipBoot = true;
-    if (!localStorage.getItem('__init')) {
-      localStorage.setItem('__init', '1');
-      window.__seed = { lang, theme };
-    }
-    const answers = { getLockPermissions: 'usage=0,overlay=1,access=0', getAlarmPermissions: 'notif=0,exact=1,full=1' };
-    window.QirvoBridge = new Proxy({}, { get: (_t, key) => () => answers[key] ?? '' });
-  }, run);
+    localStorage.setItem('qg_settings_v1', JSON.stringify({ language: 'en', theme, onboardingCompleted: true }));
+    window.QirvoBridge = new Proxy({}, { get: (_t, k) => () => (k === 'getLockPermissions' ? 'usage=0,overlay=1,access=0' : '') });
+  }, theme);
   const page = await ctx.newPage();
-  page.on('pageerror', (e) => log.push(`${run.name}: ${e.message}`));
   await page.goto('http://localhost:4173/');
-  await page.evaluate(({ lang, theme }) => {
-    const key = Object.keys(localStorage).find((k) => /settings/i.test(k));
-    const k = key || 'qg_settings_v1';
-    const s = JSON.parse(localStorage.getItem(k) || '{}');
-    localStorage.setItem(k, JSON.stringify({ ...s, language: lang, theme, onboardingCompleted: true, prayerSummary: true }));
-  }, run);
-  await page.reload();
   await page.waitForTimeout(2500);
-  const shot = async (n, full = true) => { await page.screenshot({ path: `shots/${run.name}-${n}.png`, fullPage: full }); };
-  // The app scrolls inside #qg-scroll: grow the viewport so a full page fits one picture.
-  const tall = async (h) => { await page.setViewportSize({ width: 384, height: h }); await page.waitForTimeout(500); };
-  const nav = async (i) => { await page.locator('.qg-nav-btn').nth(i).click(); await page.waitForTimeout(1200); };
-  const tab = async (i) => { await page.locator('.qg-tabbar:visible .qg-tab').nth(i).click(); await page.waitForTimeout(1000); };
-  const step = async (label, fn) => { try { await fn(); } catch (e) { log.push(`${run.name} ${label}: ${e.message.split('\n')[0]}`); } };
-  await step('home', () => shot('01-home', false));
-  await step('prayer', async () => { await nav(2); await tab(0); await tall(1500); await shot('02-prayer'); });
-  await step('lock', async () => { await tab(1); await shot('03-lock-auto'); for (const [i, n] of [[1, 'manual'], [2, 'perms'], [3, 'summary']]) { await page.locator('.qg-lock-tab').nth(i).click(); await page.waitForTimeout(700); await shot(`03-lock-${n}`); } });
-  await step('alarm', async () => { await tab(2); await page.locator('.qg-al-main').first().click(); await page.locator('button:has-text("＋")').click(); await page.waitForTimeout(600); await shot('04-alarm'); await page.locator('.qg-tp-btn:visible').first().click(); await page.waitForTimeout(800); await shot('04-picker', false); await page.locator('.qg-tp-cancel').click(); });
-  await step('qibla', async () => { await tall(1000); await tab(3); await page.waitForTimeout(2500); await shot('05-compass'); await page.locator('.qg-qibla-toggle button').nth(1).click(); await page.waitForTimeout(1500); await shot('05-map'); });
-  await step('quran', async () => { await nav(1); await shot('06-quran', false); });
+  await page.locator('.qg-nav-btn').nth(2).click();
+  await page.waitForTimeout(1000);
+  await page.locator('.qg-tabbar:visible .qg-tab').nth(1).click();
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `shots/${theme}-lock.png` });
+  // which CSS draws a line on the top edge only?
+  out.push(`== ${theme}`, ...await page.evaluate(() => {
+    const res = [];
+    const match = (el) => {
+      const rules = [];
+      const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && /border|box-shadow|outline/.test(r.style.cssText)) { try { if (el.matches(r.selectorText)) rules.push(`${r.selectorText.slice(0, 160)} { ${r.style.cssText.slice(0, 260)} }`); } catch {} } } };
+      for (const s of document.styleSheets) walk(s.cssRules);
+      return rules;
+    };
+    for (const sel of ['.qg-lock-page h2', '.qg-lock-page h2 + p', '.qg-lock-tab span', '.qg-enable-lock-row span.block']) {
+      const el = document.querySelector(sel);
+      if (!el) { res.push(sel + ' missing'); continue; }
+      const c = getComputedStyle(el);
+      res.push(`${sel}: top=${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor} bottom=${c.borderBottomWidth} shadow=${c.boxShadow}`);
+      res.push(...match(el));
+    }
+    return res;
+  }));
+  await page.locator('#qg-scroll').evaluate((e) => e.scrollTo(0, 260)).catch(() => {});
+  await page.waitForTimeout(400);
+  await page.locator('button.qg-lang-btn, header button').last().click();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `shots/${theme}-lang.png` });
   await ctx.close();
 }
 await browser.close();
-fs.writeFileSync('shots/errors.txt', log.join('\n'));
+fs.writeFileSync('shots/probe.txt', out.join('\n'));

@@ -3294,7 +3294,7 @@ html[data-theme="daylight"] body nav.qg-bottom-nav .qg-nav-btn:last-of-type .qg-
   background:rgba(255,250,238,.94);border-radius:999px;padding:1px 5px}
 
 /* Prayer Lock page: grouped sections */
-.qg-lock-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; position: sticky; top: 0; z-index: 30; padding: 8px 0; background: var(--qg-mushaf-bg); }
+.qg-lock-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 8px; border-radius: 16px; border: 1px solid var(--qg-border); background: var(--qg-bg-elevated) !important; color: var(--qg-text) !important; font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer; }
 html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab.is-active { background: linear-gradient(135deg, #0f6b4a, #0b3d2c) !important; border-color: var(--qg-gold); color: #fff !important; }
 html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab span { color: inherit !important; }
