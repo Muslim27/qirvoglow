@@ -21,6 +21,12 @@ const KEYS = {
   hasLaunched: 'qg_has_launched_v1',
 };
 
+/** First-run city: match the phone's time zone to a preset (GPS refines it later). */
+function cityFromTimeZone(): string {
+  const map: Record<string, string> = { 'Asia/Riyadh': 'makkah', 'Europe/Istanbul': 'istanbul', 'Europe/London': 'london', 'America/New_York': 'newyork', 'Asia/Jakarta': 'jakarta', 'Asia/Kuala_Lumpur': 'kualalumpur', 'Africa/Cairo': 'cairo', 'Asia/Karachi': 'karachi', 'Asia/Kolkata': 'delhi', 'Asia/Calcutta': 'delhi', 'Europe/Paris': 'paris', 'Europe/Madrid': 'madrid', 'Europe/Moscow': 'moscow', 'Asia/Dubai': 'dubai', 'Asia/Tokyo': 'tokyo' };
+  try { return map[Intl.DateTimeFormat().resolvedOptions().timeZone] || 'dhaka'; } catch { return 'dhaka'; }
+}
+
 export const DEFAULT_SETTINGS: AppSettings = {
   language: 'en',
   theme: 'daylight',
@@ -36,7 +42,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   use24Hour: false,
   calcMethod: 'Karachi',
   asrSchool: 'hanafi',
-  cityId: 'dhaka',
+  cityId: cityFromTimeZone(),
   customLat: null,
   customLng: null,
   customCityName: null,

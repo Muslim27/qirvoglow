@@ -30,6 +30,11 @@ public final class PrayerCalc {
 
     public static double[] timesToday(double lat, double lng, double tzHours,
                                       String method, boolean hanafi) {
+        return timesFor(Calendar.getInstance(), lat, lng, tzHours, method, hanafi);
+    }
+
+    public static double[] timesFor(Calendar now, double lat, double lng, double tzHours,
+                                    String method, boolean hanafi) {
         double fajrAngle = 18, ishaAngle = 17;
         Double ishaMinutes = null, maghribAngle = null;
         if ("ISNA".equals(method)) { fajrAngle = 15; ishaAngle = 15; }
@@ -39,7 +44,6 @@ public final class PrayerCalc {
         else if ("Tehran".equals(method)) { fajrAngle = 17.7; ishaAngle = 14; maghribAngle = 4.5; }
         else if ("Singapore".equals(method)) { fajrAngle = 20; ishaAngle = 18; }
 
-        Calendar now = Calendar.getInstance();
         double jd = julianDate(now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1,
                 now.get(Calendar.DAY_OF_MONTH)) - lng / (15 * 24.0);
         double D = (jd + 0.5) - 2451545.0;

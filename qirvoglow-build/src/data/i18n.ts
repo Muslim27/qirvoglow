@@ -1,3 +1,4 @@
+import { MORE_STRINGS } from './i18nMore';
 import type { LanguageCode } from '../types';
 
 export interface LanguageMeta {
@@ -510,7 +511,7 @@ const DICTS: Record<LanguageCode, Partial<TranslationStrings>> = {
 };
 
 export function getStrings(lang: LanguageCode): TranslationStrings {
-  return { ...EN, ...(DICTS[lang] || {}) };
+  return { ...EN, ...(DICTS[lang] || {}), ...(MORE_STRINGS[lang] || {}) } as TranslationStrings;
 }
 
 export function getLanguageMeta(lang: LanguageCode): LanguageMeta {

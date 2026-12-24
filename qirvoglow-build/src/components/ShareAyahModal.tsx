@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import { Check, Copy, Download, X } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { bnDigits } from '../lib/islamicMath';
@@ -137,7 +138,7 @@ export const ShareAyahModal: React.FC<ShareAyahModalProps> = ({
     ctx.textAlign = 'center';
     ctx.fillStyle = pal.accent;
     ctx.font = '600 26px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText(language === 'bn' ? `সূরা ${surahName}  ·  ${bnDigits(surahNumber)}:${bnDigits(ayahNumber)}` : `SURAH ${surahName.toUpperCase()}  ·  ${surahNumber}:${ayahNumber}`, size / 2, 165);
+    ctx.fillText(language === 'bn' ? `সূরা ${surahName}  ·  ${bnDigits(surahNumber)}:${bnDigits(ayahNumber)}` : T("SURAH {0}  ·  {1}:{2}", surahName.toUpperCase(), surahNumber, ayahNumber), size / 2, 165);
 
     // Arabic verse
     ctx.direction = 'rtl';
@@ -177,7 +178,7 @@ export const ShareAyahModal: React.FC<ShareAyahModalProps> = ({
     ctx.fillStyle = pal.accent;
     ctx.globalAlpha = 0.8;
     ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(language === 'bn' ? 'QirvoGlow — আলোয় কুরআন পড়ুন' : 'QirvoGlow — Read the Quran in light', size / 2, size - 108);
+    ctx.fillText(language === 'bn' ? 'QirvoGlow — আলোয় কুরআন পড়ুন' : T("QirvoGlow — Read the Quran in light"), size / 2, size - 108);
     ctx.globalAlpha = 1;
   }, [cardTheme, surahName, surahNumber, ayahNumber, arabicText, translation, language]);
 
@@ -224,7 +225,7 @@ export const ShareAyahModal: React.FC<ShareAyahModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={language === 'bn' ? 'বন্ধ করুন' : 'Close share dialog'}
+            aria-label={language === 'bn' ? 'বন্ধ করুন' : T("Close share dialog")}
             className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center hover:bg-white/5 cursor-pointer"
             style={{ color: 'var(--qg-text-muted)' }}
           >

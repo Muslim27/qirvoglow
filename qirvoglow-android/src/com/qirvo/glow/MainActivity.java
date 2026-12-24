@@ -287,6 +287,58 @@ public class MainActivity extends Activity {
                 .putString("custom_jamaat", csv == null ? "" : csv)
                 .commit();
         }
+        /** Alarm list from the web UI; native code schedules and rings it. */
+        @android.webkit.JavascriptInterface
+        public void setAlarms(String json) {
+            QirvoAlarm.save(MainActivity.this, json);
+        }
+
+        @android.webkit.JavascriptInterface
+        public String getAlarmPermissions() {
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            boolean full = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent();
+            return "notif=" + (nm.areNotificationsEnabled() ? 1 : 0)
+                    + ",exact=" + (QirvoAlarm.canExact(MainActivity.this) ? 1 : 0)
+                    + ",full=" + (full ? 1 : 0);
+        }
+
+        @android.webkit.JavascriptInterface
+        public void openAlarmPermission(final String which) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i;
+                    android.net.Uri pkg = android.net.Uri.parse("package:" + getPackageName());
+                    if ("exact".equals(which) && android.os.Build.VERSION.SDK_INT >= 31) {
+                        i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg);
+                    } else if ("full".equals(which) && android.os.Build.VERSION.SDK_INT >= 34) {
+                        i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg);
+                    } else {
+                        i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                    }
+                    startActivity(i);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public void testAlarm() {
+            runOnUiThread(() -> {
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 43);
+                }
+                QirvoAlarm.setExact(MainActivity.this, QirvoAlarm.TEST_ID, System.currentTimeMillis() + 5000L);
+            });
+        }
+
+        /** True once after a Fajr alarm was dismissed (for the wake streak). */
+        @android.webkit.JavascriptInterface
+        public boolean consumeFajrWake() {
+            boolean woke = QirvoAlarm.prefs(MainActivity.this).getBoolean("fajr_woke", false);
+            if (woke) QirvoAlarm.prefs(MainActivity.this).edit().remove("fajr_woke").apply();
+            return woke;
+        }
+
         /** Location + method so native lock recomputes waqt daily itself. */
         @android.webkit.JavascriptInterface
         public void setLockLocation(double lat, double lng, double tz, String method,
@@ -660,6 +712,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        QirvoAlarm.scheduleAll(this);
         try {
             android.content.SharedPreferences p = getSharedPreferences("qirvoglow", MODE_PRIVATE);
             if (p.getBoolean("lock_enabled", false) || p.getBoolean("lock_dnd", false)

@@ -23,6 +23,18 @@ export type RepeatMode = 'off' | '1x' | '3x' | 'loop';
 export type AdhanSoundId = 'makkah' | 'madinah' | 'aqsa' | 'soft-bell';
 export type FajrChallengeType = 'math' | 'phrase' | 'shake';
 
+export interface AlarmItem {
+  id: string;
+  type: 'prayer' | 'custom';
+  prayer?: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+  offset: number; // minutes relative to the prayer time
+  time: string; // HH:MM, custom alarms
+  days: number[]; // 0 = Sunday
+  label: string;
+  challenge: FajrChallengeType | 'none';
+  enabled: boolean;
+}
+
 export interface Bookmark {
   id: string; // `${surah}:${ayah}`
   surah: number;
@@ -93,6 +105,7 @@ export interface AppSettings {
   fajrAlarmEnabled: boolean;
   fajrAlarmTime: string; // HH:MM
   fajrChallenge: FajrChallengeType;
+  alarms?: AlarmItem[];
   dailyAyahTime: string; // HH:MM
   dailyHadithTime: string; // HH:MM
   dailyAyahEnabled: boolean;

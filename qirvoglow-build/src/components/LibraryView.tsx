@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import { BookMarked, BookOpen, Bookmark, Calculator, Check, Copy, Heart, Moon, Pause, Play, Search, Shield, Sun, Volume2 } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { DUAS, DUA_CATEGORIES } from '../data/duas';
@@ -264,7 +265,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               }}
             >
               <Sun className="w-4 h-4" />
-              {DUA_CATEGORY_LABELS.morning[settings.language] || (settings.language === 'bn' ? 'সকালের আযকার' : 'Morning Adhkar')}
+              {DUA_CATEGORY_LABELS.morning[settings.language] || (settings.language === 'bn' ? 'সকালের আযকার' : T("Morning Adhkar"))}
             </button>
             <button
               type="button"
@@ -277,7 +278,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               }}
             >
               <Moon className="w-4 h-4" />
-              {DUA_CATEGORY_LABELS.evening[settings.language] || (settings.language === 'bn' ? 'সন্ধ্যার আযকার' : 'Evening Adhkar')}
+              {DUA_CATEGORY_LABELS.evening[settings.language] || (settings.language === 'bn' ? 'সন্ধ্যার আযকার' : T("Evening Adhkar"))}
             </button>
           </div>
 
@@ -459,13 +460,13 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           <div className="flex flex-col sm:flex-row gap-3 justify-between">
             <div className="flex items-center gap-1.5 overflow-x-auto">
               {[
-                { id: 'all', label: settings.language === 'bn' ? 'সব' : 'All' },
-                { id: 'bukhari', label: settings.language === 'bn' ? 'বুখারী' : 'Bukhari' },
-                { id: 'muslim', label: settings.language === 'bn' ? 'মুসলিম' : 'Muslim' },
-                { id: 'tirmidhi', label: settings.language === 'bn' ? 'তিরমিযী' : 'Tirmidhi' },
-                { id: 'abudawud', label: settings.language === 'bn' ? 'আবু দাউদ' : 'Abu Dawud' },
-                { id: 'riyadh', label: settings.language === 'bn' ? 'রিয়াদুস সালেহীন' : 'Riyad as-Salihin' },
-                { id: 'bookmarked', label: settings.language === 'bn' ? `সংরক্ষিত (${progress.bookmarkedHadiths.length})` : `Saved (${progress.bookmarkedHadiths.length})` },
+                { id: 'all', label: settings.language === 'bn' ? 'সব' : T("All") },
+                { id: 'bukhari', label: settings.language === 'bn' ? 'বুখারী' : T("Bukhari") },
+                { id: 'muslim', label: settings.language === 'bn' ? 'মুসলিম' : T("Muslim") },
+                { id: 'tirmidhi', label: settings.language === 'bn' ? 'তিরমিযী' : T("Tirmidhi") },
+                { id: 'abudawud', label: settings.language === 'bn' ? 'আবু দাউদ' : T("Abu Dawud") },
+                { id: 'riyadh', label: settings.language === 'bn' ? 'রিয়াদুস সালেহীন' : T("Riyad as-Salihin") },
+                { id: 'bookmarked', label: settings.language === 'bn' ? `সংরক্ষিত (${progress.bookmarkedHadiths.length})` : T("Saved ({0})", progress.bookmarkedHadiths.length) },
               ].map((c) => (
                 <button
                   key={c.id}
@@ -487,7 +488,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 type="search"
                 value={hadithSearch}
                 onChange={(e) => setHadithSearch(e.target.value)}
-                placeholder={settings.language === 'bn' ? 'হাদিস খুঁজুন…' : 'Search hadith…'}
+                placeholder={settings.language === 'bn' ? 'হাদিস খুঁজুন…' : T("Search hadith…")}
                 className="qg-lib-search-input w-full pl-11 pr-4 text-sm outline-none"
                 style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
               />
@@ -509,7 +510,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     </div>
                     <button
                       type="button"
-                      aria-label={settings.language === 'bn' ? `হাদিস সংরক্ষণ করুন ${sourceBn(h.collectionName)} ${bnDigits(h.number)}` : `Bookmark hadith ${h.collectionName} ${h.number}`}
+                      aria-label={settings.language === 'bn' ? `হাদিস সংরক্ষণ করুন ${sourceBn(h.collectionName)} ${bnDigits(h.number)}` : T("Bookmark hadith {0} {1}", h.collectionName, h.number)}
                       onClick={() => onToggleBookmarkHadith(h.id)}
                       className="qg-lib-iconbtn cursor-pointer"
                       style={{ color: saved ? 'var(--qg-gold)' : 'var(--qg-text-subtle)' }}
@@ -524,7 +525,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     “{settings.language === 'bn' ? h.translationBn : h.translationEn}”
                   </p>
                   <div className="text-xs" style={{ color: 'var(--qg-text-subtle)' }}>
-                    {settings.language === 'bn' ? `বর্ণনায়: ${NARRATOR_BN[h.narrator] || h.narrator}` : `Narrated by ${h.narrator}`}
+                    {settings.language === 'bn' ? `বর্ণনায়: ${NARRATOR_BN[h.narrator] || h.narrator}` : T("Narrated by {0}", h.narrator)}
                   </div>
                 </article>
               );
@@ -543,7 +544,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                 {strings.hijriCalendar}
               </span>
               <h2 className="mt-1 font-display text-4xl font-semibold" style={{ color: 'var(--qg-gold-bright)' }}>
-                {settings.language === 'bn' ? `${bnDigits(hijriToday.day)} ${HIJRI_MONTHS_BN[hijriToday.month - 1]} ${bnDigits(hijriToday.year)} হিজরি` : `${hijriToday.day} ${hijriToday.monthName} ${hijriToday.year} AH`}
+                {settings.language === 'bn' ? `${bnDigits(hijriToday.day)} ${HIJRI_MONTHS_BN[hijriToday.month - 1]} ${bnDigits(hijriToday.year)} হিজরি` : T("{0} {1} {2} AH", hijriToday.day, T(hijriToday.monthName), hijriToday.year)}
               </h2>
               <p className="text-sm mt-1" style={{ color: 'var(--qg-text-muted)' }}>
                 {today.toLocaleDateString(settings.language === 'bn' ? 'bn-BD' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -569,10 +570,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
           <div className="qg-lib-card rounded-3xl p-6 border space-y-4" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-base" style={{ color: 'var(--qg-text)' }}>
-                {settings.language === 'bn' ? 'রমজানের রোজার হিসাব' : 'Ramadan Fasting Tracker'}
+                {settings.language === 'bn' ? 'রমজানের রোজার হিসাব' : T("Ramadan Fasting Tracker")}
               </h3>
               <span className="font-mono-num text-xs font-semibold" style={{ color: 'var(--qg-glow)' }}>
-                {settings.language === 'bn' ? `${bnDigits(progress.fastedDays.length)} / ${bnDigits(30)} দিন` : `${progress.fastedDays.length} / 30 days`}
+                {settings.language === 'bn' ? `${bnDigits(progress.fastedDays.length)} / ${bnDigits(30)} দিন` : T("{0} / 30 days", progress.fastedDays.length)}
               </span>
             </div>
             <div className="grid grid-cols-6 sm:grid-cols-10 gap-2">
@@ -624,21 +625,21 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
                     color: zakat.standard === std ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
                   }}
                 >
-                  {std === 'gold' ? `${settings.language === 'bn' ? 'সোনা' : 'Gold'} (${settings.language === 'bn' ? bnDigits(GOLD_NISAB_GRAMS) : GOLD_NISAB_GRAMS}g)` : `${settings.language === 'bn' ? 'রুপা' : 'Silver'} (${settings.language === 'bn' ? bnDigits(SILVER_NISAB_GRAMS) : SILVER_NISAB_GRAMS}g)`}
+                  {std === 'gold' ? `${settings.language === 'bn' ? 'সোনা' : T("Gold")} (${settings.language === 'bn' ? bnDigits(GOLD_NISAB_GRAMS) : GOLD_NISAB_GRAMS}g)` : `${settings.language === 'bn' ? 'রুপা' : T("Silver")} (${settings.language === 'bn' ? bnDigits(SILVER_NISAB_GRAMS) : SILVER_NISAB_GRAMS}g)`}
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {(
                 [
-                  ['cash', settings.language === 'bn' ? 'হাতে নগদ টাকা' : 'Cash on Hand'],
-                  ['bankSavings', settings.language === 'bn' ? 'ব্যাংকে জমানো টাকা' : 'Bank Savings'],
-                  ['goldValue', settings.language === 'bn' ? 'সোনার মূল্য' : 'Gold Value'],
-                  ['silverValue', settings.language === 'bn' ? 'রুপার মূল্য' : 'Silver Value'],
-                  ['investments', settings.language === 'bn' ? 'শেয়ার ও বিনিয়োগ' : 'Shares & Investments'],
-                  ['businessInventory', settings.language === 'bn' ? 'ব্যবসার মালামাল' : 'Business Inventory'],
-                  ['receivables', settings.language === 'bn' ? 'পাওনা টাকা' : 'Money Owed to You'],
-                  ['debtsDue', settings.language === 'bn' ? 'দেনা (শোধ করতে হবে)' : 'Short-Term Debts Due'],
+                  ['cash', settings.language === 'bn' ? 'হাতে নগদ টাকা' : T("Cash on Hand")],
+                  ['bankSavings', settings.language === 'bn' ? 'ব্যাংকে জমানো টাকা' : T("Bank Savings")],
+                  ['goldValue', settings.language === 'bn' ? 'সোনার মূল্য' : T("Gold Value")],
+                  ['silverValue', settings.language === 'bn' ? 'রুপার মূল্য' : T("Silver Value")],
+                  ['investments', settings.language === 'bn' ? 'শেয়ার ও বিনিয়োগ' : T("Shares & Investments")],
+                  ['businessInventory', settings.language === 'bn' ? 'ব্যবসার মালামাল' : T("Business Inventory")],
+                  ['receivables', settings.language === 'bn' ? 'পাওনা টাকা' : T("Money Owed to You")],
+                  ['debtsDue', settings.language === 'bn' ? 'দেনা (শোধ করতে হবে)' : T("Short-Term Debts Due")],
                 ] as const
               ).map(([field, label]) => (
                 <label key={field} className="space-y-1 block">
@@ -656,8 +657,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               ))}
               {(
                 [
-                  ['goldPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম সোনার দাম (৳)' : 'Gold price per gram ($)'],
-                  ['silverPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম রুপার দাম (৳)' : 'Silver price per gram ($)'],
+                  ['goldPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম সোনার দাম (৳)' : T("Gold price per gram ($)")],
+                  ['silverPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম রুপার দাম (৳)' : T("Silver price per gram ($)")],
                 ] as const
               ).map(([field, label]) => (
                 <label key={field} className="space-y-1 block">
@@ -675,7 +676,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               ))}
             </div>
             <p className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-              {settings.language === 'bn' ? 'নিসাবের হিসাবের জন্য আজকের বাজারদর বসান।' : 'Enter today’s market price for an accurate Nisab.'}
+              {settings.language === 'bn' ? 'নিসাবের হিসাবের জন্য আজকের বাজারদর বসান।' : T("Enter today’s market price for an accurate Nisab.")}
             </p>
           </div>
 
@@ -692,21 +693,21 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
               </div>
               <p className="text-xs" style={{ color: zakatResult.isEligible ? 'var(--qg-glow)' : 'var(--qg-text-muted)' }}>
                 {zakatResult.isEligible
-                  ? settings.language === 'bn' ? 'নিসাব পূর্ণ হয়েছে, যাকাত ফরজ (২.৫%)।' : 'Your net wealth meets or exceeds Nisab. Zakat is obligatory (2.5%).'
-                  : settings.language === 'bn' ? 'নিসাবের নিচে আছে, এখন যাকাত ফরজ নয়।' : 'Below Nisab threshold. Zakat is not currently obligatory.'}
+                  ? settings.language === 'bn' ? 'নিসাব পূর্ণ হয়েছে, যাকাত ফরজ (২.৫%)।' : T("Your net wealth meets or exceeds Nisab. Zakat is obligatory (2.5%).")
+                  : settings.language === 'bn' ? 'নিসাবের নিচে আছে, এখন যাকাত ফরজ নয়।' : T("Below Nisab threshold. Zakat is not currently obligatory.")}
               </p>
             </div>
             <div className="mt-6 pt-4 border-t space-y-2 text-xs font-mono-num" style={{ borderColor: 'var(--qg-border)' }}>
               <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'মোট সম্পদ' : 'Total Assets'}</span>
+                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'মোট সম্পদ' : T("Total Assets")}</span>
                 <span style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? `৳${bnDigits(zakatResult.totalAssets.toLocaleString('en-IN'))}` : `$${zakatResult.totalAssets.toLocaleString()}`}</span>
               </div>
               <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'দেনা বাদ' : 'Debts Deducted'}</span>
+                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'দেনা বাদ' : T("Debts Deducted")}</span>
                 <span style={{ color: 'var(--qg-text)' }}>-{settings.language === 'bn' ? `৳${bnDigits(zakatResult.deductibleDebts.toLocaleString('en-IN'))}` : `$${zakatResult.deductibleDebts.toLocaleString()}`}</span>
               </div>
               <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নিট সম্পদ' : 'Net Wealth'}</span>
+                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নিট সম্পদ' : T("Net Wealth")}</span>
                 <span style={{ color: 'var(--qg-gold)' }}>{settings.language === 'bn' ? `৳${bnDigits(zakatResult.netZakatableWealth.toLocaleString('en-IN'))}` : `$${zakatResult.netZakatableWealth.toLocaleString()}`}</span>
               </div>
               <div className="flex justify-between">

@@ -3292,3 +3292,66 @@ html[data-theme="light"] body nav.qg-bottom-nav .qg-nav-btn:last-of-type .qg-nav
 html[data-theme="daylight"] body nav.qg-bottom-nav .qg-nav-btn:first-of-type .qg-nav-label,
 html[data-theme="daylight"] body nav.qg-bottom-nav .qg-nav-btn:last-of-type .qg-nav-label{
   background:rgba(255,250,238,.94);border-radius:999px;padding:1px 5px}
+
+/* Prayer Lock page: grouped sections */
+.qg-lock-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; position: sticky; top: 0; z-index: 30; padding: 8px 0; background: var(--qg-mushaf-bg); }
+html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 6px 8px; border-radius: 16px; border: 1px solid var(--qg-border); background: var(--qg-bg-elevated) !important; color: var(--qg-text) !important; font-size: 13px; font-weight: 700; line-height: 1.2; cursor: pointer; }
+html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab.is-active { background: linear-gradient(135deg, #0f6b4a, #0b3d2c) !important; border-color: var(--qg-gold); color: #fff !important; }
+html body main .qg-lock-page .qg-lock-tabs button.qg-lock-tab span { color: inherit !important; }
+.qg-lock-tab-dot { position: absolute; top: 6px; right: 8px; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; }
+
+/* Qibla compass and map */
+.qg-qcompass { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; }
+.qg-qcompass-read strong { display: block; font-size: 34px; line-height: 1.1; font-weight: 800; color: var(--qg-text); }
+.qg-qcompass-read span { font-size: 12px; color: var(--qg-text-muted); }
+.qg-qcompass-svg { width: 100%; max-width: 340px; height: auto; border-radius: 50%; box-shadow: 0 18px 40px rgba(2, 30, 20, .45); transition: box-shadow .3s; }
+.qg-qcompass.is-facing .qg-qcompass-svg { box-shadow: 0 0 0 4px rgba(94, 242, 165, .55), 0 0 44px rgba(94, 242, 165, .7); }
+.qg-qcompass-dial { transform-origin: 160px 160px; transition: transform 220ms ease-out; }
+.qg-qcompass-turn { min-width: 220px; padding: 11px 22px; border-radius: 999px; font-weight: 800; font-size: 15px; color: #fff; background: linear-gradient(135deg, #0f6b4a, #0b3d2c); border: 1px solid #d8b268; }
+.qg-qcompass.is-facing .qg-qcompass-turn { background: linear-gradient(135deg, #16a34a, #0f7a45); }
+.qg-qcompass-hint { font-size: 12px; color: var(--qg-text-muted); max-width: 300px; }
+.qg-qmap-svg { display: block; width: 100%; height: auto; border-radius: 20px; background: #062a44; box-shadow: 0 14px 30px rgba(3, 40, 30, .30); }
+.qg-qmap-flow { animation: qgRouteFlow 1.1s linear infinite; }
+@keyframes qgRouteFlow { to { stroke-dashoffset: var(--qg-dash); } }
+.qg-qmap-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.qg-qmap-info div { padding: 10px 6px; border-radius: 16px; text-align: center; border: 1px solid var(--qg-border); background: var(--qg-bg-elevated); }
+.qg-qmap-info small { display: block; font-size: 11px; color: var(--qg-text-muted); }
+.qg-qmap-info b { display: block; font-size: 13px; color: var(--qg-text); overflow-wrap: anywhere; }
+
+/* Alarm page */
+.qg-al { display: flex; flex-direction: column; gap: 12px; }
+.qg-al h3 { margin-top: 8px; font-size: 15px; font-weight: 800; color: var(--qg-text); }
+.qg-al-hero { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 22px 16px; border-radius: 28px; text-align: center; background: radial-gradient(ellipse at 50% -30%, rgba(94,242,165,.35), transparent 60%), linear-gradient(160deg, #0f5c41, #052a1e 65%, #031a13); border: 1px solid #d8b268; box-shadow: 0 16px 34px rgba(3, 40, 28, .35); }
+.qg-al-hero small { font-size: 13px; font-weight: 700; color: #f6dc93 !important; }
+.qg-al-hero strong { font-size: 46px; line-height: 1.15; font-weight: 900; color: #fff6dc !important; }
+.qg-al-hero > span { font-size: 12.5px; color: #b9ddcd !important; }
+.qg-al-stats { display: flex; gap: 10px; margin-top: 10px; }
+.qg-al-stats span { padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #fff !important; background: rgba(255,255,255,.12); }
+.qg-al-card { border-radius: 22px; border: 1px solid var(--qg-border); background: var(--qg-bg-elevated); overflow: hidden; }
+.qg-al-card.is-on { border-color: var(--qg-gold); box-shadow: 0 8px 20px rgba(4, 60, 40, .14); }
+.qg-al-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px 10px 4px; }
+html body main button.qg-al-main { flex: 1; min-width: 0; text-align: left; background: transparent !important; border: none; padding: 4px 12px; cursor: pointer; }
+html[dir="rtl"] body main button.qg-al-main { text-align: right; }
+html body main button.qg-al-main b { display: block; font-size: 22px; font-weight: 800; color: var(--qg-text) !important; }
+html body main button.qg-al-main span { display: block; font-size: 12px; color: var(--qg-text-muted) !important; }
+.qg-al-edit { display: flex; flex-direction: column; gap: 8px; padding: 4px 14px 16px; border-top: 1px solid var(--qg-border); }
+.qg-al-edit small { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--qg-text-muted); }
+.qg-al-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+html body main .qg-al-chips button { flex: 1 0 auto; min-width: 42px; min-height: 40px; padding: 4px 10px; border-radius: 13px; border: 1px solid var(--qg-border); background: transparent !important; color: var(--qg-text) !important; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+html body main .qg-al-chips button.is-sel { background: linear-gradient(135deg, #0f6b4a, #0b3d2c) !important; border-color: var(--qg-gold); color: #fff !important; }
+.qg-al-input { width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--qg-border); background: transparent; color: var(--qg-text); font-size: 15px; }
+html body main button.qg-al-delete { margin-top: 10px; min-height: 42px; border-radius: 14px; border: 1px solid #ef4444; background: transparent !important; color: #ef4444 !important; font-weight: 800; cursor: pointer; }
+.qg-al-warn { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; border: 1px solid #ef4444; }
+.qg-al-warn p { font-size: 13px; font-weight: 700; color: var(--qg-text); }
+html body main .qg-al-warn button { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 42px; padding: 6px 14px; border-radius: 14px; border: 1px solid var(--qg-border); background: var(--qg-bg-elevated) !important; color: var(--qg-text) !important; font-size: 13px; cursor: pointer; }
+html body main button.qg-al-test { min-height: 48px; border-radius: 18px; border: 1.5px dashed var(--qg-gold); background: transparent !important; color: var(--qg-text) !important; font-weight: 800; cursor: pointer; }
+.qg-al-note { text-align: center; font-size: 12px; color: var(--qg-text-muted); }
+
+/* Time picker polish */
+html body .qg-tp-sheet { border-top: 3px solid #d8b268; box-shadow: 0 -18px 50px rgba(0,0,0,.35); }
+html body .qg-tp-preview { font-size: 44px; margin: 6px auto 0; padding: 6px 18px; width: fit-content; border-radius: 22px; border: 1px solid rgba(216,178,104,.55); background: linear-gradient(160deg, rgba(16,185,129,.12), rgba(216,178,104,.14)); }
+
+/* Longer languages: let tab and nav labels wrap instead of being cut off */
+html body .qg-tabbar .qg-tab { flex: 0 0 auto; }
+html body .qg-nav-label { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
+html:not([lang="en"]):not([lang="bn"]) body .qg-nav-label { font-size: 9.5px !important; }

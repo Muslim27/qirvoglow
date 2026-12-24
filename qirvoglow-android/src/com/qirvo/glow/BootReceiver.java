@@ -6,6 +6,7 @@ public class BootReceiver extends BroadcastReceiver {
     // Restore-alarm / boot / update: first make sure a prayer silence that
     // already ended is undone even if nothing else needs the service.
     PrayerSilent.reconcileAfterBoot(c);
+    QirvoAlarm.scheduleAll(c);
     SharedPreferences p=c.getSharedPreferences("qirvoglow",Context.MODE_PRIVATE);
     boolean need=p.getBoolean("lock_enabled",false)
       ||p.getBoolean("lock_dnd",false)

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import { createPortal } from 'react-dom';
 import { bnDigits } from '../lib/islamicMath';
 
@@ -93,7 +94,7 @@ export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, clas
           <div className="qg-tp-backdrop" onClick={() => setOpen(false)}>
             <div className="qg-tp-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={label}>
               <div className="qg-set-ornament" aria-hidden="true">❖&nbsp;&nbsp;☾&nbsp;&nbsp;❖</div>
-              <div className="qg-tp-title">{label || (bn ? 'সময় বেছে নিন' : 'Choose Time')}</div>
+              <div className="qg-tp-title">{label || (bn ? 'সময় বেছে নিন' : T("Choose Time"))}</div>
               <div className="qg-tp-preview font-mono-num">
                 {num(hour)} : {num(minute)} <span>{ampm}</span>
               </div>
@@ -116,10 +117,10 @@ export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, clas
               </div>
               <div className="qg-tp-actions">
                 <button type="button" className="qg-tp-cancel" onClick={() => setOpen(false)}>
-                  {cancelLabel || (bn ? 'বাতিল' : 'Cancel')}
+                  {cancelLabel || (bn ? 'বাতিল' : T("Cancel"))}
                 </button>
                 <button type="button" className="qg-tp-save" onClick={save}>
-                  {saveLabel || (bn ? '✓ ঠিক আছে' : '✓ Save')}
+                  {saveLabel || (bn ? '✓ ঠিক আছে' : T("✓ Save"))}
                 </button>
               </div>
             </div>

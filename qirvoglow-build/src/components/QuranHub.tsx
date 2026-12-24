@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import { preloadOfflineBundle } from '../lib/quranApi';
 import { Bookmark, BookOpen, FileText, Search, Trash2 } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
@@ -80,7 +81,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
               {language === 'bn' ? bnDigits(lastRead.surah) : lastRead.surah}. {surahDisplayName(lastRead.surah, language)}
             </h2>
             <p className="text-xs font-mono-num" style={{ color: 'var(--qg-text-muted)' }}>
-              {language === 'bn' ? `আয়াত ${bnDigits(lastRead.ayah)} · পৃষ্ঠা ${bnDigits(lastRead.page)}` : `Ayah ${lastRead.ayah} · Page ${lastRead.page}`}
+              {language === 'bn' ? `আয়াত ${bnDigits(lastRead.ayah)} · পৃষ্ঠা ${bnDigits(lastRead.page)}` : T("Ayah {0} · Page {1}", lastRead.ayah, lastRead.page)}
             </p>
           </div>
           <div className="flex items-center gap-4 shrink-0">
@@ -149,7 +150,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
       {/* Offline Core Surahs Hint */}
       {tab === 'surahs' && !query && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" style={{ color: 'var(--qg-text-muted)' }}>
-          <span>{language === 'bn' ? 'অফলাইন সূরা প্রস্তুত:' : 'Offline core ready:'}</span>
+          <span>{language === 'bn' ? 'অফলাইন সূরা প্রস্তুত:' : T("Offline core ready:")}</span>
           {[1, 103, 108, 112, 113, 114].map((num) => {
             const s = SURAHS[num - 1];
             return (
@@ -225,10 +226,10 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                   <QGAyahOrnament number={j.juz} className="w-10 h-10" />
                   <div className="min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: 'var(--qg-text)' }}>
-                      {language === 'bn' ? `পারা ${bnDigits(j.juz)}` : `Juz ${j.juz}`} · {j.label}
+                      {language === 'bn' ? `পারা ${bnDigits(j.juz)}` : T("Juz {0}", j.juz)} · {j.label}
                     </div>
                     <div className="text-xs truncate" style={{ color: 'var(--qg-text-muted)' }}>
-                      {language === 'bn' ? `শুরু: ${surahDisplayName(s.number, language)} ${bnDigits(j.surah)}:${bnDigits(j.ayah)}` : `Starts at ${surahDisplayName(s.number, language)} ${j.surah}:${j.ayah}`}
+                      {language === 'bn' ? `শুরু: ${surahDisplayName(s.number, language)} ${bnDigits(j.surah)}:${bnDigits(j.ayah)}` : T("Starts at {0} {1}:{2}", surahDisplayName(s.number, language), j.surah, j.ayah)}
                     </div>
                   </div>
                 </div>
@@ -278,7 +279,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 </button>
                 <button
                   type="button"
-                  aria-label={language === 'bn' ? `বুকমার্ক সরান ${bnDigits(bm.id)}` : `Remove bookmark ${bm.id}`}
+                  aria-label={language === 'bn' ? `বুকমার্ক সরান ${bnDigits(bm.id)}` : T("Remove bookmark {0}", bm.id)}
                   onClick={() => onRemoveBookmark(bm.id)}
                   className="p-2 rounded-xl hover:bg-white/5 cursor-pointer"
                   style={{ color: 'var(--qg-text-subtle)' }}
@@ -314,7 +315,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
               >
                 <div className="text-xs font-mono-num font-medium" style={{ color: 'var(--qg-gold)' }}>
-                  {language === 'bn' ? `সূরা ${bnDigits(n.surah)} · আয়াত ${bnDigits(n.ayah)}` : `Surah ${n.surah} · Ayah ${n.ayah}`}
+                  {language === 'bn' ? `সূরা ${bnDigits(n.surah)} · আয়াত ${bnDigits(n.ayah)}` : T("Surah {0} · Ayah {1}", n.surah, n.ayah)}
                 </div>
                 <p className="text-sm leading-relaxed" style={{ color: 'var(--qg-text)' }}>
                   {n.text}

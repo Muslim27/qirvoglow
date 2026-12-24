@@ -1,4 +1,8 @@
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { QiblaCompass } from './QiblaCompass';
+import { QiblaMap } from './QiblaMap';
+import { AlarmPage } from './AlarmPage';
+import { T } from '../lib/ui';
 import { createPortal } from 'react-dom';
 import { QgDialog, type QgDialogData } from './QgDialog';
 import { QgSelect } from './QgSelect';
@@ -227,6 +231,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const [appMenuOpen, setAppMenuOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
   const [openOffset, setOpenOffset] = useState<string | null>(null);
+  const [lockTab, setLockTab] = useState<'auto' | 'manual' | 'perms' | 'summary'>(() => { try { return (sessionStorage.getItem('qgLockTab') as any) || 'auto'; } catch { return 'auto'; } });
+  useEffect(() => { try { sessionStorage.setItem('qgLockTab', lockTab); } catch {} }, [lockTab]);
   const [lockPerms, setLockPerms] = useState<Record<string, boolean>>({});
   const refreshPerms = () => { try { const csv: string = (window as any).QirvoBridge?.getLockPermissions?.() || ''; const map: Record<string, boolean> = {}; csv.split(',').forEach((part) => { const [k, v] = part.split('='); if (k) map[k] = v === '1'; }); if (Object.keys(map).length) setLockPerms((prev) => (JSON.stringify(prev) === JSON.stringify(map) ? prev : map)); } catch {} };
   useEffect(() => { if (subView !== 'lock') return; try { (window as any).QirvoBridge?.setPrayerDnd?.(!!(settings as any).prayerDnd); (window as any).QirvoBridge?.setSummaryEnabled?.(!!(settings as any).prayerSummary); } catch {} refreshPerms(); refreshSummary(); const t = setInterval(() => { refreshPerms(); refreshSummary(); }, 5000); return () => clearInterval(t); }, [subView]);
@@ -237,9 +243,9 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     if (!apps.length) {
       setQgDialog({
         icon: '🔒',
-        title: bn ? 'আগে অ্যাপ বেছে নিন' : 'Choose an app first',
-        message: bn ? 'লক করার আগে নিচে থেকে অন্তত একটি অ্যাপ বেছে নিন (যেমন Facebook)।' : 'Choose at least one app below first (e.g. Facebook) before locking.',
-        okLabel: bn ? 'ঠিক আছে, অ্যাপ বেছে নিই' : 'OK, choose apps',
+        title: bn ? 'আগে অ্যাপ বেছে নিন' : T("Choose an app first"),
+        message: bn ? 'লক করার আগে নিচে থেকে অন্তত একটি অ্যাপ বেছে নিন (যেমন Facebook)।' : T("Choose at least one app below first (e.g. Facebook) before locking."),
+        okLabel: bn ? 'ঠিক আছে, অ্যাপ বেছে নিই' : T("OK, choose apps"),
         onOk: () => setAppsOpen(true),
       });
       return;
@@ -256,7 +262,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const renderInstantLock = () => {
     if (!instantLock || instantLock.until <= now.getTime()) {
       const mins = (settings as any).manualLockMinutes || 20;
-      return (<button type="button" onClick={() => startInstantLock(mins)} className="qg-locknow-btn w-full cursor-pointer"><span className="qg-locknow-disc" aria-hidden="true"><img decoding="async" src="/icons/lock.png" alt="" className="qg-locknow-icon" /></span><span className="qg-locknow-label">{bn ? `লক করুন · ${bnDigits(mins)} মিনিট` : `Lock now · ${mins} min`}</span><span className="qg-locknow-shine" aria-hidden="true" /></button>);
+      return (<button type="button" onClick={() => startInstantLock(mins)} className="qg-locknow-btn w-full cursor-pointer"><span className="qg-locknow-disc" aria-hidden="true"><img decoding="async" src="/icons/lock.png" alt="" className="qg-locknow-icon" /></span><span className="qg-locknow-label">{bn ? `লক করুন · ${bnDigits(mins)} মিনিট` : T("Lock now · {0} min", mins)}</span><span className="qg-locknow-shine" aria-hidden="true" /></button>);
     }
     const remain = Math.max(0, instantLock.until - now.getTime());
     const mm = Math.floor(remain / 60000); const ss = Math.floor((remain % 60000) / 1000);
@@ -267,15 +273,15 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
         <span className="flex items-center gap-3 min-w-0">
           <span className="qg-lock-badge shrink-0"><img decoding="async" src="/icons/lock.png" alt="" /></span>
           <span className="min-w-0">
-            <span className="block font-extrabold leading-snug" style={{ color: 'var(--qg-text)' }}>{bn ? `${bnDigits(instantLock.minutes)} মিনিট অ্যাপটি লক করা হয়েছে` : `Apps locked for ${instantLock.minutes} minutes`}</span>
-            <span className="block text-xs font-semibold" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'বাকি' : 'left'} {n(mm)}:{bn ? bnDigits(String(ss).padStart(2, '0')) : String(ss).padStart(2, '0')} · {bn ? 'খুলবে' : 'unlocks'} {unlock.toLocaleTimeString(bn ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit' })}</span>
+            <span className="block font-extrabold leading-snug" style={{ color: 'var(--qg-text)' }}>{bn ? `${bnDigits(instantLock.minutes)} মিনিট অ্যাপটি লক করা হয়েছে` : T("Apps locked for {0} minutes", instantLock.minutes)}</span>
+            <span className="block text-xs font-semibold" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'বাকি' : T("left")} {n(mm)}:{bn ? bnDigits(String(ss).padStart(2, '0')) : String(ss).padStart(2, '0')} · {bn ? 'খুলবে' : T("unlocks")} {unlock.toLocaleTimeString(bn ? 'bn-BD' : 'en-US', { hour: 'numeric', minute: '2-digit' })}</span>
           </span>
         </span>
       </div>
     );
   };
   const APP_COLORS: Record<string,string> = {'com.facebook.katana':'#1877f2','com.google.android.youtube':'#ff0000','com.zhiliaoapp.musically':'#111111','com.instagram.android':'#e1306c','org.telegram.messenger':'#229ed9','com.whatsapp':'#25d366','com.facebook.orca':'#0084ff'};
-  const fmtUsage = (sec?: number) => { if (sec === undefined) return bn ? 'ব্যবহার জানতে Usage Access দিন' : 'Grant Usage Access'; const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60; const n=(x:number)=>bn?bnDigits(x):String(x); return bn ? `${n(h)} ঘণ্টা ${n(m)} মিনিট ${n(ss)} সেকেন্ড` : `${h}h ${m}m ${ss}s`; };
+  const fmtUsage = (sec?: number) => { if (sec === undefined) return bn ? 'ব্যবহার জানতে Usage Access দিন' : T("Grant Usage Access"); const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60; const n=(x:number)=>bn?bnDigits(x):String(x); return bn ? `${n(h)} ঘণ্টা ${n(m)} মিনিট ${n(ss)} সেকেন্ড` : `${h}h ${m}m ${ss}s`; };
   const deleteLimit = (pkg: string) => { const next = { ...((settings as any).dailyAppLimits || {}) }; delete next[pkg]; onUpdateSettings({ dailyAppLimits: next } as any); (window as any).QirvoBridge?.setDailyLimits(Object.entries(next).filter(([, v]) => (v as number) > 0).map(([k, v]) => `${k}:${v}`).join(',')); };
   const fmtDur = (totalMin: number) => {
     const h = Math.floor(totalMin / 60); const m = totalMin % 60;
@@ -386,11 +392,17 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     return () => { window.removeEventListener('deviceorientation', onOrient, true); delete (window as any).__qgHeading; };
   }, [subView]);
 
+  useEffect(() => {
+    if (subView !== 'qibla' || settings.customLat !== null) return;
+    try { if (localStorage.getItem('qgQiblaGpsAsked') === '1') return; localStorage.setItem('qgQiblaGpsAsked', '1'); } catch {}
+    handleUseGps();
+  }, [subView]);
+
   const activeCity = CITY_PRESETS.find((c) => c.id === settings.cityId) || CITY_PRESETS[0];
   const lat = settings.customLat ?? activeCity.lat;
   const lng = settings.customLng ?? activeCity.lng;
   const tzOffset = settings.customLat !== null ? -new Date().getTimezoneOffset() / 60 : activeCity.timezoneOffset;
-  const locationLabel = settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || `${activeCity.name}, ${activeCity.country}` : `${activeCity.name}, ${activeCity.country}`);
+  const locationLabel = settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || `${activeCity.name}, ${activeCity.country}` : `${T(activeCity.name)}, ${T(activeCity.country)}`);
 
   const prayerTimes = useMemo(
     () => calculatePrayerTimes(now, lat, lng, tzOffset, settings.calcMethod, settings.asrSchool),
@@ -406,19 +418,19 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
 
   const handleUseGps = () => {
     if (!navigator.geolocation) {
-      setGpsStatus(settings.language === 'bn' ? 'অবস্থান পাওয়া যাচ্ছে না। শহর বেছে নিন।' : 'Geolocation unavailable. Select a city manually.');
+      setGpsStatus(settings.language === 'bn' ? 'অবস্থান পাওয়া যাচ্ছে না। শহর বেছে নিন।' : T("Geolocation unavailable. Select a city manually."));
       return;
     }
-    setGpsStatus(settings.language === 'bn' ? 'অবস্থান খুঁজছি…' : 'Locating…');
+    setGpsStatus(settings.language === 'bn' ? 'অবস্থান খুঁজছি…' : T("Locating…"));
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         onUpdateSettings({
           customLat: pos.coords.latitude,
           customLng: pos.coords.longitude,
-          customCityName: settings.language === 'bn' ? 'আপনার অবস্থান' : `GPS (${pos.coords.latitude.toFixed(2)}°, ${pos.coords.longitude.toFixed(2)}°)`,
+          customCityName: settings.language === 'bn' ? 'আপনার অবস্থান' : T("GPS ({0}°, {1}°)", pos.coords.latitude.toFixed(2), pos.coords.longitude.toFixed(2)),
         });
-        setGpsStatus(settings.language === 'bn' ? 'অবস্থান অনুযায়ী নামাজের সময় বদলে গেছে।' : 'Location updated for prayer times & Qibla.');
-        fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=${settings.language === 'bn' ? 'bn' : 'en'}`)
+        setGpsStatus(settings.language === 'bn' ? 'অবস্থান অনুযায়ী নামাজের সময় বদলে গেছে।' : T("Location updated for prayer times & Qibla."));
+        fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${pos.coords.latitude}&longitude=${pos.coords.longitude}&localityLanguage=${settings.language}`)
           .then((r) => (r.ok ? r.json() : null))
           .then((j) => {
             const place = [j?.city || j?.locality, j?.countryName].filter(Boolean).join(', ');
@@ -428,7 +440,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           })
           .catch(() => {});
       },
-      () => setGpsStatus(settings.language === 'bn' ? 'অবস্থানের অনুমতি পাওয়া যায়নি। বেছে নেওয়া শহরই থাকছে।' : 'Location access denied. Using manual city preset.')
+      () => setGpsStatus(settings.language === 'bn' ? 'অবস্থানের অনুমতি পাওয়া যায়নি। বেছে নেওয়া শহরই থাকছে।' : T("Location access denied. Using manual city preset."))
     );
   };
 
@@ -528,47 +540,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     }
   };
 
-  const startWakeChallenge = () => {
-    setMathA(Math.floor(Math.random() * 8) + 4);
-    setMathB(Math.floor(Math.random() * 8) + 3);
-    setChallengeInput('');
-    setShakeCount(0);
-    setChallengeError('');
-    setAlarmActive(true);
-    startAlarmTone(settings.adhanSound);
-  };
-
-  // Back button on the wake-challenge overlay (Sheikh 2026-12-21):
-  // leave the test challenge and return to the Fajr Alarm page.
-  const closeWakeChallenge = () => {
-    stopAlarmTone();
-    setAlarmActive(false);
-    setChallengeInput('');
-    setChallengeError('');
-    setShakeCount(0);
-  };
-
-  const dismissWakeChallenge = () => {
-    if (settings.fajrChallenge === 'math') {
-      if (Number(challengeInput.trim()) !== mathA + mathB) {
-        setChallengeError(settings.language === 'bn' ? `ভুল হয়েছে। ${bnDigits(mathA)} + ${bnDigits(mathB)} = কত?` : `Incorrect. Please solve ${mathA} + ${mathB}.`);
-        return;
-      }
-    } else if (settings.fajrChallenge === 'phrase') {
-      if (challengeInput.trim().toLowerCase() !== 'alhamdulillah') {
-        setChallengeError(settings.language === 'bn' ? 'বন্ধ করতে "Alhamdulillah" লিখুন।' : 'Please type "Alhamdulillah" to dismiss.');
-        return;
-      }
-    } else if (settings.fajrChallenge === 'shake' && shakeCount < 5) {
-      setChallengeError(settings.language === 'bn' ? `আরও ${bnDigits(5 - shakeCount)} বার ট্যাপ করুন।` : `Tap shake ${5 - shakeCount} more times.`);
-      return;
-    }
-    stopAlarmTone();
-    setAlarmActive(false);
-    onRecordFajrWake();
-    triggerHaptic([30, 50, 30]);
-  };
-
   const dailyNameIdx = useMemo(() => {
     const dayOfYear = Math.floor(
       (Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000
@@ -601,34 +572,12 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
 
   const subTabs: Array<{ id: WorshipSubView; label: string }> = [
     { id: 'prayer', label: '🕌 ' + strings.prayerTimes },
-    { id: 'lock', label: '🔒 ' + (settings.language === 'bn' ? 'নামাজ লক' : 'Prayer Lock') },
-    { id: 'fajr', label: '🌅 ' + strings.fajrAlarm },
+    { id: 'lock', label: '🔒 ' + (settings.language === 'bn' ? 'নামাজ লক' : T("Prayer Lock")) },
+    { id: 'fajr', label: '⏰ ' + (settings.language === 'bn' ? 'অ্যালার্ম' : T("Alarm")) },
     { id: 'qibla', label: '🧭 ' + strings.qibla },
     { id: 'dhikr', label: '📿 ' + strings.dhikrCounter },
     { id: 'names', label: '✨ ' + strings.namesOfAllah },
   ];
-
-  // Map projection helper (-180..180, -65..80 -> SVG 600x300)
-  const projX = (lon: number) => ((lon + 180) / 360) * 600;
-  const projY = (la: number) => ((90 - la) / 180) * 300; // matches bundled NASA Blue Marble equirectangular image
-  const arcPath = greatCircle
-    .map((p, i) => `${i === 0 ? 'M' : 'L'} ${projX(p.lng).toFixed(1)} ${projY(p.lat).toFixed(1)}`)
-    .join(' ');
-  // Real satellite map view: zoom to the user<->Makkah region (like Google
-  // Maps) instead of a tiny whole-world cartoon; image is bundled offline.
-  const mapPts = [...greatCircle, { lat, lng }, { lat: KAABA_LAT, lng: KAABA_LNG }];
-  const mapMinX = Math.min(...mapPts.map((pt) => projX(pt.lng)));
-  const mapMaxX = Math.max(...mapPts.map((pt) => projX(pt.lng)));
-  const mapMinY = Math.min(...mapPts.map((pt) => projY(pt.lat)));
-  const mapMaxY = Math.max(...mapPts.map((pt) => projY(pt.lat)));
-  const mapW = Math.min(600, Math.max(175, (mapMaxX - mapMinX) * 1.65, (mapMaxY - mapMinY) * 3.3));
-  const mapH = mapW / 2;
-  const mapCx = (mapMinX + mapMaxX) / 2;
-  const mapCy = (mapMinY + mapMaxY) / 2;
-  const mapX = Math.max(0, Math.min(600 - mapW, mapCx - mapW / 2));
-  const mapY = Math.max(0, Math.min(300 - mapH, mapCy - mapH / 2));
-  const mapFs = mapW * 0.03; // label size in viewBox units (~11px on phone)
-  const mapUnit = mapW / 600;
 
   const currentPreset = DHIKR_PRESETS[presetIdx];
   const effectiveTarget = currentPreset.fixedTarget ?? dhikrTarget;
@@ -677,14 +626,14 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   style={{ borderColor: 'var(--qg-border-strong)', background: 'linear-gradient(135deg, rgba(94,242,165,0.14), rgba(216,178,104,0.14))', boxShadow: '0 0 16px rgba(94,242,165,0.18)' }}>
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#5ef2a5', boxShadow: '0 0 10px #5ef2a5', animation: 'qgPulseSoft 1.6s ease-in-out infinite' }} />
                   <span className="text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--qg-text-muted)' }}>
-                    {settings.language === 'bn' ? 'এখন সময়' : 'Current time'}
+                    {settings.language === 'bn' ? 'এখন সময়' : T("Current time")}
                   </span>
                   <span className="font-mono-num text-lg font-bold tracking-wide whitespace-nowrap" style={{ color: 'var(--qg-glow)', textShadow: '0 0 14px rgba(94,242,165,0.45)' }}>
                     {(() => { const h12 = now.getHours() % 12 || 12; const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); return `${h12}:${mm}:${ss} ${now.getHours() >= 12 ? 'PM' : 'AM'}`; })()}
                   </span>
                 </span>
                 <span className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-                  {Intl.DateTimeFormat().resolvedOptions().timeZone?.replace(/_/g, ' ')}
+                  {new Intl.DateTimeFormat(settings.language, { timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value}
                 </span>
               </div>
               <h2 className="mt-2 font-display text-4xl font-semibold capitalize" style={{ color: 'var(--qg-text)' }}>
@@ -692,11 +641,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               </h2>
               <p className="text-sm mt-1" style={{ color: 'var(--qg-gold)' }}>
                 {formatPrayerHour(nextPrayer.timeHours, settings.use24Hour, settings.language)}
-                {nextPrayer.isTomorrow ? (settings.language === 'bn' ? ' (আগামীকাল)' : ' (Tomorrow)') : ''}
+                {nextPrayer.isTomorrow ? (settings.language === 'bn' ? ' (আগামীকাল)' : T(" (Tomorrow)")) : ''}
               </p>
             </div>
             <div className="mt-8">
-              <p className="text-xs font-bold mb-1" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? `ওয়াক্ত শুরু হতে বাকি আর ${bnDigits(Math.floor(nextPrayer.secondsRemaining/3600))} ঘণ্টা ${bnDigits(Math.floor((nextPrayer.secondsRemaining%3600)/60))} মিনিট` : `Waqt starts in ${Math.floor(nextPrayer.secondsRemaining/3600)}h ${Math.floor((nextPrayer.secondsRemaining%3600)/60)}m`}</p>
+              <p className="text-xs font-bold mb-1" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? `ওয়াক্ত শুরু হতে বাকি আর ${bnDigits(Math.floor(nextPrayer.secondsRemaining/3600))} ঘণ্টা ${bnDigits(Math.floor((nextPrayer.secondsRemaining%3600)/60))} মিনিট` : T("Waqt starts in {0}h {1}m", Math.floor(nextPrayer.secondsRemaining/3600), Math.floor((nextPrayer.secondsRemaining%3600)/60))}</p>
               <div
                 className="font-mono-num text-4xl sm:text-5xl font-semibold tracking-tight"
                 style={{ color: 'var(--qg-glow)', textShadow: '0 0 22px rgba(94,242,165,0.28)' }}
@@ -711,7 +660,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   style={{ borderColor: 'var(--qg-border-strong)', color: 'var(--qg-text)' }}
                 >
                   <LocateFixed className="w-3.5 h-3.5" style={{ color: 'var(--qg-glow)' }} />
-                  {settings.language === 'bn' ? 'GPS ব্যবহার' : 'Use GPS'}
+                  {settings.language === 'bn' ? 'GPS ব্যবহার' : T("Use GPS")}
                 </button>
                 <button
                   type="button"
@@ -720,7 +669,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   style={{ color: 'var(--qg-text)' }}
                 >
                   <span className="qg-adhan-disc">{adhanPlaying ? <Pause className="w-[18px] h-[18px]" fill="currentColor" strokeWidth={0} /> : <Play className="w-[18px] h-[18px] ml-0.5" fill="currentColor" strokeWidth={0} />}</span>
-                  {adhanPlaying ? (settings.language === 'bn' ? 'আযান বন্ধ করুন' : 'Stop Adhan') : (settings.language === 'bn' ? 'আযান শুনুন' : 'Preview Adhan')}
+                  {adhanPlaying ? (settings.language === 'bn' ? 'আযান বন্ধ করুন' : T("Stop Adhan")) : (settings.language === 'bn' ? 'আযান শুনুন' : T("Preview Adhan"))}
                 </button>
               </div>
               {gpsStatus && (
@@ -734,7 +683,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           {/* Schedule & Controls */}
           <div className="lg:col-span-7 space-y-4">
             <p className="text-xs font-bold px-1" style={{ color: 'var(--qg-gold)' }}>
-              {settings.language === 'bn' ? '⏰ ওয়াক্ত ও জামাতের সময় (এলাকা অনুযায়ী অটো)' : '⏰ Waqt & Jamaat times (auto by location)'}
+              {settings.language === 'bn' ? '⏰ ওয়াক্ত ও জামাতের সময় (এলাকা অনুযায়ী অটো)' : T("⏰ Waqt & Jamaat times (auto by location)")}
             </p>
             <div
               className="qg-prayer-list rounded-3xl border overflow-hidden divide-y"
@@ -763,19 +712,19 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       </span>
                       {isNext && (
                         <span className="text-[11px] font-medium" style={{ color: 'var(--qg-glow)' }}>
-                          · {settings.language === 'bn' ? 'পরবর্তী' : 'Next'}
+                          · {settings.language === 'bn' ? 'পরবর্তী' : T("Next")}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-4">
                       <span className="text-right leading-tight">
-                        <span className="block text-[10px] font-bold" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'ওয়াক্ত' : 'Waqt'}</span>
+                        <span className="block text-[10px] font-bold" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'ওয়াক্ত' : T("Waqt")}</span>
                         <span className="font-mono-num text-sm font-semibold block" style={{ color: 'var(--qg-text)' }}>
                           {formatPrayerHour(prayerTimes[p], settings.use24Hour, settings.language)}
                         </span>
                         {p !== 'sunrise' && (
                           <>
-                            <span className="block text-[10px] font-bold mt-1" style={{ color: 'var(--qg-gold)' }}>{settings.language === 'bn' ? 'জামাত' : 'Jamaat'}</span>
+                            <span className="block text-[10px] font-bold mt-1" style={{ color: 'var(--qg-gold)' }}>{settings.language === 'bn' ? 'জামাত' : T("Jamaat")}</span>
                             <span className="font-mono-num text-sm font-bold block" style={{ color: 'var(--qg-gold)' }}>
                               {formatPrayerHour(jamaat[p], settings.use24Hour, settings.language)}
                             </span>
@@ -785,7 +734,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       {toggleAllowed && (
                         <button
                           type="button"
-                          aria-label={settings.language === 'bn' ? `${strings[p]} আযানের ঘণ্টা চালু/বন্ধ` : `Toggle Adhan reminder for ${p}`}
+                          aria-label={settings.language === 'bn' ? `${strings[p]} আযানের ঘণ্টা চালু/বন্ধ` : T("Toggle Adhan reminder for {0}", p)}
                           onClick={() =>
                             onUpdateSettings({
                               prayerAdhan: { ...settings.prayerAdhan, [p]: !enabled },
@@ -807,29 +756,29 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               }); })()}
             </div>
             <p className="text-[11px] px-1" style={{ color: 'var(--qg-text-muted)' }}>
-              {settings.language === 'bn' ? 'জামাতের সময় আপনার এলাকা/দেশ অনুযায়ী হিসাব করা — ঋতু বদলালে অ্যাপ নিজেই বদলে নেবে। নিজের মসজিদে ২-১ মিনিট এদিক-ওদিক হতে পারে।' : 'Jamaat times are estimated for your area/country and shift automatically with the season. Your mosque may differ by a few minutes.'}
+              {settings.language === 'bn' ? 'জামাতের সময় আপনার এলাকা/দেশ অনুযায়ী হিসাব করা — ঋতু বদলালে অ্যাপ নিজেই বদলে নেবে। নিজের মসজিদে ২-১ মিনিট এদিক-ওদিক হতে পারে।' : T("Jamaat times are estimated for your area/country and shift automatically with the season. Your mosque may differ by a few minutes.")}
             </p>
 
             {/* Calculation Options */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="rounded-2xl p-3.5 border block space-y-1.5" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'শহর' : 'City'}</span>
+                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'শহর' : T("City")}</span>
                 <QgSelect
-                  title={settings.language === 'bn' ? 'শহর (GPS অটো)' : 'City (GPS auto)'}
+                  title={settings.language === 'bn' ? 'শহর (GPS অটো)' : T("City (GPS auto)")}
                   value={settings.customLat !== null ? 'gps-auto' : settings.cityId}
                   onChange={(v) => { if (v === 'gps-auto') { handleUseGps(); } else { onUpdateSettings({ cityId: v, customLat: null, customLng: null, customCityName: null }); } }}
-                  options={[...(settings.customLat !== null ? [{ value: 'gps-auto', icon: '📍', label: settings.customCityName || (settings.language === 'bn' ? 'আপনার অবস্থান (GPS অটো)' : 'Your location (GPS auto)') }] : []), ...CITY_PRESETS.map((c) => ({
+                  options={[...(settings.customLat !== null ? [{ value: 'gps-auto', icon: '📍', label: settings.customCityName || (settings.language === 'bn' ? 'আপনার অবস্থান (GPS অটো)' : T("Your location (GPS auto)")) }] : []), ...CITY_PRESETS.map((c) => ({
                     value: c.id,
                     icon: CITY_FLAGS[c.id] || '🌐',
-                    label: settings.language === 'bn' ? (c.bnLabel || `${c.name}, ${c.country}`) : `${c.name}, ${c.country}`,
+                    label: settings.language === 'bn' ? (c.bnLabel || `${c.name}, ${c.country}`) : `${T(c.name)}, ${T(c.country)}`,
                   }))]}
                 />
               </div>
 
               <div className="rounded-2xl p-3.5 border block space-y-1.5" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'হিসাবের পদ্ধতি' : 'Calculation Method'}</span>
+                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'হিসাবের পদ্ধতি' : T("Calculation Method")}</span>
                 <QgSelect
-                  title={settings.language === 'bn' ? 'হিসাবের পদ্ধতি' : 'Calculation Method'}
+                  title={settings.language === 'bn' ? 'হিসাবের পদ্ধতি' : T("Calculation Method")}
                   value={settings.calcMethod}
                   onChange={(v) => onUpdateSettings({ calcMethod: v as CalcMethodId })}
                   options={Object.values(CALC_METHODS).map((m) => ({
@@ -841,32 +790,32 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               </div>
 
               <div className="rounded-2xl p-3.5 border block space-y-1.5" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'আসরের মাজহাব / আযান' : 'Asr School / Adhan'}</span>
+                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{settings.language === 'bn' ? 'আসরের মাজহাব / আযান' : T("Asr School / Adhan")}</span>
                 <div className="flex items-center gap-2">
                   <div className="w-1/2 min-w-0">
                     <QgSelect
-                      title={settings.language === 'bn' ? 'আসরের মাজহাব' : 'Asr School'}
-                      ariaLabel={settings.language === 'bn' ? 'আসরের মাজহাব' : 'Asr school'}
+                      title={settings.language === 'bn' ? 'আসরের মাজহাব' : T("Asr School")}
+                      ariaLabel={settings.language === 'bn' ? 'আসরের মাজহাব' : T("Asr school")}
                       value={settings.asrSchool}
                       onChange={(v) => onUpdateSettings({ asrSchool: v as AsrSchool })}
                       options={[
-                        { value: 'hanafi', img: '/icons/hanafi.svg', label: settings.language === 'bn' ? 'হানাফি' : 'Hanafi' },
-                        { value: 'shafi', img: '/icons/shafi.svg', label: settings.language === 'bn' ? 'শাফেয়ি' : 'Shafi' },
+                        { value: 'hanafi', img: '/icons/hanafi.svg', label: settings.language === 'bn' ? 'হানাফি' : T("Hanafi") },
+                        { value: 'shafi', img: '/icons/shafi.svg', label: settings.language === 'bn' ? 'শাফেয়ি' : T("Shafi") },
                       ]}
                     />
                   </div>
                   <div className="w-1/2 min-w-0">
                     <QgSelect
                       gold
-                      title={settings.language === 'bn' ? 'আযানের শব্দ' : 'Adhan Sound'}
-                      ariaLabel={settings.language === 'bn' ? 'আযানের শব্দ' : 'Adhan sound'}
+                      title={settings.language === 'bn' ? 'আযানের শব্দ' : T("Adhan Sound")}
+                      ariaLabel={settings.language === 'bn' ? 'আযানের শব্দ' : T("Adhan sound")}
                       value={settings.adhanSound}
                       onChange={(v) => onUpdateSettings({ adhanSound: v as AdhanSoundId })}
                       options={[
-                        { value: 'makkah', img: '/icons/makkah.svg', label: settings.language === 'bn' ? 'মক্কা' : 'Makkah' },
-                        { value: 'madinah', img: '/icons/madinah.svg', label: settings.language === 'bn' ? 'মদিনা' : 'Madinah' },
-                        { value: 'aqsa', img: '/icons/aqsa.svg', label: settings.language === 'bn' ? 'আল-আকসা' : 'Al-Aqsa' },
-                        { value: 'soft-bell', img: '/icons/chime.svg', label: settings.language === 'bn' ? 'নরম ঘণ্টা' : 'Soft Chime' },
+                        { value: 'makkah', img: '/icons/makkah.svg', label: settings.language === 'bn' ? 'মক্কা' : T("Makkah") },
+                        { value: 'madinah', img: '/icons/madinah.svg', label: settings.language === 'bn' ? 'মদিনা' : T("Madinah") },
+                        { value: 'aqsa', img: '/icons/aqsa.svg', label: settings.language === 'bn' ? 'আল-আকসা' : T("Al-Aqsa") },
+                        { value: 'soft-bell', img: '/icons/chime.svg', label: settings.language === 'bn' ? 'নরম ঘণ্টা' : T("Soft Chime") },
                       ]}
                     />
                   </div>
@@ -882,8 +831,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
         <div className="qg-lock-page rounded-3xl p-6 border space-y-5" style={{ borderColor: 'var(--qg-border-strong)', backgroundColor: 'var(--qg-mushaf-bg)' }}>
           <div className="text-center space-y-2">
             <img decoding="async" src="/icons/lock.png" alt="QirvoGlow" className="mx-auto w-20 h-20 rounded-[22px]" style={{ objectFit: 'cover', boxShadow: '0 12px 28px rgba(4,40,28,.30), 0 0 0 1px rgba(216,178,104,.65), inset 0 1px 0 rgba(255,255,255,.6)' }} />
-            <h2 className="text-2xl font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'মনোযোগ দিয়ে নামাজ পড়ুন' : 'Pray with full focus'}</h2>
-            <p className="text-sm" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নামাজের সময় হলে সব সোশ্যাল মিডিয়া অ্যাপ — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegramসহ সব — ২০ মিনিট বন্ধ থাকবে।' : 'At prayer time ALL social media apps — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegram and more — stay blocked for 20 minutes.'}</p>
+            <h2 className="text-2xl font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'মনোযোগ দিয়ে নামাজ পড়ুন' : T("Pray with full focus")}</h2>
+            <p className="text-sm" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নামাজের সময় হলে সব সোশ্যাল মিডিয়া অ্যাপ — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegramসহ সব — ২০ মিনিট বন্ধ থাকবে।' : T("At prayer time ALL social media apps — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegram and more — stay blocked for 20 minutes.")}</p>
           </div>
           <label className={`qg-enable-lock-row qg-premium-toggle-row ${!!(settings as any).prayerLockEnabled ? 'is-on' : 'is-off'} flex items-center gap-3.5 rounded-[26px] border p-4 cursor-pointer`}>
             <span className="qg-enable-lock-icon shrink-0"><img decoding="async" src="/icons/lock.png" alt="" /></span>
@@ -897,6 +846,16 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               onChange={(e) => { onUpdateSettings({ prayerLockEnabled: e.target.checked } as any); (window as any).QirvoBridge?.setPrayerLock(e.target.checked, 20, lockOffsetsCsv(settings as any, undefined, [prayerTimes.fajr,prayerTimes.dhuhr,prayerTimes.asr,prayerTimes.maghrib,prayerTimes.isha]), ((settings as any).prayerLockApps || []).join(','), [prayerTimes.fajr,prayerTimes.dhuhr,prayerTimes.asr,prayerTimes.maghrib,prayerTimes.isha].join(',')); }} />
             </span>
           </label>
+          <div className="qg-lock-tabs" role="tablist">
+            {([['auto', '🕌', bn ? 'অটো লক' : T("Auto Lock")], ['manual', '⏱️', bn ? 'নিজে লক ও লিমিট' : T("Manual & Limits")], ['perms', '🛡️', bn ? 'অনুমতি' : T("Permissions")], ['summary', '📋', bn ? 'সারাংশ' : T("Summary")]] as const).map(([id, icon, label]) => (
+              <button key={id} type="button" role="tab" aria-selected={lockTab === id} onClick={() => setLockTab(id)} className={`qg-lock-tab ${lockTab === id ? 'is-active' : ''}`}>
+                <span aria-hidden="true">{icon}</span>
+                <span>{label}</span>
+                {id === 'perms' && (lockPerms.usage === false || lockPerms.overlay === false || lockPerms.access === false) && <i className="qg-lock-tab-dot" />}
+              </button>
+            ))}
+          </div>
+          <div className={lockTab === 'auto' ? 'space-y-5' : 'hidden'}>
           {(() => {
             const timesArr = [prayerTimes.fajr, prayerTimes.dhuhr, prayerTimes.asr, prayerTimes.maghrib, prayerTimes.isha];
             const autoJ = jamaatHoursFor({ ...(settings as any), customJamaat: {}, jamaatMode: 'auto' }, timesArr);
@@ -993,18 +952,18 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             );
           })()}
           <div className="space-y-2">
-            <p className="text-sm font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : 'Lock start after each waqt (BD: auto 5 min before jamaat, season-aware)'}</p>
+            <p className="text-sm font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : T("Lock start after each waqt (BD: auto 5 min before jamaat, season-aware)")}</p>
             {([['fajr','ফজর','Fajr'],['dhuhr','যোহর','Dhuhr'],['asr','আসর','Asr'],['maghrib','মাগরিব','Maghrib'],['isha','এশা','Isha']] as const).map(([key,bn,en]) => {
               const cur = effectiveLockOffsets(settings as any)[key];
               const isOpen = openOffset === key;
-              const curLabel = settings.language === 'bn' ? (cur===0 ? 'সাথে সাথে' : `${bnDigits(cur)} মিনিট পর`) : (cur===0 ? 'Immediately' : `+${cur} min`);
+              const curLabel = settings.language === 'bn' ? (cur===0 ? 'সাথে সাথে' : `${bnDigits(cur)} মিনিট পর`) : (cur===0 ? T("Immediately") : T("+{0} min", cur));
               return (
                 <div key={key} className="rounded-3xl border overflow-hidden" style={{ borderColor: isOpen ? 'var(--qg-gold)' : 'var(--qg-border)', backgroundColor: 'var(--qg-bg-elevated)' }}>
                   <button type="button" onClick={() => setOpenOffset(isOpen ? null : key)} className="qg-app-selector w-full flex items-center gap-3 px-4 py-3 cursor-pointer text-left" style={{ border: 'none' }}>
                     <img decoding="async" src="/icons/prayer.png" alt="" className="w-11 h-11 rounded-2xl shrink-0" style={{ objectFit: 'cover', boxShadow: '0 6px 16px rgba(4,40,28,.25)' }} />
                     <span className="flex-1 min-w-0">
-                      <span className="block font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? bn : en} · {settings.language === 'bn' ? 'নামাজ লক' : 'Prayer Lock'}</span>
-                      <span className="block text-xs truncate" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'ওয়াক্তের পর লক শুরু' : 'Lock starts after waqt'}</span>
+                      <span className="block font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? bn : T(en)} · {settings.language === 'bn' ? 'নামাজ লক' : T("Prayer Lock")}</span>
+                      <span className="block text-xs truncate" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'ওয়াক্তের পর লক শুরু' : T("Lock starts after waqt")}</span>
                     </span>
                     <span className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold" style={{ backgroundColor: 'var(--qg-gold-soft)', color: 'var(--qg-text)', border: '1px solid var(--qg-gold)' }}>{curLabel}</span>
                     <span className="shrink-0 font-bold" style={{ color: 'var(--qg-gold)' }}>{isOpen ? '▴' : '▾'}</span>
@@ -1020,28 +979,30 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 </div>
               );
             })}
-            <p className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'উদাহরণ আজ: আসর ওয়াক্ত ৩:৪০, জামাত ৪:০০ — লক শুরু ৩:৫৫ থেকে, জামাতের ৫ মিনিট আগে। ঋতু বদলালে অ্যাপ নিজে হিসাব বদলে নেবে। চাইলে নিজে বদলাতে পারবেন।' : 'Example today: Asr waqt 3:40, jamaat 4:00 — lock starts 3:55, 5 min before jamaat. The app recalculates as seasons change. You can override manually.'}</p>
+            <p className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'উদাহরণ আজ: আসর ওয়াক্ত ৩:৪০, জামাত ৪:০০ — লক শুরু ৩:৫৫ থেকে, জামাতের ৫ মিনিট আগে। ঋতু বদলালে অ্যাপ নিজে হিসাব বদলে নেবে। চাইলে নিজে বদলাতে পারবেন।' : T("Example today: Asr waqt 3:40, jamaat 4:00 — lock starts 3:55, 5 min before jamaat. The app recalculates as seasons change. You can override manually.")}</p>
           </div>
+            <p className="text-sm font-bold mb-2" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'অটো লক: প্রতিটা নামাজে ২০ মিনিট বন্ধ থাকবে (অটো সিলেক্ট করা, কিছু করতে হবে না)' : T("Auto lock: every prayer blocks for 20 minutes (auto-selected, nothing to do)")}</p>
+          </div>
+          <div className={lockTab === 'manual' ? 'space-y-5' : 'hidden'}>
           <div>
-            <p className="text-sm font-bold mb-2" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'অটো লক: প্রতিটা নামাজে ২০ মিনিট বন্ধ থাকবে (অটো সিলেক্ট করা, কিছু করতে হবে না)' : 'Auto lock: every prayer blocks for 20 minutes (auto-selected, nothing to do)'}</p>
-            <p className="text-sm font-bold mb-2 mt-4" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'নিজে লক করুন — কতক্ষণ বন্ধ রাখবেন (manual, অটো থেকে আলাদা)' : 'Lock now yourself — duration (manual, separate from auto)'}</p>
+            <p className="text-sm font-bold mb-2 mt-4" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'নিজে লক করুন — কতক্ষণ বন্ধ রাখবেন (manual, অটো থেকে আলাদা)' : T("Lock now yourself — duration (manual, separate from auto)")}</p>
             <div className="flex gap-2">
               {[10,20,30].map((m) => (
                 <button key={m} type="button" onClick={() => { onUpdateSettings({ manualLockMinutes: m } as any); }}
-                  className="flex-1 py-3 rounded-2xl border font-bold cursor-pointer" style={{ borderColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold)' : 'var(--qg-border)', color: 'var(--qg-text)', backgroundColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold-soft)' : 'transparent' }}>{settings.language === 'bn' ? `${bnDigits(m)} মিনিট` : `${m} min`}</button>
+                  className="flex-1 py-3 rounded-2xl border font-bold cursor-pointer" style={{ borderColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold)' : 'var(--qg-border)', color: 'var(--qg-text)', backgroundColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold-soft)' : 'transparent' }}>{settings.language === 'bn' ? `${bnDigits(m)} মিনিট` : T("{0} min", m)}</button>
               ))}
             </div>
-            <p className="text-xs mt-2" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'এই সময়টা শুধু নিজে 🔒 লক করুন চাপলে কাজ করবে। নামাজের অটো লক সবসময় ২০ মিনিট, এতে বদলাবে না।' : 'This only applies when you tap 🔒 Lock now yourself. The auto prayer lock is always 20 minutes and does not change with this.'}</p>
+            <p className="text-xs mt-2" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'এই সময়টা শুধু নিজে 🔒 লক করুন চাপলে কাজ করবে। নামাজের অটো লক সবসময় ২০ মিনিট, এতে বদলাবে না।' : T("This only applies when you tap 🔒 Lock now yourself. The auto prayer lock is always 20 minutes and does not change with this.")}</p>
           </div>
           <div className="space-y-2">
-            <p className="text-sm font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'নিজে লক করলে যে অ্যাপগুলো বন্ধ থাকবে (নামাজের অটো লকে সব সোশ্যাল মিডিয়া এমনিতেই বন্ধ)' : 'Apps for manual lock (auto prayer lock blocks ALL social media anyway)'}</p>
+            <p className="text-sm font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'নিজে লক করলে যে অ্যাপগুলো বন্ধ থাকবে (নামাজের অটো লকে সব সোশ্যাল মিডিয়া এমনিতেই বন্ধ)' : T("Apps for manual lock (auto prayer lock blocks ALL social media anyway)")}</p>
             {renderInstantLock()}
             {(() => { const sel: string[] = (settings as any).prayerLockApps || []; const selApps = LIMIT_APPS.filter(([pkg]) => sel.includes(pkg)); return (
               <button type="button" onClick={() => setAppsOpen(!appsOpen)} className="qg-app-selector qg-chooseapps-btn w-full flex items-center gap-3 cursor-pointer text-left">
                 <span className="qg-chooseapps-disc" aria-hidden="true"><img decoding="async" src="/icons/lock.png" alt="" className="qg-chooseapps-icon" /></span>
                 <span className="flex-1 min-w-0">
-                  <span className="qg-chooseapps-title block truncate">QirvoGlow · {bn ? 'অ্যাপ বেছে নিন' : 'Choose apps'}</span>
-                  <span className="qg-chooseapps-sub block truncate">{selApps.length ? selApps.map(([, l]) => l).join(', ') : (bn ? 'কোনো অ্যাপ বেছে নেওয়া হয়নি' : 'No app selected')}</span>
+                  <span className="qg-chooseapps-title block truncate">QirvoGlow · {bn ? 'অ্যাপ বেছে নিন' : T("Choose apps")}</span>
+                  <span className="qg-chooseapps-sub block truncate">{selApps.length ? selApps.map(([, l]) => l).join(', ') : (bn ? 'কোনো অ্যাপ বেছে নেওয়া হয়নি' : T("No app selected"))}</span>
                 </span>
                 <span className="flex shrink-0">
                   {selApps.slice(0, 4).map(([pkg], i) => (<span key={pkg} style={{ marginLeft: i ? -10 : 0, border: '2px solid rgba(255,255,255,.85)', borderRadius: 999 }}><AppLogo pkg={pkg} size={30} /></span>))}
@@ -1063,19 +1024,19 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 </label>
               );
             })}
-            <button type="button" onClick={() => setAppsOpen(false)} className="w-full py-3 rounded-2xl font-bold cursor-pointer" style={{ backgroundColor: 'var(--qg-glow)', color: '#041410' }}>{bn ? '✓ সম্পন্ন' : '✓ Done'}</button>
+            <button type="button" onClick={() => setAppsOpen(false)} className="w-full py-3 rounded-2xl font-bold cursor-pointer" style={{ backgroundColor: 'var(--qg-glow)', color: '#041410' }}>{bn ? '✓ সম্পন্ন' : T("✓ Done")}</button>
             </>)}
           </div>
           <div className="qg-limit-glass space-y-3 rounded-3xl border p-4">
             <div className="flex items-center justify-between">
-              <p className="font-bold" style={{ color: 'var(--qg-text)' }}>{bn ? '⏱️ দৈনিক অ্যাপ লিমিট' : '⏱️ Usage limits'}</p>
-              <button type="button" onClick={() => { const first = LIMIT_APPS.find(([pkg]) => !(((settings as any).dailyAppLimits || {})[pkg] > 0)) || LIMIT_APPS[0]; openLimitPicker(first[0], first[1]); setShowAddLimit(true); }} className="text-sm font-bold cursor-pointer" style={{ color: '#7c3aed' }}>+ {bn ? 'লিমিট যোগ করুন' : 'ADD USAGE LIMIT'}</button>
+              <p className="font-bold" style={{ color: 'var(--qg-text)' }}>{bn ? '⏱️ দৈনিক অ্যাপ লিমিট' : T("⏱️ Usage limits")}</p>
+              <button type="button" onClick={() => { const first = LIMIT_APPS.find(([pkg]) => !(((settings as any).dailyAppLimits || {})[pkg] > 0)) || LIMIT_APPS[0]; openLimitPicker(first[0], first[1]); setShowAddLimit(true); }} className="text-sm font-bold cursor-pointer" style={{ color: '#7c3aed' }}>+ {bn ? 'লিমিট যোগ করুন' : T("ADD USAGE LIMIT")}</button>
             </div>
             <div className="rounded-2xl px-3.5 py-3" style={{ background: 'linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,197,66,0.14))', border: '1px solid rgba(245,197,66,0.45)' }}>
               <p className="text-sm leading-relaxed" style={{ color: 'var(--qg-text)' }}>
                 {bn
                   ? '📱 আজ Facebook, YouTube-এর মতো সোশ্যাল মিডিয়া অ্যাপ কতক্ষণ চালাতে চান? এখানে প্রতিটা অ্যাপের জন্য সময় সেট করে দিন। সময় শেষ হলেই অ্যাপ নিজে নিজে লক হয়ে যাবে — সারাদিন আর চলবে না। রাত ১২টায় নতুন দিন শুরু হলে আবার খুলবে, ইনশাআল্লাহ।'
-                  : '📱 How long do you want to use social media apps like Facebook and YouTube today? Set a time for each app here. When the time ends, the app locks automatically — it will not open again for the rest of the day. It opens again at midnight when the new day begins, in shaa Allah.'}
+                  : T("📱 How long do you want to use social media apps like Facebook and YouTube today? Set a time for each app here. When the time ends, the app locks automatically — it will not open again for the rest of the day. It opens again at midnight when the new day begins, in shaa Allah.")}
               </p>
               {bn && (
                 <p className="mt-1.5 text-xs leading-relaxed" style={{ color: 'var(--qg-text-muted)' }}>
@@ -1084,7 +1045,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               )}
             </div>
             {LIMIT_APPS.filter(([pkg]) => (((settings as any).dailyAppLimits || {})[pkg] || 0) > 0).length === 0 && (
-              <p className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'এখনো কোনো লিমিট সেট করা হয়নি — উপরে “+ লিমিট যোগ করুন” চাপুন।' : 'No limit set yet — tap “+ ADD USAGE LIMIT” above.'}</p>
+              <p className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'এখনো কোনো লিমিট সেট করা হয়নি — উপরে “+ লিমিট যোগ করুন” চাপুন।' : T("No limit set yet — tap “+ ADD USAGE LIMIT” above.")}</p>
             )}
             <div className="space-y-2">
               {LIMIT_APPS.filter(([pkg]) => (((settings as any).dailyAppLimits || {})[pkg] || 0) > 0).map(([pkg, label]) => {
@@ -1094,10 +1055,10 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                     <AppLogo pkg={pkg} size={36} />
                     <span className="flex-1 min-w-0">
                       <span className="block font-bold" style={{ color: 'var(--qg-text)' }}>{label}</span>
-                      <span className="block text-xs" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'আজ ব্যবহার' : "Today's usage"}: {fmtUsage(todayUsage[pkg])} · {bn ? 'লিমিট' : 'Limit'} {fmtDur(cur)}</span>
+                      <span className="block text-xs" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'আজ ব্যবহার' : T("Today's usage")}: {fmtUsage(todayUsage[pkg])} · {bn ? 'লিমিট' : T("Limit")} {fmtDur(cur)}</span>
                     </span>
-                    <button type="button" onClick={() => { openLimitPicker(pkg, label); setShowAddLimit(true); }} className="px-2 py-1 text-sm font-bold cursor-pointer" style={{ color: '#7c3aed' }}>{bn ? 'বদলান' : 'Edit'}</button>
-                    <button type="button" onClick={() => deleteLimit(pkg)} className="px-2 py-1 text-sm font-bold cursor-pointer" style={{ color: '#dc2626' }}>{bn ? 'মুছুন' : 'Delete'}</button>
+                    <button type="button" onClick={() => { openLimitPicker(pkg, label); setShowAddLimit(true); }} className="px-2 py-1 text-sm font-bold cursor-pointer" style={{ color: '#7c3aed' }}>{bn ? 'বদলান' : T("Edit")}</button>
+                    <button type="button" onClick={() => deleteLimit(pkg)} className="px-2 py-1 text-sm font-bold cursor-pointer" style={{ color: '#dc2626' }}>{bn ? 'মুছুন' : T("Delete")}</button>
                   </div>
                 );
               })}
@@ -1105,9 +1066,9 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             {showAddLimit && limitPicker && createPortal(
               <div className="fixed inset-0 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.55)', zIndex: 9999 }} onClick={() => { setShowAddLimit(false); setLimitPicker(null); setAppMenuOpen(false); }}>
                 <div className="w-full max-w-md max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-                  <p className="text-lg font-bold text-gray-900">{bn ? 'ব্যবহারের লিমিট যোগ করুন' : 'Add a usage limit'}</p>
+                  <p className="text-lg font-bold text-gray-900">{bn ? 'ব্যবহারের লিমিট যোগ করুন' : T("Add a usage limit")}</p>
                   <div className="relative rounded-lg border border-gray-400 px-3 pb-2 pt-3">
-                    <span className="absolute -top-2 left-2 bg-white px-1 text-xs text-gray-500">{bn ? 'অ্যাপ্লিকেশন' : 'Application'}</span>
+                    <span className="absolute -top-2 left-2 bg-white px-1 text-xs text-gray-500">{bn ? 'অ্যাপ্লিকেশন' : T("Application")}</span>
                     <button type="button" onClick={() => setAppMenuOpen(!appMenuOpen)} className="flex w-full items-center gap-2.5 cursor-pointer">
                       <AppLogo pkg={limitPicker.pkg} size={32} />
                       <span className="flex-1 text-left text-base font-medium text-gray-900">{limitPicker.label}</span>
@@ -1125,11 +1086,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       </div>
                     )}
                   </div>
-                  <p className="text-sm text-gray-600">{bn ? 'আজ ব্যবহার' : "Today's usage"}: {fmtUsage(todayUsage[limitPicker.pkg])}</p>
-                  <p className="text-sm font-medium text-gray-800">{bn ? 'লিমিট সময়' : 'Limit Time'}</p>
+                  <p className="text-sm text-gray-600">{bn ? 'আজ ব্যবহার' : T("Today's usage")}: {fmtUsage(todayUsage[limitPicker.pkg])}</p>
+                  <p className="text-sm font-medium text-gray-800">{bn ? 'লিমিট সময়' : T("Limit Time")}</p>
                   <div className="relative flex justify-center gap-10 py-1">
                     <div className="pointer-events-none absolute left-1/2 top-1/2 h-11 w-56 -translate-x-1/2 -translate-y-1/2 border-y-2 border-gray-300" />
-                    {([['h', pickH, setPickH, 10, bn ? 'ঘণ্টা' : 'hrs'], ['m', pickM, setPickM, 59, bn ? 'মিনিট' : 'mins']] as const).map(([kind, val, setter, max, unit]) => (
+                    {([['h', pickH, setPickH, 10, bn ? 'ঘণ্টা' : T("hrs")], ['m', pickM, setPickM, 59, bn ? 'মিনিট' : T("mins")]] as const).map(([kind, val, setter, max, unit]) => (
                       <div key={kind} className="h-36 w-24 overflow-y-auto text-center" style={{ scrollSnapType: 'y mandatory', scrollbarWidth: 'none' }}>
                         <div className="h-12" />
                         {Array.from({ length: max + 1 }, (_, n) => (
@@ -1141,34 +1102,38 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       </div>
                     ))}
                   </div>
-                  <button type="button" onClick={() => setAdvOpen(!advOpen)} className="text-sm font-medium cursor-pointer" style={{ color: '#7c3aed' }}>{bn ? 'অতিরিক্ত অপশন' : 'Advanced Options'} {advOpen ? '▴' : '▾'}</button>
+                  <button type="button" onClick={() => setAdvOpen(!advOpen)} className="text-sm font-medium cursor-pointer" style={{ color: '#7c3aed' }}>{bn ? 'অতিরিক্ত অপশন' : T("Advanced Options")} {advOpen ? '▴' : '▾'}</button>
                   {advOpen && (
                     <div className="space-y-2 rounded-lg bg-gray-50 p-3">
-                      <p className="text-xs text-gray-600">{bn ? 'সময় শেষ হলে আজ আর অ্যাপ চলবে না। রাত ১২টায় আবার নতুন দিন শুরু হবে।' : 'When the limit finishes, the app stays locked for the rest of today and resets at midnight.'}</p>
-                      <button type="button" onClick={() => { saveLimit(0); setShowAddLimit(false); }} className="text-sm font-bold cursor-pointer text-red-600">{bn ? 'এই অ্যাপের লিমিট বন্ধ করুন' : 'Turn off limit for this app'}</button>
+                      <p className="text-xs text-gray-600">{bn ? 'সময় শেষ হলে আজ আর অ্যাপ চলবে না। রাত ১২টায় আবার নতুন দিন শুরু হবে।' : T("When the limit finishes, the app stays locked for the rest of today and resets at midnight.")}</p>
+                      <button type="button" onClick={() => { saveLimit(0); setShowAddLimit(false); }} className="text-sm font-bold cursor-pointer text-red-600">{bn ? 'এই অ্যাপের লিমিট বন্ধ করুন' : T("Turn off limit for this app")}</button>
                     </div>
                   )}
                   <div className="flex gap-3 pt-1">
-                    <button type="button" onClick={() => { setShowAddLimit(false); setLimitPicker(null); }} className="flex-1 rounded-lg border-2 py-3 font-bold tracking-wide cursor-pointer" style={{ borderColor: '#7c3aed', color: '#7c3aed' }}>{bn ? 'বাতিল' : 'CANCEL'}</button>
-                    <button type="button" onClick={() => { saveLimit(pickH * 60 + pickM); setShowAddLimit(false); }} className="flex-[1.4] rounded-lg py-3 font-bold tracking-wide text-white cursor-pointer" style={{ backgroundColor: '#7c3aed' }}>{bn ? 'সেভ করুন' : 'SAVE'}</button>
+                    <button type="button" onClick={() => { setShowAddLimit(false); setLimitPicker(null); }} className="flex-1 rounded-lg border-2 py-3 font-bold tracking-wide cursor-pointer" style={{ borderColor: '#7c3aed', color: '#7c3aed' }}>{bn ? 'বাতিল' : T("CANCEL")}</button>
+                    <button type="button" onClick={() => { saveLimit(pickH * 60 + pickM); setShowAddLimit(false); }} className="flex-[1.4] rounded-lg py-3 font-bold tracking-wide text-white cursor-pointer" style={{ backgroundColor: '#7c3aed' }}>{bn ? 'সেভ করুন' : T("SAVE")}</button>
                   </div>
                 </div>
               </div>, document.body)}
-            <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'কাজ করতে Usage Access + Overlay অনুমতি দুটোই লাগবে (নিচের বাটন)।' : 'Needs both Usage Access + Overlay permission (buttons below).'}</p>
+            <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'কাজ করতে Usage Access + Overlay অনুমতি দুটোই লাগবে (নিচের বাটন)।' : T("Needs both Usage Access + Overlay permission (buttons below).")}</p>
           </div>
-          {(() => { const badge = (ok?: boolean) => ok === undefined ? '' : ok ? (bn ? ' · চালু' : ' · ON') : (bn ? ' · বন্ধ' : ' · OFF'); const missing = lockPerms.usage === false || lockPerms.overlay === false; return (<>
-          {missing && <div className="rounded-2xl border px-4 py-3 font-bold" style={{ borderColor: '#ef4444', color: '#ef4444' }}>{bn ? '⚠️ অনুমতি বন্ধ থাকলে লক কাজ করবে না! নিচের দুটো বাটনে গিয়ে দুটোই চালু করুন।' : '⚠️ Lock will not work while a permission is OFF! Turn both on below.'}</div>}
+          </div>
+          <div className={lockTab === 'perms' ? 'space-y-5' : 'hidden'}>
+          {(() => { const badge = (ok?: boolean) => ok === undefined ? '' : ok ? (bn ? ' · চালু' : T(" · ON")) : (bn ? ' · বন্ধ' : T(" · OFF")); const missing = lockPerms.usage === false || lockPerms.overlay === false; return (<>
+          {missing && <div className="rounded-2xl border px-4 py-3 font-bold" style={{ borderColor: '#ef4444', color: '#ef4444' }}>{bn ? '⚠️ অনুমতি বন্ধ থাকলে লক কাজ করবে না! নিচের দুটো বাটনে গিয়ে দুটোই চালু করুন।' : T("⚠️ Lock will not work while a permission is OFF! Turn both on below.")}</div>}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => (window as any).QirvoBridge?.openUsageAccess()} className="qg-perm-btn qg-perm-gold cursor-pointer">{settings.language === 'bn' ? '১. Usage Access দিন' : '1. Usage Access'}{badge(lockPerms.usage)}</button>
-            <button type="button" onClick={() => (window as any).QirvoBridge?.openOverlay()} className="qg-perm-btn qg-perm-green cursor-pointer">{settings.language === 'bn' ? '২. Overlay অনুমতি' : '2. Overlay Permission'}{badge(lockPerms.overlay)}</button>
+            <button type="button" onClick={() => (window as any).QirvoBridge?.openUsageAccess()} className="qg-perm-btn qg-perm-gold cursor-pointer">{settings.language === 'bn' ? '১. Usage Access দিন' : T("1. Usage Access")}{badge(lockPerms.usage)}</button>
+            <button type="button" onClick={() => (window as any).QirvoBridge?.openOverlay()} className="qg-perm-btn qg-perm-green cursor-pointer">{settings.language === 'bn' ? '২. Overlay অনুমতি' : T("2. Overlay Permission")}{badge(lockPerms.overlay)}</button>
           </div>
-          <button type="button" onClick={() => (window as any).QirvoBridge?.openBatterySettings?.()} className="qg-perm-btn qg-perm-battery w-full cursor-pointer">{bn ? '৩. ব্যাটারি সাশ্রয় থেকে ছাড় দিন (Oppo-তে জরুরি)' : '3. Allow background running (battery exemption)'}{badge(lockPerms.battery)}</button>
-          <button type="button" onClick={() => (window as any).QirvoBridge?.openAccessibilitySettings?.()} className="qg-perm-btn qg-perm-green w-full cursor-pointer">{bn ? '৪. সাথে সাথে লক চালু করুন (Accessibility)' : '4. Instant lock (Accessibility)'}{badge(lockPerms.access)}</button>
-          {lockPerms.access === false && <div className="rounded-2xl border px-4 py-3 font-bold" style={{ borderColor: '#ef4444', color: '#ef4444' }}>{bn ? '⚠️ ৪ নম্বর (Instant Lock) বন্ধ আছে — এটা বন্ধ থাকলে Facebook-এ ক্লিক দিলে লক আসার আগে Facebook এক মুহূর্ত দেখা যাবেই। সাথে সাথে লকের জন্য ৪ নম্বরটা চালু করুন।' : '⚠️ #4 Instant Lock is OFF — while it is off, Facebook will show for a moment before the lock covers it. Turn #4 on for instant lock.'}</div>}
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? '৪ নম্বরটা চালু থাকলে Facebook-এ ক্লিক দেওয়ার সাথে সাথেই লক স্ক্রিন আসবে, Facebook এক সেকেন্ডও দেখা যাবে না। সেটিংসে গিয়ে QirvoGlow Instant Lock খুঁজে চালু করুন।' : 'With #4 ON, the lock screen covers Facebook the moment you tap it — no 1-2 second glimpse. In Settings, find QirvoGlow Instant Lock and turn it on.'}</p>
-          <button type="button" onClick={() => (window as any).QirvoBridge?.setDeviceAdmin?.(!lockPerms.admin)} className="qg-perm-btn qg-perm-gold w-full cursor-pointer">{lockPerms.admin ? (bn ? '🛡️ ডিলিট সুরক্ষা চালু আছে — বন্ধ করতে টিপ দিন' : '🛡️ Uninstall protection ON — tap to turn off') : (bn ? '🛡️ ডিলিট সুরক্ষা চালু করুন (Device Admin)' : '🛡️ Uninstall protection (Device Admin)')}{badge(lockPerms.admin)}</button>
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'ডিলিট সুরক্ষা চালু থাকলে QirvoGlow অ্যাপটা ডিলিট/uninstall করা যাবে না। কখনো ডিলিট করতে চাইলে আগে এখান থেকে সুরক্ষা বন্ধ করুন, তারপর ডিলিট করুন।' : 'While uninstall protection is ON, QirvoGlow cannot be deleted/uninstalled. To delete it one day, turn this OFF here first, then uninstall.'}</p>
+          <button type="button" onClick={() => (window as any).QirvoBridge?.openBatterySettings?.()} className="qg-perm-btn qg-perm-battery w-full cursor-pointer">{bn ? '৩. ব্যাটারি সাশ্রয় থেকে ছাড় দিন (Oppo-তে জরুরি)' : T("3. Allow background running (battery exemption)")}{badge(lockPerms.battery)}</button>
+          <button type="button" onClick={() => (window as any).QirvoBridge?.openAccessibilitySettings?.()} className="qg-perm-btn qg-perm-green w-full cursor-pointer">{bn ? '৪. সাথে সাথে লক চালু করুন (Accessibility)' : T("4. Instant lock (Accessibility)")}{badge(lockPerms.access)}</button>
+          {lockPerms.access === false && <div className="rounded-2xl border px-4 py-3 font-bold" style={{ borderColor: '#ef4444', color: '#ef4444' }}>{bn ? '⚠️ ৪ নম্বর (Instant Lock) বন্ধ আছে — এটা বন্ধ থাকলে Facebook-এ ক্লিক দিলে লক আসার আগে Facebook এক মুহূর্ত দেখা যাবেই। সাথে সাথে লকের জন্য ৪ নম্বরটা চালু করুন।' : T("⚠️ #4 Instant Lock is OFF — while it is off, Facebook will show for a moment before the lock covers it. Turn #4 on for instant lock.")}</div>}
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? '৪ নম্বরটা চালু থাকলে Facebook-এ ক্লিক দেওয়ার সাথে সাথেই লক স্ক্রিন আসবে, Facebook এক সেকেন্ডও দেখা যাবে না। সেটিংসে গিয়ে QirvoGlow Instant Lock খুঁজে চালু করুন।' : T("With #4 ON, the lock screen covers Facebook the moment you tap it — no 1-2 second glimpse. In Settings, find QirvoGlow Instant Lock and turn it on.")}</p>
+          <button type="button" onClick={() => (window as any).QirvoBridge?.setDeviceAdmin?.(!lockPerms.admin)} className="qg-perm-btn qg-perm-gold w-full cursor-pointer">{lockPerms.admin ? (bn ? '🛡️ ডিলিট সুরক্ষা চালু আছে — বন্ধ করতে টিপ দিন' : T("🛡️ Uninstall protection ON — tap to turn off")) : (bn ? '🛡️ ডিলিট সুরক্ষা চালু করুন (Device Admin)' : T("🛡️ Uninstall protection (Device Admin)"))}{badge(lockPerms.admin)}</button>
+          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'ডিলিট সুরক্ষা চালু থাকলে QirvoGlow অ্যাপটা ডিলিট/uninstall করা যাবে না। কখনো ডিলিট করতে চাইলে আগে এখান থেকে সুরক্ষা বন্ধ করুন, তারপর ডিলিট করুন।' : T("While uninstall protection is ON, QirvoGlow cannot be deleted/uninstalled. To delete it one day, turn this OFF here first, then uninstall.")}</p>
           </>); })()}
+          </div>
+          <div className={lockTab === 'auto' ? 'space-y-5' : 'hidden'}>
           <label className={`qg-enable-lock-row qg-premium-toggle-row qg-silence-row ${!!(settings as any).prayerDnd ? 'is-on' : 'is-off'} flex items-center gap-3.5 rounded-[26px] border p-4 cursor-pointer`}>
             <span className="qg-enable-lock-icon qg-silence-icon shrink-0"><BellOff size={27} strokeWidth={2.4} /></span>
             <span className="flex-1 min-w-0">
@@ -1187,6 +1152,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           {!!(settings as any).prayerDnd && lockPerms.dnd === true && (
             <p className="text-xs font-bold text-center" style={{ color: 'var(--qg-glow)' }}>{lui.dndOk}</p>
           )}
+          </div>
+          <div className={lockTab === 'summary' ? 'space-y-5' : 'hidden'}>
           <label className={`qg-enable-lock-row qg-premium-toggle-row qg-summary-row ${!!(settings as any).prayerSummary ? 'is-on' : 'is-off'} flex items-center gap-3.5 rounded-[26px] border p-4 cursor-pointer`}>
             <span className="qg-enable-lock-icon qg-summary-toggle-icon shrink-0"><ListChecks size={28} strokeWidth={2.4} /></span>
             <span className="flex-1 min-w-0">
@@ -1202,100 +1169,18 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           {!!(settings as any).prayerSummary && (
             <PrayerSummaryCard language={settings.language} enabled />
           )}
-          <button type="button" onClick={() => (window as any).QirvoBridge?.testLock()} className="qg-3d-btn qg-3d-gold w-full py-3.5 font-bold cursor-pointer">{settings.language === 'bn' ? '👁️ প্রিভিউ দেখুন' : '👁️ Preview Lock Screen'}</button>
-          <p className="text-xs text-center" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নামাজের লক ওয়াক্তের পর বেছে নেওয়া সময় থেকে কাজ করবে। এখনই লক করতে সময় বেছে 🔒 লক করুন বাটনে ট্যাপ দিন — প্রিভিউ বাটনে লকের পর্দা দেখে নিন।' : 'Prayer lock runs from the chosen time after waqt. To lock right now, choose a duration and tap 🔒 Lock now. Use Preview to see the lock screen.'}</p>
+          </div>
+          <div className={lockTab === 'auto' ? 'space-y-5' : 'hidden'}>
+          <button type="button" onClick={() => (window as any).QirvoBridge?.testLock()} className="qg-3d-btn qg-3d-gold w-full py-3.5 font-bold cursor-pointer">{settings.language === 'bn' ? '👁️ প্রিভিউ দেখুন' : T("👁️ Preview Lock Screen")}</button>
+          <p className="text-xs text-center" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নামাজের লক ওয়াক্তের পর বেছে নেওয়া সময় থেকে কাজ করবে। এখনই লক করতে সময় বেছে 🔒 লক করুন বাটনে ট্যাপ দিন — প্রিভিউ বাটনে লকের পর্দা দেখে নিন।' : T("Prayer lock runs from the chosen time after waqt. To lock right now, choose a duration and tap 🔒 Lock now. Use Preview to see the lock screen.")}</p>
+          </div>
         </div>
       )}
 
       {/* ================= FAJR ALARM WITH WAKE CHALLENGE ================= */}
       {subView === 'fajr' && (
-        <div className="qg-enter qg-fajr max-w-2xl mx-auto space-y-5">
-          <div
-            className="rounded-3xl p-6 sm:p-8 border space-y-6 qg-mushaf-surface qg-premium-card"
-            style={{ borderColor: 'var(--qg-border-strong)' }}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h2 className="font-display text-3xl font-semibold" style={{ color: 'var(--qg-text)' }}>
-                  {strings.fajrAlarm}
-                </h2>
-                <p className="text-sm mt-1" style={{ color: 'var(--qg-text-muted)' }}>
-                  {settings.language === 'bn' ? 'ছোট্ট একটি চ্যালেঞ্জ শেষ না করা পর্যন্ত বাজতেই থাকবে।' : 'Keeps ringing gently until you complete a short wake-up challenge.'}
-                </p>
-              </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={settings.fajrAlarmEnabled}
-                onClick={() => onUpdateSettings({ fajrAlarmEnabled: !settings.fajrAlarmEnabled })}
-                className="qg-fajr-active min-h-[40px] px-4 rounded-xl text-xs font-semibold border cursor-pointer shrink-0"
-                style={{
-                  backgroundColor: settings.fajrAlarmEnabled ? 'var(--qg-glow-soft)' : 'transparent',
-                  borderColor: settings.fajrAlarmEnabled ? 'var(--qg-glow)' : 'var(--qg-border)',
-                  color: settings.fajrAlarmEnabled ? 'var(--qg-glow)' : 'var(--qg-text-muted)',
-                }}
-              >
-                {settings.fajrAlarmEnabled ? (settings.language === 'bn' ? 'চালু' : 'Active') : (settings.language === 'bn' ? 'বন্ধ' : 'Off')}
-              </button>
-            </div>
-
-            {/* Streak & Gems Row */}
-            <div className="grid grid-cols-2 gap-3">
-              <div className="qg-fajr-stat rounded-2xl p-4 border">
-                <span className="text-xs block" style={{ color: 'var(--qg-text-muted)' }}>{strings.fajrStreak}</span>
-                <div className="mt-1 font-mono-num text-2xl font-semibold" style={{ color: 'var(--qg-glow)' }}>
-                  {progress.fajrStreak} {strings.days}
-                </div>
-              </div>
-              <div className="qg-fajr-stat rounded-2xl p-4 border">
-                <span className="text-xs block" style={{ color: 'var(--qg-text-muted)' }}>{strings.gems}</span>
-                <div className="mt-1 font-mono-num text-2xl font-semibold flex items-center gap-2" style={{ color: 'var(--qg-gold)' }}>
-                  <Gem className="w-5 h-5" />
-                  {progress.gems}
-                </div>
-              </div>
-            </div>
-
-            {/* Time & Challenge Selector */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <label className="space-y-1.5 block">
-                <span className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>
-                  {settings.language === 'bn' ? 'অ্যালার্মের সময় (আজ ফজর: ' : 'Alarm Time (Fajr today: '}{formatPrayerHour(prayerTimes.fajr, settings.use24Hour, settings.language)})
-                </span>
-                <QgTimePicker value={settings.fajrAlarmTime} onChange={(v) => onUpdateSettings({ fajrAlarmTime: v })} bn={settings.language === 'bn'} label={settings.language === 'bn' ? 'অ্যালার্মের সময়' : 'Alarm Time'} />
-              </label>
-
-              <div className="space-y-1.5">
-                <span className="text-xs block" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'বন্ধ করার চ্যালেঞ্জ' : 'Dismiss Challenge'}</span>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {(['math', 'phrase', 'shake'] as FajrChallengeType[]).map((ch) => (
-                    <button
-                      key={ch}
-                      type="button"
-                      onClick={() => onUpdateSettings({ fajrChallenge: ch })}
-                      className={`qg-fajr-challenge ${settings.fajrChallenge === ch ? 'qg-chip-active' : ''}`}
-                      style={{
-                        borderColor: settings.fajrChallenge === ch ? 'var(--qg-gold)' : 'var(--qg-border)',
-                        backgroundColor: settings.fajrChallenge === ch ? 'var(--qg-gold-soft)' : 'transparent',
-                        color: settings.fajrChallenge === ch ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
-                      }}
-                    >
-                      {settings.language === 'bn' ? ({ math: 'গণিত', phrase: 'বাক্য', shake: 'ঝাঁকাও' } as any)[ch] : ch}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={startWakeChallenge}
-              className="qg-fajr-test w-full min-h-[48px] rounded-2xl text-sm font-semibold transition-transform active:scale-[0.98] cursor-pointer"
-              style={{ backgroundColor: 'var(--qg-gold)', color: '#041410' }}
-            >
-              {strings.testAlarm}
-            </button>
-          </div>
+        <div className="qg-enter qg-fajr max-w-2xl mx-auto">
+          <AlarmPage settings={settings} onUpdateSettings={onUpdateSettings} streak={progress.fajrStreak} gems={progress.gems} />
         </div>
       )}
 
@@ -1305,10 +1190,10 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           <div className="qg-qibla-head flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-3xl font-semibold" style={{ color: 'var(--qg-text)' }}>
-                {settings.language === 'bn' ? 'কিবলার দিক' : 'Qibla Direction'}
+                {settings.language === 'bn' ? 'কিবলার দিক' : T("Qibla Direction")}
               </h2>
               <p className="text-xs mt-1 font-mono-num" style={{ color: 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? `${bnDigits(qiblaBearing.toFixed(1))}° · ${bnDigits(kaabaKm.toLocaleString())} কিমি মক্কা পর্যন্ত` : `${qiblaBearing.toFixed(1)}° ${getCompassDirection(qiblaBearing)} · ${kaabaKm.toLocaleString()} km to Makkah`} · {locationLabel}
+                {settings.language === 'bn' ? `${bnDigits(qiblaBearing.toFixed(1))}° · ${bnDigits(kaabaKm.toLocaleString())} কিমি মক্কা পর্যন্ত` : T("{0}° {1} · {2} km to Makkah", qiblaBearing.toFixed(1), getCompassDirection(qiblaBearing), kaabaKm.toLocaleString())} · {locationLabel}
               </p>
             </div>
             <div className="qg-qibla-toggle flex items-center gap-1 p-1 rounded-xl border">
@@ -1322,7 +1207,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 }}
               >
                 <Compass className="w-3.5 h-3.5" />
-                {settings.language === 'bn' ? 'কম্পাস' : 'Compass'}
+                {settings.language === 'bn' ? 'কম্পাস' : T("Compass")}
               </button>
               <button
                 type="button"
@@ -1334,117 +1219,23 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 }}
               >
                 <MapIcon className="w-3.5 h-3.5" />
-                {settings.language === 'bn' ? 'মানচিত্র' : 'Map'}
+                {settings.language === 'bn' ? 'মানচিত্র' : T("Map")}
               </button>
             </div>
           </div>
 
           {qiblaMode === 'compass' ? (
-            <div
-              className="rounded-3xl p-8 border flex flex-col items-center gap-6 qg-mushaf-surface qg-premium-card qg-qibla-card"
-              style={{ borderColor: 'var(--qg-border-strong)' }}
-            >
-              <div className="qg-compass relative w-64 h-64 sm:w-72 sm:h-72">
-                <svg viewBox="0 0 280 280" className="w-full h-full">
-                  <circle cx="140" cy="140" r="126" stroke="var(--qg-border-strong)" strokeWidth="1.5" fill="none" />
-                  <circle cx="140" cy="140" r="106" stroke="var(--qg-border)" strokeDasharray="3 5" fill="none" />
-                  {/* Rotating Compass Dial */}
-                  <g transform={`rotate(${-deviceHeading} 140 140)`} style={{ transition: 'transform 220ms ease-out' }}>
-                    {(settings.language === 'bn' ? ['উ', 'পূ', 'দ', 'প'] : ['N', 'E', 'S', 'W']).map((d, i) => (
-                      <text
-                        key={d}
-                        x="140"
-                        y="32"
-                        textAnchor="middle"
-                        fill={i === 0 ? 'var(--qg-gold)' : 'var(--qg-text-muted)'}
-                        fontSize="14"
-                        fontWeight="600"
-                        transform={`rotate(${i * 90} 140 140)`}
-                      >
-                        {d}
-                      </text>
-                    ))}
-                    {/* Qibla Glowing Pointer */}
-                    <g transform={`rotate(${qiblaBearing} 140 140)`}>
-                      <line x1="140" y1="140" x2="140" y2="48" stroke="#5ef2a5" strokeWidth="3" strokeLinecap="round" />
-                      <polygon points="140,34 131,54 149,54" fill="#5ef2a5" />
-                      {/* Stylized Kaaba mark */}
-                      <rect x="132" y="14" width="16" height="14" rx="2" fill="#0b261d" stroke="#d8b268" strokeWidth="1.8" />
-                      <line x1="132" y1="19" x2="148" y2="19" stroke="#d8b268" strokeWidth="1.5" />
-                    </g>
-                  </g>
-                  <circle cx="140" cy="140" r="7" fill="var(--qg-gold)" />
-                </svg>
-              </div>
-              <div className="w-full max-w-xs space-y-1.5 text-center">
-                <label className="text-xs block" style={{ color: 'var(--qg-text-muted)' }}>
-                  {Math.abs(((deviceHeading - qiblaBearing + 540) % 360) - 180) < 5 ? (settings.language === 'bn' ? '✅ এখন কিবলার দিকে আছেন' : '✅ Facing the Qibla') : (settings.language === 'bn' ? 'ফোন সমতল ধরে ধীরে ঘোরান — সবুজ কাঁটা উপরে এলে কিবলা' : 'Hold flat and turn — Qibla when the green needle points up')}
-                </label>
-                <p className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-                  {settings.language === 'bn' ? 'ঢাকা থেকে কিবলা পশ্চিমের একটু উত্তরে (২৭৭°)। ফোন সমতল ধরে ধীরে ঘোরান — সবুজ কাঁটা যেদিকে, সেদিকেই কিবলা।' : 'Hold the phone flat and turn slowly — the green needle points to the Qibla.'}
-                </p>
-              </div>
+            <div className="rounded-3xl p-4 sm:p-6 border qg-mushaf-surface qg-premium-card qg-qibla-card" style={{ borderColor: 'var(--qg-border-strong)' }}>
+              <QiblaCompass heading={deviceHeading} bearing={qiblaBearing} km={kaabaKm} bn={settings.language === 'bn'} />
             </div>
           ) : (
-            <div
-              className="rounded-3xl p-4 sm:p-6 border overflow-hidden qg-mushaf-surface qg-premium-card qg-qibla-card"
-              style={{ borderColor: 'var(--qg-border-strong)' }}
-            >
-              <div>
-              <svg viewBox={`${mapX} ${mapY} ${mapW} ${mapH}`} className="w-full h-auto rounded-2xl qg-qibla-realmap" role="img" aria-label={settings.language === 'bn' ? 'স্যাটেলাইট মানচিত্রে মক্কার দিক' : 'Satellite map showing the direction to Makkah'} style={{ background: '#062a44', boxShadow: '0 14px 30px rgba(3,40,30,.30)' }}>
-                <defs>
-                  <radialGradient id="kaabaGlow" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stopColor="#5ef2a5" stopOpacity="0.55" />
-                    <stop offset="100%" stopColor="#5ef2a5" stopOpacity="0" />
-                  </radialGradient>
-                  <linearGradient id="land3d" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#3fae6a" /><stop offset="55%" stopColor="#1e7a4c" /><stop offset="100%" stopColor="#0d4d30" />
-                  </linearGradient>
-                  <linearGradient id="oceanShine" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity=".22" /><stop offset="45%" stopColor="#ffffff" stopOpacity="0" />
-                  </linearGradient>
-                </defs>
-                {/* Real satellite earth image (NASA Blue Marble, bundled offline) */}
-                <image href="/qibla-earth.jpg" x="0" y="0" width="600" height="300" preserveAspectRatio="none" />
-                {/* Region labels, Google-Maps style with dark halo for clarity */}
-                {([
-                  ['Saudi Arabia', 'সৌদি আরব', 46, 25.5], ['India', 'ভারত', 78.5, 21.5],
-                  ['Pakistan', 'পাকিস্তান', 69.5, 29.5], ['Iran', 'ইরান', 53.5, 32],
-                  ['Egypt', 'মিসর', 30.5, 26.5], ['Arabian Sea', 'আরব সাগর', 64, 13.5],
-                  ['Bay of Bengal', 'বঙ্গোপসাগর', 89, 14], ['Bangladesh', 'বাংলাদেশ', 90.4, 26.8],
-                ] as const).map(([en, bn, lo, la]) => (
-                  <text key={en} x={projX(lo)} y={projY(la)} textAnchor="middle" fill="#ffffff" fontSize={mapFs * 0.82} fontWeight="700"
-                    style={{ paintOrder: 'stroke', stroke: 'rgba(0,20,35,.75)', strokeWidth: mapFs * 0.22, strokeLinejoin: 'round' }}>
-                    {settings.language === 'bn' ? bn : en}
-                  </text>
-                ))}
-                {/* Great Circle Geodesic Path */}
-                <path d={arcPath} fill="none" stroke="#02120c" strokeOpacity=".45" strokeWidth={mapW * 0.011} strokeLinecap="round" transform={`translate(0 ${mapW * 0.008})`} />
-                <path d={arcPath} fill="none" stroke="#5ef2a5" strokeWidth={mapW * 0.006} strokeDasharray={`${mapW * 0.014} ${mapW * 0.009}`} strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 5px rgba(94,242,165,.9))' }} />
-                {/* Origin City Marker */}
-                <circle cx={projX(lng)} cy={projY(lat)} r={mapW * 0.026} fill="#ffffff" fillOpacity="0.25" />
-                <circle cx={projX(lng)} cy={projY(lat)} r={mapW * 0.011} fill="#ffcf4d" stroke="#ffffff" strokeWidth={mapW * 0.0035} />
-                <text x={projX(lng)} y={projY(lat) - mapFs * 1.15} textAnchor="middle" fill="#ffffff" fontSize={mapFs} fontWeight="800" style={{ paintOrder: 'stroke', stroke: 'rgba(0,20,35,.8)', strokeWidth: mapFs * 0.24, strokeLinejoin: 'round' }}>
-                  {settings.language === 'bn' ? (activeCity.bnLabel || activeCity.name).split(',')[0] : activeCity.name}
-                </text>
-                {/* Kaaba Radiant Marker */}
-                <circle cx={projX(KAABA_LNG)} cy={projY(KAABA_LAT)} r={mapW * 0.055} fill="url(#kaabaGlow)" />
-                <g transform={`translate(${projX(KAABA_LNG)} ${projY(KAABA_LAT)}) scale(${Math.max(0.42, mapUnit * 1.15)}) translate(${-projX(KAABA_LNG)} ${-projY(KAABA_LAT)})`} style={{ filter: 'drop-shadow(0 5px 5px rgba(0,0,0,.55))' }}>
-                  <polygon points={`${projX(KAABA_LNG)-8},${projY(KAABA_LAT)-8} ${projX(KAABA_LNG)-3},${projY(KAABA_LAT)-14} ${projX(KAABA_LNG)+11},${projY(KAABA_LAT)-14} ${projX(KAABA_LNG)+6},${projY(KAABA_LAT)-8}`} fill="#2b2b2b" stroke="#d8b268" strokeWidth="1.2" />
-                  <rect x={projX(KAABA_LNG) - 8} y={projY(KAABA_LAT) - 8} width="14" height="13" rx="1.5" fill="#0a0a0a" stroke="#d8b268" strokeWidth="1.6" />
-                  <polygon points={`${projX(KAABA_LNG)+6},${projY(KAABA_LAT)-8} ${projX(KAABA_LNG)+11},${projY(KAABA_LAT)-14} ${projX(KAABA_LNG)+11},${projY(KAABA_LAT)-1} ${projX(KAABA_LNG)+6},${projY(KAABA_LAT)+5}`} fill="#1c1c1c" stroke="#d8b268" strokeWidth="1.2" />
-                  <line x1={projX(KAABA_LNG) - 8} y1={projY(KAABA_LAT) - 3.5} x2={projX(KAABA_LNG) + 6} y2={projY(KAABA_LAT) - 3.5} stroke="#e8c877" strokeWidth="2.4" />
-                </g>
-                <text x={projX(KAABA_LNG)} y={projY(KAABA_LAT) - mapFs * 1.5} textAnchor="middle" fill="#7dffb8" fontSize={mapFs} fontWeight="800" style={{ paintOrder: 'stroke', stroke: 'rgba(0,20,35,.85)', strokeWidth: mapFs * 0.24, strokeLinejoin: 'round' }}>
-                  {settings.language === 'bn' ? 'মক্কা 🕋' : 'Makkah 🕋'}
-                </text>
-              </svg>
-              </div>
-              <p className="mt-3 text-center text-xs" style={{ color: 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? `সবচেয়ে ছোট পথ (${bnDigits(kaabaKm.toLocaleString())} কিমি) · আসল স্যাটেলাইট ছবি (NASA Blue Marble) — অফলাইনেও চলে।` : `Great-circle shortest path (${kaabaKm.toLocaleString()} km) · Real satellite image (NASA Blue Marble), works offline.`}
-              </p>
+            <div className="rounded-3xl p-3 sm:p-5 border overflow-hidden qg-mushaf-surface qg-premium-card qg-qibla-card" style={{ borderColor: 'var(--qg-border-strong)' }}>
+              <QiblaMap lat={lat} lng={lng} path={greatCircle} km={kaabaKm} bearing={qiblaBearing} bn={settings.language === 'bn'}
+                place={(settings.customCityName || (settings.language === 'bn' ? (activeCity.bnLabel || activeCity.name) : T(activeCity.name))).split(',')[0]} />
             </div>
           )}
+          <button type="button" onClick={handleUseGps} className="qg-3d-btn qg-3d-gold w-full py-3 font-bold cursor-pointer">📍 {settings.language === 'bn' ? 'GPS দিয়ে আমার অবস্থান নিন' : T("Use GPS")}</button>
+          {gpsStatus && <p className="text-xs text-center" style={{ color: 'var(--qg-text-muted)' }}>{gpsStatus}</p>}
         </div>
       )}
 
@@ -1481,17 +1272,17 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               <span className="qg-voice-disc">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4z" fill="currentColor"/><path d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"/>{!dhikrVoice && <path d="M3.5 3.5l17 17" stroke="#e5484d" strokeWidth="2.4" strokeLinecap="round"/>}</svg>
               </span>
-              <span>{settings.language === 'bn' ? (dhikrVoice ? 'ভয়েস চালু' : 'ভয়েস বন্ধ') : (dhikrVoice ? 'Voice On' : 'Voice Off')}</span>
+              <span>{settings.language === 'bn' ? (dhikrVoice ? 'ভয়েস চালু' : 'ভয়েস বন্ধ') : (dhikrVoice ? T('Voice On') : T('Voice Off'))}</span>
             </button>
             <div className="text-[11px] text-center -mt-3" style={{ color: 'var(--qg-text-muted)' }}>
-              {settings.language === 'bn' ? 'একটা শেষ হলেই পরেরটা নিজে নিজে আসবে · দরূদ ১০০ বার' : 'Finishing one moves to the next automatically · Durood ×100'}
+              {settings.language === 'bn' ? 'একটা শেষ হলেই পরেরটা নিজে নিজে আসবে · দরূদ ১০০ বার' : T("Finishing one moves to the next automatically · Durood ×100")}
             </div>
 
             {/* Interactive Bead-Ring Button */}
             <button
               type="button"
               onClick={handleDhikrTap}
-              aria-label={settings.language === 'bn' ? `${currentPreset.labelBn} গুনুন, এখন ${bnDigits(dhikrCount)} / ${bnDigits(effectiveTarget)}` : `Count ${currentPreset.label}, currently ${dhikrCount} of ${effectiveTarget}`}
+              aria-label={settings.language === 'bn' ? `${currentPreset.labelBn} গুনুন, এখন ${bnDigits(dhikrCount)} / ${bnDigits(effectiveTarget)}` : T("Count {0}, currently {1} of {2}", currentPreset.label, dhikrCount, effectiveTarget)}
               className={`qg-dhikr-ring qg-dhikr-ring-${currentPreset.id} relative w-72 h-72 max-w-[86vw] aspect-square rounded-full flex flex-col items-center justify-center cursor-pointer focus-visible:outline-2`}
               style={{
                 transform: beadRipple ? 'scale(1.025)' : 'scale(1)',
@@ -1598,13 +1389,13 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               ))}
               <label className="qg-dhikr-custom-wrap">
                 <span aria-hidden="true">✎</span>
-                <span>{settings.language === 'bn' ? 'নিজের সংখ্যা' : 'Custom'}</span>
+                <span>{settings.language === 'bn' ? 'নিজের সংখ্যা' : T("Custom")}</span>
                 <input
                   type="number"
                   inputMode="numeric"
                   min={1}
                   max={10000}
-                  aria-label={settings.language === 'bn' ? 'নিজের সংখ্যা বসান, যেমন ৩৪' : 'Set your own dhikr count, for example 34'}
+                  aria-label={settings.language === 'bn' ? 'নিজের সংখ্যা বসান, যেমন ৩৪' : T("Set your own dhikr count, for example 34")}
                   placeholder={settings.language === 'bn' ? '৩৪' : '34'}
                   value={customTargetInput}
                   onChange={(e) => {
@@ -1623,7 +1414,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               </label>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'তাসবীহ রিসেট করুন' : 'Reset dhikr counter'}
+                aria-label={settings.language === 'bn' ? 'তাসবীহ রিসেট করুন' : T("Reset dhikr counter")}
                 onClick={() => setDhikrCount(0)}
                 className="qg-dhikr-reset"
                 style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-text-muted)' }}
@@ -1637,11 +1428,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           {/* History Panel */}
           <div className="qg-dhikr-history md:col-span-5 rounded-3xl p-5 border space-y-3">
             <h3 className="text-sm font-semibold" style={{ color: 'var(--qg-text)' }}>
-              {settings.language === 'bn' ? 'সাম্প্রতিক সম্পন্ন' : 'Recent Completions'}
+              {settings.language === 'bn' ? 'সাম্প্রতিক সম্পন্ন' : T("Recent Completions")}
             </h3>
             {progress.dhikrHistory.length === 0 ? (
               <p className="text-xs leading-relaxed py-8 text-center" style={{ color: 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? 'লক্ষ্য শেষ করলেই এখানে সংরক্ষিত হবে ও জেমস পাবেন।' : 'Complete a target cycle to save it here and earn Light Gems.'}
+                {settings.language === 'bn' ? 'লক্ষ্য শেষ করলেই এখানে সংরক্ষিত হবে ও জেমস পাবেন।' : T("Complete a target cycle to save it here and earn Light Gems.")}
               </p>
             ) : (
               <div className="space-y-2.5 max-h-96 overflow-y-auto pr-1">
@@ -1666,7 +1457,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                         </div>
                         <div className="text-[11px] mt-0.5" style={{ color: 'var(--qg-text-subtle)' }}>
                           {new Date(h.completedAt).toLocaleTimeString(settings.language === 'bn' ? 'bn-BD' : 'en-US', { hour: '2-digit', minute: '2-digit' })}
-                          {' · '}{settings.language === 'bn' ? 'সম্পন্ন ✓' : 'Completed ✓'}
+                          {' · '}{settings.language === 'bn' ? 'সম্পন্ন ✓' : T("Completed ✓")}
                         </div>
                       </div>
                       <span className="qg-dhikr-history-count font-mono-num">
@@ -1716,7 +1507,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               >
                 <span className="qg-eq" aria-hidden="true">{[5,8,11,14,9].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
                 <span className="qg-names-disc"><Play className="w-3.5 h-3.5 ml-0.5" fill="currentColor" strokeWidth={0} /></span>
-                <span className="qg-names-label">{settings.language === 'bn' ? 'শুনুন' : 'Listen'}</span>
+                <span className="qg-names-label">{settings.language === 'bn' ? 'শুনুন' : T("Listen")}</span>
               </button>
               <button
                 type="button"
@@ -1725,7 +1516,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               >
                 <span className="qg-eq" aria-hidden="true">{[6,10,13,8].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
                 <span className="qg-names-disc qg-names-disc-gold"><Trophy className="w-3.5 h-3.5" /></span>
-                <span className="qg-names-label">{namesMode === 'browse' ? strings.quizMode : settings.language === 'bn' ? '৯৯ নাম দেখুন' : 'Browse 99'}</span>
+                <span className="qg-names-label">{namesMode === 'browse' ? strings.quizMode : settings.language === 'bn' ? '৯৯ নাম দেখুন' : T("Browse 99")}</span>
               </button>
               <button
                 type="button"
@@ -1734,7 +1525,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               >
                 <span className="qg-eq" aria-hidden="true">{[5,8,11,14,9].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
                 <span className="qg-names-disc">{playingAllNames ? <Pause className="w-3.5 h-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="w-3.5 h-3.5 ml-0.5" fill="currentColor" strokeWidth={0} />}</span>
-                <span className="qg-names-label">{playingAllNames ? (settings.language === 'bn' ? 'বন্ধ করুন' : 'Stop') : (settings.language === 'bn' ? '৯৯ নাম সব শুনুন' : 'Listen All 99')}</span>
+                <span className="qg-names-label">{playingAllNames ? (settings.language === 'bn' ? 'বন্ধ করুন' : T("Stop")) : (settings.language === 'bn' ? '৯৯ নাম সব শুনুন' : T("Listen All 99"))}</span>
               </button>
             </div>
           </div>
@@ -1758,11 +1549,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 </div>, document.body)}
               <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
                 {[
-                  { label: settings.language === 'bn' ? '⭐ পয়েন্ট' : '⭐ Points', value: quizPoints, color: '#b45309', bg: 'rgba(245,197,66,0.16)' },
-                  { label: settings.language === 'bn' ? '✓ সঠিক' : '✓ Correct', value: quizCorrectCount, color: '#047857', bg: 'rgba(16,185,129,0.14)' },
-                  { label: settings.language === 'bn' ? '✗ ভুল' : '✗ Wrong', value: quizWrongCount, color: '#b91c1c', bg: 'rgba(239,68,68,0.12)' },
-                  { label: settings.language === 'bn' ? '🔥 ধারাবাহিক' : '🔥 Streak', value: quizStreak, color: 'var(--qg-gold)', bg: 'var(--qg-gold-soft)' },
-                  { label: settings.language === 'bn' ? '🏆 সেরা' : '🏆 Best', value: progress.namesQuizBest, color: 'var(--qg-text-muted)', bg: 'var(--qg-surface)' },
+                  { label: settings.language === 'bn' ? '⭐ পয়েন্ট' : T("⭐ Points"), value: quizPoints, color: '#b45309', bg: 'rgba(245,197,66,0.16)' },
+                  { label: settings.language === 'bn' ? '✓ সঠিক' : T("✓ Correct"), value: quizCorrectCount, color: '#047857', bg: 'rgba(16,185,129,0.14)' },
+                  { label: settings.language === 'bn' ? '✗ ভুল' : T("✗ Wrong"), value: quizWrongCount, color: '#b91c1c', bg: 'rgba(239,68,68,0.12)' },
+                  { label: settings.language === 'bn' ? '🔥 ধারাবাহিক' : T("🔥 Streak"), value: quizStreak, color: 'var(--qg-gold)', bg: 'var(--qg-gold-soft)' },
+                  { label: settings.language === 'bn' ? '🏆 সেরা' : T("🏆 Best"), value: progress.namesQuizBest, color: 'var(--qg-text-muted)', bg: 'var(--qg-surface)' },
                 ].map((c) => (
                   <span key={c.label} className="px-3 py-1.5 rounded-full border" style={{ color: c.color, backgroundColor: c.bg, borderColor: 'var(--qg-border)' }}>
                     {c.label}: {settings.language === 'bn' ? bnDigits(c.value) : c.value}
@@ -1778,7 +1569,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   {translitInScript(NAMES_OF_ALLAH[quizIdx].transliteration, settings.language)}
                 </div>
                 <p className="text-xs mt-1" style={{ color: 'var(--qg-text-muted)' }}>
-                  {settings.language === 'bn' ? 'সঠিক অর্থটি বেছে নিন:' : 'Choose the authentic meaning:'}
+                  {settings.language === 'bn' ? 'সঠিক অর্থটি বেছে নিন:' : T("Choose the authentic meaning:")}
                 </p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1807,8 +1598,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       setQuizFeedback({
                         correct: isCorrect,
                         message: isCorrect
-                          ? (settings.language === 'bn' ? `মাশাআল্লাহ! সঠিক — ${NAMES_OF_ALLAH[quizIdx].meaningBn} (+২ জেমস)` : `MashaAllah! Correct — ${NAMES_OF_ALLAH[quizIdx].meaningEn} (+2 Gems)`)
-                          : (settings.language === 'bn' ? `হয়নি — সঠিক অর্থ: ${NAMES_OF_ALLAH[quizIdx].meaningBn}` : `Not quite — meaning: ${NAMES_OF_ALLAH[quizIdx].meaningEn}`),
+                          ? (settings.language === 'bn' ? `মাশাআল্লাহ! সঠিক — ${NAMES_OF_ALLAH[quizIdx].meaningBn} (+২ জেমস)` : T("MashaAllah! Correct — {0} (+2 Gems)", NAMES_OF_ALLAH[quizIdx].meaningEn))
+                          : (settings.language === 'bn' ? `হয়নি — সঠিক অর্থ: ${NAMES_OF_ALLAH[quizIdx].meaningBn}` : T("Not quite — meaning: {0}", NAMES_OF_ALLAH[quizIdx].meaningEn)),
                       });
                       window.setTimeout(() => {
                         setQuizFeedback(null);
@@ -1859,8 +1650,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           ) : (
             <>
               <div className="qg-voice-row flex items-center gap-2.5 flex-wrap">
-                <span className="qg-voice-label text-xs font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'কণ্ঠ:' : 'Voice:'}</span>
-                {([['male', settings.language === 'bn' ? 'পুরুষ' : 'Male', '👨'], ['female', settings.language === 'bn' ? 'মহিলা' : 'Female', '👩']] as const).map(([id,label,icon]) => {
+                <span className="qg-voice-label text-xs font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'কণ্ঠ:' : T("Voice:")}</span>
+                {([['male', settings.language === 'bn' ? 'পুরুষ' : T("Male"), '👨'], ['female', settings.language === 'bn' ? 'মহিলা' : T("Female"), '👩']] as const).map(([id,label,icon]) => {
                   const active = ((settings as any).ttsVoice || 'male') === id;
                   return (
                   <button key={id} type="button" aria-pressed={active}
@@ -1873,7 +1664,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   </button>
                   );
                 })}
-                <span className="text-[11px]" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'টিপ দিলেই ওই কণ্ঠে শোনাবে' : 'Tap to hear that voice'}</span>
+                <span className="text-[11px]" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'টিপ দিলেই ওই কণ্ঠে শোনাবে' : T("Tap to hear that voice")}</span>
               </div>
               <div className="relative max-w-sm">
                 <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--qg-text-subtle)' }} />
@@ -1881,7 +1672,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   type="search"
                   value={namesSearch}
                   onChange={(e) => setNamesSearch(e.target.value)}
-                  placeholder={settings.language === 'bn' ? '৯৯ নাম খুঁজুন…' : 'Search 99 Names…'}
+                  placeholder={settings.language === 'bn' ? '৯৯ নাম খুঁজুন…' : T("Search 99 Names…")}
                   className="qg-search qg-names-search w-full min-h-[42px] pl-10 pr-4 rounded-xl border text-sm bg-transparent outline-none"
                   style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
                 />
@@ -1919,95 +1710,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
       )}
 
       {/* Full-Screen Fajr Alarm Wake Challenge Overlay */}
-      {alarmActive && (
-        <div
-          role="dialog"
-          aria-label={settings.language === 'bn' ? 'ফজর অ্যালার্ম চ্যালেঞ্জ' : 'Fajr Alarm Challenge'}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a08]/95 backdrop-blur-md"
-        >
-          <div
-            className="qg-alarm-card w-full max-w-md rounded-3xl p-7 border text-center space-y-5"
-            style={{
-              backgroundColor: '#061f18',
-              borderColor: '#5ef2a5',
-              boxShadow: '0 0 40px rgba(94, 242, 165, 0.28)',
-            }}
-          >
-            <div className="flex justify-start">
-              <button
-                type="button"
-                onClick={closeWakeChallenge}
-                aria-label={settings.language === 'bn' ? 'ফিরে যান' : 'Back'}
-                className="qg-alarm-back inline-flex items-center gap-1.5 min-h-[42px] px-4 rounded-full text-sm font-bold cursor-pointer"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                {({ bn: 'ফিরে যান', ru: 'Назад', es: 'Atrás', ur: 'واپس', hi: 'वापस', id: 'Kembali', tr: 'Geri', fr: 'Retour', ms: 'Kembali', ar: 'رجوع' } as Record<string, string>)[settings.language] || 'Back'}
-              </button>
-            </div>
-            <div className="qg-alarm-title font-display text-3xl font-semibold text-[#f1f5ee]">
-              {settings.language === 'bn' ? 'ঘুমের চেয়ে নামাজ উত্তম' : 'Prayer is better than sleep'}
-            </div>
-            <p className="qg-alarm-sub text-sm text-[#93b0a3]">{strings.dismissAlarm}</p>
-
-            {settings.fajrChallenge === 'math' && (
-              <div className="space-y-3">
-                <div className="font-mono-num text-3xl font-semibold text-[#5ef2a5]">
-                  {mathA} + {mathB} = ?
-                </div>
-                <input
-                  type="number"
-                  value={challengeInput}
-                  onChange={(e) => setChallengeInput(e.target.value)}
-                  placeholder={settings.language === 'bn' ? 'উত্তর লিখুন' : 'Enter answer'}
-                  className="qg-alarm-input w-full min-h-[46px] rounded-xl border border-[#d8b268]/40 bg-transparent px-4 text-center font-mono-num text-lg text-[#f1f5ee] outline-none"
-                />
-              </div>
-            )}
-
-            {settings.fajrChallenge === 'phrase' && (
-              <div className="space-y-3">
-                <p className="text-sm text-[#d8b268]">
-                  {settings.language === 'bn' ? 'লিখুন:' : 'Type:'} <strong className="font-semibold">Alhamdulillah</strong>
-                </p>
-                <input
-                  type="text"
-                  value={challengeInput}
-                  onChange={(e) => setChallengeInput(e.target.value)}
-                  placeholder="Alhamdulillah"
-                  className="qg-alarm-input w-full min-h-[46px] rounded-xl border border-[#d8b268]/40 bg-transparent px-4 text-center text-base text-[#f1f5ee] outline-none"
-                />
-              </div>
-            )}
-
-            {settings.fajrChallenge === 'shake' && (
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic(22);
-                  setShakeCount((c) => c + 1);
-                }}
-                className="w-full py-5 rounded-2xl border border-[#5ef2a5]/50 text-[#5ef2a5] font-semibold text-base cursor-pointer"
-              >
-                {settings.language === 'bn' ? `ঝাঁকান / ট্যাপ করুন (${bnDigits(Math.min(5, shakeCount))} / ${bnDigits(5)})` : `Shake / Tap (${Math.min(5, shakeCount)} / 5)`}
-              </button>
-            )}
-
-            {challengeError && (
-              <p className="text-xs text-[#d8b268]">{challengeError}</p>
-            )}
-
-            <button
-              type="button"
-              onClick={dismissWakeChallenge}
-              className="w-full min-h-[48px] rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
-              style={{ backgroundColor: '#5ef2a5', color: '#041410' }}
-            >
-              <Check className="w-4 h-4" />
-              {settings.language === 'bn' ? 'আমি জেগেছি — অ্যালার্ম বন্ধ করুন' : 'I’m Awake — Dismiss Alarm'}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { T } from '../lib/ui';
+import { getAlarms, nextRing } from '../lib/alarms';
 import { ArrowRight, BookOpen, Flame, Gem, Moon, MoonStar, Sun, Sunrise, Sunset } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { DAILY_AYAHS } from '../data/offlineQuran';
@@ -96,57 +98,57 @@ export const HomeView: React.FC<HomeViewProps> = ({
       action: () => onOpenWorship('prayer'),
     },
     {
-      label: strings.fajrAlarm,
-      sub: settings.fajrAlarmEnabled ? settings.fajrAlarmTime : settings.language === 'bn' ? 'বন্ধ' : 'Off',
+      label: settings.language === 'bn' ? 'অ্যালার্ম' : T("Alarm"),
+      sub: (() => { const next = getAlarms(settings).filter((a) => a.enabled).map((a) => nextRing(a, settings, new Date())).filter((d): d is Date => !!d).sort((a, b) => a.getTime() - b.getTime())[0]; return next ? next.toLocaleTimeString(settings.language === 'bn' ? 'bn-BD' : settings.language, { hour: 'numeric', minute: '2-digit' }) : settings.language === 'bn' ? 'বন্ধ' : T("Off"); })(),
       icon: QGIconAlarm,
       img: '/icons/fajr.png',
       action: () => onOpenWorship('fajr'),
     },
     {
-      label: settings.language === 'bn' ? 'নামাজ লক' : 'Prayer Lock',
-      sub: settings.language === 'bn' ? 'অ্যাপ লক ও ফোকাস' : 'App lock & focus',
+      label: settings.language === 'bn' ? 'নামাজ লক' : T("Prayer Lock"),
+      sub: settings.language === 'bn' ? 'অ্যাপ লক ও ফোকাস' : T("App lock & focus"),
       icon: QGIconMosque,
       img: '/icons/lock.png',
       action: () => onOpenWorship('lock' as any),
     },
     {
       label: strings.qibla,
-      sub: settings.language === 'bn' ? 'কম্পাস ও মানচিত্র' : 'Compass & Map',
+      sub: settings.language === 'bn' ? 'কম্পাস ও মানচিত্র' : T("Compass & Map"),
       icon: QGIconCompass,
       img: '/icons/qibla.png',
       action: () => onOpenWorship('qibla'),
     },
     {
       label: strings.dhikrCounter,
-      sub: settings.language === 'bn' ? 'তসবিহ রিং' : 'Bead ring',
+      sub: settings.language === 'bn' ? 'তসবিহ রিং' : T("Bead ring"),
       icon: QGIconBeads,
       img: '/icons/dhikr.png',
       action: () => onOpenWorship('dhikr'),
     },
     {
       label: strings.morningEveningAdhkar,
-      sub: settings.language === 'bn' ? 'নববী দৈনিক যিকির' : 'Prophetic daily',
+      sub: settings.language === 'bn' ? 'নববী দৈনিক যিকির' : T("Prophetic daily"),
       icon: QGIconHands,
       img: '/icons/adhkar.png',
       action: () => onOpenLibrary('adhkar'),
     },
     {
       label: strings.hisnulMuslim,
-      sub: settings.language === 'bn' ? '১১টি বিষয়' : '11 topics',
+      sub: settings.language === 'bn' ? '১১টি বিষয়' : T("11 topics"),
       icon: QGIconCrescent,
       img: '/icons/hisnul.png',
       action: () => onOpenLibrary('hisnul'),
     },
     {
       label: strings.namesOfAllah,
-      sub: settings.language === 'bn' ? 'অডিও ও কুইজ' : 'Audio & Quiz',
+      sub: settings.language === 'bn' ? 'অডিও ও কুইজ' : T("Audio & Quiz"),
       icon: QGIconStar8,
       img: '/icons/names99.png',
       action: () => onOpenWorship('names'),
     },
     {
       label: strings.hadith,
-      sub: settings.language === 'bn' ? 'সহীহ সংকলন' : 'Sahih collections',
+      sub: settings.language === 'bn' ? 'সহীহ সংকলন' : T("Sahih collections"),
       icon: QGIconScroll,
       img: '/icons/hadith.png',
       action: () => onOpenLibrary('hadith'),
@@ -171,7 +173,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <p className="text-[13px] font-bold leading-relaxed tracking-wide" style={{ color: 'var(--qg-gold)', textShadow: '0 0 12px rgba(216,178,104,0.35)' }}>
               {settings.language === 'bn'
                 ? `${new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now)} · ${bnDigits(gregorianToBengali(now).day)} ${gregorianToBengali(now).monthNameBn} ${bnDigits(gregorianToBengali(now).year)} বঙ্গাব্দ · ${bnDigits(hijri.day)} ${HIJRI_MONTHS_BN[hijri.month - 1]} ${bnDigits(hijri.year)} হিজরি · ${new Intl.DateTimeFormat('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}`
-                : `${new Intl.DateTimeFormat(settings.language, { weekday: 'long' }).format(now)} · ${new Intl.DateTimeFormat(settings.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(now)} · ${hijri.day} ${hijri.monthName} ${hijri.year} AH`} · {settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || activeCity.name : activeCity.name)}
+                : T("{0} · {1} · {2} {3} {4} AH", new Intl.DateTimeFormat(settings.language, { weekday: 'long' }).format(now), new Intl.DateTimeFormat(settings.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(now), hijri.day, T(hijri.monthName), hijri.year)} · {settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || T(activeCity.name) : T(activeCity.name))}
             </p>
             <div className="flex items-center gap-3 pt-1.5 pb-0.5" aria-live="off">
               <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 border whitespace-nowrap"
@@ -185,7 +187,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </span>
               </span>
               <span className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-                {Intl.DateTimeFormat().resolvedOptions().timeZone?.replace(/_/g, ' ')}
+                {new Intl.DateTimeFormat(settings.language, { timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value}
               </span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-balance" style={{ color: 'var(--qg-text)' }}>
@@ -273,7 +275,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {settings.language === 'bn' ? bnDigits(lastRead?.surah || 1) : lastRead?.surah || 1}. {surahDisplayName(lastRead?.surah || 1, settings.language)}
             </h2>
             <p className="text-xs font-mono-num mt-1" style={{ color: 'var(--qg-text-muted)' }}>
-              {settings.language === 'bn' ? `আয়াত ${bnDigits(lastRead?.ayah || 1)} · পৃষ্ঠা ${bnDigits(lastRead?.page || 1)}` : `Ayah ${lastRead?.ayah || 1} · Page ${lastRead?.page || 1}`}
+              {settings.language === 'bn' ? `আয়াত ${bnDigits(lastRead?.ayah || 1)} · পৃষ্ঠা ${bnDigits(lastRead?.page || 1)}` : T("Ayah {0} · Page {1}", lastRead?.ayah || 1, lastRead?.page || 1)}
             </p>
           </div>
 

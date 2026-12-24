@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import {
   BellRing,
   BookOpen,
@@ -286,7 +287,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               options={RECITERS.map((r) => ({
                 value: r.id,
                 img: `/reciters/${r.id}.jpg`,
-                label: bn ? (r.bnName || r.name) : r.name,
+                label: bn ? (r.bnName || r.name) : T(r.name),
                 sublabel: r.arabicName,
               }))}
             />

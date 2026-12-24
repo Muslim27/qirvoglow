@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { T, setUiLang } from './lib/ui';
+import { syncAlarms } from './lib/alarms';
 import { Check, ChevronDown, Globe, Moon, Sun, WifiOff } from 'lucide-react';
 import { LANGUAGES, getStrings } from './data/i18n';
 import { CITY_PRESETS, calculatePrayerTimes } from './lib/islamicMath';
@@ -35,6 +37,7 @@ function scrollAppTop() {
 export default function App() {
   const state = useAppState();
   const isOnline = useOnlineStatus();
+  setUiLang(state.settings.language);
   const strings = useMemo(() => getStrings(state.settings.language), [state.settings.language]);
   // Lock screens follow app language: bn = Bengali+English, others = that language only
   useEffect(() => {
@@ -192,6 +195,20 @@ export default function App() {
     try { (window as any).QirvoBridge?.setCustomJamaat?.(customJamaatCsv(state.settings as any)); } catch {}
   }, [JSON.stringify((state.settings as any).customJamaat || {}), (state.settings as any).jamaatMode]);
 
+  // Native alarms follow the alarm list, location, calculation method and language.
+  useEffect(() => {
+    try { syncAlarms(state.settings); } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(state.settings.alarms || []), state.settings.language, state.settings.cityId, state.settings.customLat, state.settings.customLng, state.settings.calcMethod, state.settings.asrSchool]);
+
+  useEffect(() => {
+    const check = () => { try { if (!document.hidden && (window as any).QirvoBridge?.consumeFajrWake?.()) state.recordFajrWake(); } catch {} };
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Keep Prayer Lock times fresh for today (they were only pushed when toggled)
   useEffect(() => {
     const s = state.settings as any;
@@ -303,7 +320,7 @@ export default function App() {
           </button>
 
           {/* Zone 2: 5 concise single-line text nav links (Desktop) */}
-          <nav className="hidden lg:flex items-center gap-7" aria-label={state.settings.language === 'bn' ? 'প্রধান মেনু' : 'Primary navigation'}>
+          <nav className="hidden lg:flex items-center gap-7" aria-label={state.settings.language === 'bn' ? 'প্রধান মেনু' : T("Primary navigation")}>
             {navItems.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -327,7 +344,7 @@ export default function App() {
           <div className="relative flex items-center gap-2 shrink-0">
             <button
               type="button"
-              aria-label={state.settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : 'Toggle light or dark theme'}
+              aria-label={state.settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : T("Toggle light or dark theme")}
               onClick={() => state.updateSettings(toggleThemePatch(state.settings))}
               className="qg-header-theme-btn"
             >
@@ -338,7 +355,7 @@ export default function App() {
 
             <button
               type="button"
-              aria-label={state.settings.language === 'bn' ? 'ভাষা বদলান' : 'Change language'}
+              aria-label={state.settings.language === 'bn' ? 'ভাষা বদলান' : T("Change language")}
               aria-expanded={langMenuOpen}
               onClick={() => setLangMenuOpen((o) => !o)}
               className={`qg-header-lang-btn ${langMenuOpen ? 'qg-header-lang-btn-open' : ''}`}
@@ -406,7 +423,7 @@ export default function App() {
             }}
           >
             <WifiOff className="w-3.5 h-3.5 shrink-0" />
-            {state.settings.language === 'bn' ? 'অফলাইন মোড — কুরআন, নামাজ, কিবলা, আযকার ও হাদিস অফলাইনেও চলবে।' : 'Offline mode — core Quran, prayers, Qibla, adhkar, and hadith continue working seamlessly.'}
+            {state.settings.language === 'bn' ? 'অফলাইন মোড — কুরআন, নামাজ, কিবলা, আযকার ও হাদিস অফলাইনেও চলবে।' : T("Offline mode — core Quran, prayers, Qibla, adhkar, and hadith continue working seamlessly.")}
           </div>
         )}
 
@@ -444,7 +461,7 @@ export default function App() {
           </div>
           <button
             type="button"
-            aria-label={state.settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : 'Toggle light or dark theme'}
+            aria-label={state.settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : T("Toggle light or dark theme")}
             onClick={() => state.updateSettings(toggleThemePatch(state.settings))}
             className="absolute top-7 right-3 z-10 w-10 h-10 rounded-full flex items-center justify-center cursor-pointer border"
             style={{ color: '#f0d48a', backgroundColor: 'rgba(6,45,32,0.55)', borderColor: 'rgba(216,178,104,0.8)' }}
@@ -506,7 +523,7 @@ export default function App() {
 
       {/* Mobile Bottom Navigation Bar (56px, total sticky height 108px < 15% of 844px) */}
       <nav
-        aria-label={state.settings.language === 'bn' ? 'নিচের মেনু' : 'Mobile navigation'}
+        aria-label={state.settings.language === 'bn' ? 'নিচের মেনু' : T("Mobile navigation")}
         className="qg-bottom-nav lg:hidden fixed z-30 grid grid-cols-5 items-center"
       >
         {/* Sheikh 2026-12-21: active pill (like the Home tile in his

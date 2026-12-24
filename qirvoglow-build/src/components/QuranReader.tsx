@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { T } from '../lib/ui';
 import {
   ArrowLeft,
   Bookmark,
@@ -304,7 +305,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         })
         .catch(() => {
           setIsPlaying(false);
-          setAudioError(settings.language === 'bn' ? 'অফলাইনে তিলাওয়াত শোনা যাচ্ছে না। একবার ইন্টারনেটে যুক্ত হোন।' : 'Audio stream unavailable offline. Connect once to stream recitation.');
+          setAudioError(settings.language === 'bn' ? 'অফলাইনে তিলাওয়াত শোনা যাচ্ছে না। একবার ইন্টারনেটে যুক্ত হোন।' : T("Audio stream unavailable offline. Connect once to stream recitation."));
         });
     },
     [ayahs, reciter, surahNumber, settings.playbackSpeed, surah, onRecordReading, preloadAyah, showDock]
@@ -390,7 +391,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
   const showBismillah = surahNumber !== 9 && surahNumber !== 1; // Fatihah ayah 1 is Bismillah itself
 
-  const juzLabel = settings.language === 'bn' ? `পারা ${bnDigits(surah.startJuz)}` : `Juz ${surah.startJuz}`;
+  const juzLabel = settings.language === 'bn' ? `পারা ${bnDigits(surah.startJuz)}` : T("Juz {0}", surah.startJuz);
   const surahNumberLabel = settings.language === 'bn' ? bnDigits(surah.number) : String(surah.number);
 
   // Mushaf markers (Sheikh 2026-12-22): sajdah ۩ + label at the end of
@@ -533,7 +534,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         onEnded={(e) => { if (e.currentTarget === audioRef.current) handleEnded(); }}
         onError={() => {
           setIsPlaying(false);
-          setAudioError(settings.language === 'bn' ? 'তিলাওয়াত লোড হয়নি। অন্য কারী বেছে নিন বা আবার ইন্টারনেটে যুক্ত হোন।' : 'Could not load recitation stream. Try another reciter or reconnect.');
+          setAudioError(settings.language === 'bn' ? 'তিলাওয়াত লোড হয়নি। অন্য কারী বেছে নিন বা আবার ইন্টারনেটে যুক্ত হোন।' : T("Could not load recitation stream. Try another reciter or reconnect."));
         }}
         preload="auto"
       />
@@ -561,7 +562,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             <button
               type="button"
               onClick={onBack}
-              aria-label={settings.language === 'bn' ? 'সূরার তালিকায় ফিরুন' : 'Back to surah list'}
+              aria-label={settings.language === 'bn' ? 'সূরার তালিকায় ফিরুন' : T("Back to surah list")}
               className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center border hover:opacity-80 cursor-pointer shrink-0"
               style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
             >
@@ -577,12 +578,12 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 </span>
               </div>
               <p className="text-[11px] truncate" style={{ color: 'var(--qg-text-muted)' }}>
-                {`${surahMeaning(surah.number, settings.language)} · ${ayahCountLabel(surah.ayahCount, settings.language)}`} · {source === 'offline' ? (settings.language === 'bn' ? 'অফলাইন প্যাক' : 'Offline Pack') : source === 'cache' ? ({ en:'Cached', bn:'সংরক্ষিত', ru:'Сохранено', es:'Guardado', ur:'محفوظ', hi:'सहेजा गया', id:'Tersimpan', tr:'Kaydedildi', fr:'Enregistré', ms:'Disimpan', ar:'محفوظ' }[settings.language] || 'Cached') : (settings.language === 'bn' ? 'লাইভ সিঙ্ক' : 'Live Sync')}
+                {`${surahMeaning(surah.number, settings.language)} · ${ayahCountLabel(surah.ayahCount, settings.language)}`} · {source === 'offline' ? (settings.language === 'bn' ? 'অফলাইন প্যাক' : T("Offline Pack")) : source === 'cache' ? ({ en:'Cached', bn:'সংরক্ষিত', ru:'Сохранено', es:'Guardado', ur:'محفوظ', hi:'सहेजा गया', id:'Tersimpan', tr:'Kaydedildi', fr:'Enregistré', ms:'Disimpan', ar:'محفوظ' }[settings.language] || 'Cached') : (settings.language === 'bn' ? 'লাইভ সিঙ্ক' : T("Live Sync"))}
               </p>
             </div>
             <button
               type="button"
-              aria-label={settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : 'Toggle light or dark theme'}
+              aria-label={settings.language === 'bn' ? 'আলো / অন্ধকার থিম বদলান' : T("Toggle light or dark theme")}
               onClick={() => onUpdateSettings(toggleThemePatch(settings))}
               className="ml-auto min-w-[40px] min-h-[40px] rounded-full flex items-center justify-center border cursor-pointer shrink-0"
               style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-gold)', backgroundColor: 'var(--qg-bg-elevated)' }}
@@ -673,7 +674,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             <div className="flex items-center gap-2 px-2">
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'আরবি ফন্ট ছোট করুন' : 'Decrease Arabic font size'}
+                aria-label={settings.language === 'bn' ? 'আরবি ফন্ট ছোট করুন' : T("Decrease Arabic font size")}
                 onClick={() =>
                   onUpdateSettings({ arabicFontSize: Math.max(22, settings.arabicFontSize - 2) })
                 }
@@ -684,7 +685,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               <span className="qg-fontsize-disc">{settings.arabicFontSize}</span>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'আরবি ফন্ট বড় করুন' : 'Increase Arabic font size'}
+                aria-label={settings.language === 'bn' ? 'আরবি ফন্ট বড় করুন' : T("Increase Arabic font size")}
                 onClick={() =>
                   onUpdateSettings({ arabicFontSize: Math.min(46, settings.arabicFontSize + 2) })
                 }
@@ -702,11 +703,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs py-2.5 px-4 rounded-2xl border"
             style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
           >
-            <span className="tj-ghunnah font-medium">● {settings.language === 'bn' ? 'গুন্নাহ' : 'Ghunnah'}</span>
-            <span className="tj-madd font-medium">● {settings.language === 'bn' ? 'মাদ্দ' : 'Madd'}</span>
-            <span className="tj-qalqalah font-medium">● {settings.language === 'bn' ? 'কলকলা' : 'Qalqalah'}</span>
-            <span className="tj-ikhfa font-medium">● {settings.language === 'bn' ? 'তানভীন / ইখফা' : 'Tanween / Ikhfa'}</span>
-            <span className="tj-lam font-medium">● {settings.language === 'bn' ? 'লাফজুল জালালা' : 'Lafz al-Jalalah'}</span>
+            <span className="tj-ghunnah font-medium">● {settings.language === 'bn' ? 'গুন্নাহ' : T("Ghunnah")}</span>
+            <span className="tj-madd font-medium">● {settings.language === 'bn' ? 'মাদ্দ' : T("Madd")}</span>
+            <span className="tj-qalqalah font-medium">● {settings.language === 'bn' ? 'কলকলা' : T("Qalqalah")}</span>
+            <span className="tj-ikhfa font-medium">● {settings.language === 'bn' ? 'তানভীন / ইখফা' : T("Tanween / Ikhfa")}</span>
+            <span className="tj-lam font-medium">● {settings.language === 'bn' ? 'লাফজুল জালালা' : T("Lafz al-Jalalah")}</span>
           </div>
         )}
 
@@ -741,10 +742,10 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
           >
             <p className="text-base font-medium" style={{ color: 'var(--qg-text)' }}>
-              {settings.language === 'bn' ? `${surahDisplayName(surah.number, settings.language)} সংরক্ষণের জন্য একবার ইন্টারনেটে যুক্ত হতে হবে।` : `${surahDisplayName(surah.number, settings.language)} requires one online sync to cache locally.`}
+              {settings.language === 'bn' ? `${surahDisplayName(surah.number, settings.language)} সংরক্ষণের জন্য একবার ইন্টারনেটে যুক্ত হতে হবে।` : T("{0} requires one online sync to cache locally.", surahDisplayName(surah.number, settings.language))}
             </p>
             <p className="text-sm" style={{ color: 'var(--qg-text-muted)' }}>
-              {settings.language === 'bn' ? 'আল-ফাতিহা, আল-আসর, আল-কাওসার, আল-ইখলাস, আল-ফালাক ও আন-নাস অফলাইনেই পড়া যাবে।' : 'Core surahs Al-Fatihah, Al-Asr, Al-Kawthar, Al-Ikhlas, Al-Falaq, and An-Nas are available offline immediately.'}
+              {settings.language === 'bn' ? 'আল-ফাতিহা, আল-আসর, আল-কাওসার, আল-ইখলাস, আল-ফালাক ও আন-নাস অফলাইনেই পড়া যাবে।' : T("Core surahs Al-Fatihah, Al-Asr, Al-Kawthar, Al-Ikhlas, Al-Falaq, and An-Nas are available offline immediately.")}
             </p>
             <button
               type="button"
@@ -752,7 +753,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               className="mt-2 px-5 py-2.5 rounded-xl text-sm font-semibold cursor-pointer"
               style={{ backgroundColor: 'var(--qg-gold)', color: '#041410' }}
             >
-              {settings.language === 'bn' ? 'আল-ফাতিহা খুলুন' : 'Open Al-Fatihah'}
+              {settings.language === 'bn' ? 'আল-ফাতিহা খুলুন' : T("Open Al-Fatihah")}
             </button>
           </div>
         )}
@@ -781,7 +782,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                   className="text-center text-xs pb-4 mb-6 border-b font-mono-num"
                   style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-gold)' }}
                 >
-                  <span className="qg-page-header">❖&nbsp; {settings.language === 'bn' ? `পৃষ্ঠা ${bnDigits(pageNum)} · পারা ${bnDigits(pageAyahs[0]?.juzNumber || '')}` : `Page ${pageNum} · Juz ${pageAyahs[0]?.juzNumber}`} &nbsp;❖</span>
+                  <span className="qg-page-header">❖&nbsp; {settings.language === 'bn' ? `পৃষ্ঠা ${bnDigits(pageNum)} · পারা ${bnDigits(pageAyahs[0]?.juzNumber || '')}` : T("Page {0} · Juz {1}", pageNum, pageAyahs[0]?.juzNumber)} &nbsp;❖</span>
                 </div>
                 {pageIdx === 0 && pageAyahs[0]?.number === 1 && (
                   <div className="qg-first-page-header">{renderSurahHeader(true)}</div>
@@ -851,7 +852,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াত শুনুন ${bnDigits(ayah.number)}` : `Play ayah ${ayah.number}`}
+                        aria-label={settings.language === 'bn' ? `আয়াত শুনুন ${bnDigits(ayah.number)}` : T("Play ayah {0}", ayah.number)}
                         onClick={() => {
                           if (isCurrentPlaying) {
                             audioRef.current?.pause();
@@ -868,7 +869,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াতের তাফসীর ${bnDigits(ayah.number)}` : `Tafsir for ayah ${ayah.number}`}
+                        aria-label={settings.language === 'bn' ? `আয়াতের তাফসীর ${bnDigits(ayah.number)}` : T("Tafsir for ayah {0}", ayah.number)}
                         onClick={() => openTafsir(ayah.number)}
                         className="min-h-[36px] px-2.5 rounded-xl text-xs font-medium flex items-center gap-1 hover:bg-white/5 cursor-pointer"
                         style={{ color: 'var(--qg-text-muted)' }}
@@ -879,7 +880,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াত বুকমার্ক করুন ${bnDigits(ayah.number)}` : `Bookmark ayah ${ayah.number}`}
+                        aria-label={settings.language === 'bn' ? `আয়াত বুকমার্ক করুন ${bnDigits(ayah.number)}` : T("Bookmark ayah {0}", ayah.number)}
                         onClick={() => {
                           triggerHaptic(18);
                           onToggleBookmark({
@@ -899,7 +900,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াতের নোট ${bnDigits(ayah.number)}` : `Note for ayah ${ayah.number}`}
+                        aria-label={settings.language === 'bn' ? `আয়াতের নোট ${bnDigits(ayah.number)}` : T("Note for ayah {0}", ayah.number)}
                         onClick={() => setNoteAyah({ number: ayah.number, draft: existingNote?.text || '' })}
                         className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center hover:bg-white/5 cursor-pointer"
                         style={{ color: existingNote ? 'var(--qg-glow)' : 'var(--qg-text-muted)' }}
@@ -909,7 +910,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াত কপি করুন ${bnDigits(ayah.number)}` : `Copy ayah ${ayah.number}`}
+                        aria-label={settings.language === 'bn' ? `আয়াত কপি করুন ${bnDigits(ayah.number)}` : T("Copy ayah {0}", ayah.number)}
                         onClick={async () => {
                           try {
                             await navigator.clipboard.writeText(`${ayah.textUthmani}\n${ayah.translation} (${ayah.verseKey})`);
@@ -925,7 +926,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
                       <button
                         type="button"
-                        aria-label={settings.language === 'bn' ? `আয়াত শেয়ার করুন ${bnDigits(ayah.number)}` : `Share ayah ${ayah.number} as image card`}
+                        aria-label={settings.language === 'bn' ? `আয়াত শেয়ার করুন ${bnDigits(ayah.number)}` : T("Share ayah {0} as image card", ayah.number)}
                         onClick={() => setShareAyah(ayah)}
                         className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center hover:bg-white/5 cursor-pointer"
                         style={{ color: 'var(--qg-text-muted)' }}
@@ -1035,7 +1036,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             <ChevronLeft className="qg-nav-chev" />
             <span className="qg-surah-nav-text">
               <span className="qg-surah-nav-label">{({ bn: 'আগের সূরা', ru: 'Предыдущая сура', es: 'Sura anterior', ur: 'پچھلی سورت', hi: 'पिछली सूरह', id: 'Surah sebelumnya', tr: 'Önceki sure', fr: 'Sourate précédente', ms: 'Surah sebelumnya', ar: 'السورة السابقة' } as Record<string, string>)[settings.language] || 'Previous Surah'}</span>
-              <span className="qg-surah-nav-name">{surahNumber > 1 ? surahDisplayName(surahNumber - 1, settings.language) : settings.language === 'bn' ? 'শুরু' : 'Start'}</span>
+              <span className="qg-surah-nav-name">{surahNumber > 1 ? surahDisplayName(surahNumber - 1, settings.language) : settings.language === 'bn' ? 'শুরু' : T("Start")}</span>
             </span>
           </button>
           <button
@@ -1046,7 +1047,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
           >
             <span className="qg-surah-nav-text">
               <span className="qg-surah-nav-label">{({ bn: 'পরের সূরা', ru: 'Следующая сура', es: 'Siguiente sura', ur: 'اگلی سورت', hi: 'अगली सूरह', id: 'Surah berikutnya', tr: 'Sonraki sure', fr: 'Sourate suivante', ms: 'Surah seterusnya', ar: 'السورة التالية' } as Record<string, string>)[settings.language] || 'Next Surah'}</span>
-              <span className="qg-surah-nav-name">{surahNumber < 114 ? surahDisplayName(surahNumber + 1, settings.language) : settings.language === 'bn' ? 'শেষ' : 'End'}</span>
+              <span className="qg-surah-nav-name">{surahNumber < 114 ? surahDisplayName(surahNumber + 1, settings.language) : settings.language === 'bn' ? 'শেষ' : T("End")}</span>
             </span>
             <ChevronRight className="qg-nav-chev" />
           </button>
@@ -1072,13 +1073,13 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             </p>
           )}
           <div className="flex items-center justify-between gap-2">
-            <button type="button" onClick={() => setShowReciters(true)} className="flex items-center gap-2.5 min-w-0 cursor-pointer text-left" aria-label={settings.language === 'bn' ? 'কারী বেছে নিন' : 'Select reciter'}>
+            <button type="button" onClick={() => setShowReciters(true)} className="flex items-center gap-2.5 min-w-0 cursor-pointer text-left" aria-label={settings.language === 'bn' ? 'কারী বেছে নিন' : T("Select reciter")}>
               <span className="relative w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-sm font-bold text-[#041410]" style={{ background: 'radial-gradient(circle at 35% 30%, #ebd091, #d8b268 55%, #9a742b)', boxShadow: isPlaying ? '0 0 16px rgba(94,242,165,0.55)' : '0 0 8px rgba(216,178,104,0.35)' }}>
                 <img decoding="async" src={`/reciters/${reciter.id}.jpg`} alt={reciter.name} className="w-full h-full rounded-full object-cover" />
                 {isPlaying && <span className="absolute inset-0 rounded-full animate-ping" style={{ boxShadow: '0 0 0 2px rgba(94,242,165,0.5)' }} />}
               </span>
               <span className="min-w-0">
-                <span className="block text-xs font-bold text-[#f1f5ee] truncate max-w-[90px] sm:max-w-[170px]">{settings.language === 'bn' ? reciter.bnName || reciter.name : reciter.name}</span>
+                <span className="block text-xs font-bold text-[#f1f5ee] truncate max-w-[90px] sm:max-w-[170px]">{settings.language === 'bn' ? reciter.bnName || reciter.name : T(reciter.name)}</span>
                 <span className="flex items-end gap-[3px] h-3 mt-0.5" aria-hidden="true">
                   {[0,1,2,3,4].map((i) => (
                     <span key={i} className="w-[3px] rounded-full" style={{ height: 4, backgroundColor: 'var(--qg-glow)', animation: isPlaying ? `qgEq 0.9s ease-in-out ${i * 0.13}s infinite alternate` : 'none' }} />
@@ -1090,7 +1091,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             <div className={dockMini ? "hidden" : "flex items-center gap-1"}>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'আগের আয়াত' : 'Previous ayah'}
+                aria-label={settings.language === 'bn' ? 'আগের আয়াত' : T("Previous ayah")}
                 onClick={() => playAyahAtIndex(Math.max(0, currentAyahIdx - 1))}
                 className="w-9 h-9 rounded-xl flex items-center justify-center text-[#c7d9d1] hover:bg-white/10 cursor-pointer"
               >
@@ -1098,7 +1099,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </button>
               <button
                 type="button"
-                aria-label={isPlaying ? (settings.language === 'bn' ? 'তিলাওয়াত বিরতি' : 'Pause recitation') : (settings.language === 'bn' ? 'তিলাওয়াত শুনুন' : 'Play recitation')}
+                aria-label={isPlaying ? (settings.language === 'bn' ? 'তিলাওয়াত বিরতি' : T("Pause recitation")) : (settings.language === 'bn' ? 'তিলাওয়াত শুনুন' : T("Play recitation"))}
                 onClick={handleTogglePlay}
                 className="w-10 h-10 rounded-full flex items-center justify-center transition-transform active:scale-95 cursor-pointer"
                 style={{
@@ -1111,7 +1112,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </button>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'পরের আয়াত' : 'Next ayah'}
+                aria-label={settings.language === 'bn' ? 'পরের আয়াত' : T("Next ayah")}
                 onClick={() => playAyahAtIndex(Math.min(ayahs.length - 1, currentAyahIdx + 1))}
                 className="w-9 h-9 rounded-xl flex items-center justify-center text-[#c7d9d1] hover:bg-white/10 cursor-pointer"
               >
@@ -1122,7 +1123,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             <div className={dockMini ? "hidden" : "flex items-center gap-1.5"}>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'পুনরাবৃত্তির ধরন বদলান' : 'Cycle repeat mode'}
+                aria-label={settings.language === 'bn' ? 'পুনরাবৃত্তির ধরন বদলান' : T("Cycle repeat mode")}
                 onClick={() => {
                   const order: RepeatMode[] = ['off', '1x', '3x', 'loop'];
                   const next = order[(order.indexOf(repeatMode) + 1) % order.length];
@@ -1140,7 +1141,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </button>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'শোনার গতি বদলান' : 'Cycle playback speed'}
+                aria-label={settings.language === 'bn' ? 'শোনার গতি বদলান' : T("Cycle playback speed")}
                 onClick={() => {
                   const speeds = [0.75, 1, 1.25, 1.5];
                   const next = speeds[(speeds.indexOf(settings.playbackSpeed) + 1) % speeds.length];
@@ -1164,9 +1165,9 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
 
 
       {showReciters && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-label={settings.language === 'bn' ? 'কারী বেছে নিন' : 'Choose reciter'} onClick={() => setShowReciters(false)}>
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/70 backdrop-blur-sm" role="dialog" aria-label={settings.language === 'bn' ? 'কারী বেছে নিন' : T("Choose reciter")} onClick={() => setShowReciters(false)}>
           <div className="w-full max-w-md max-h-[80vh] overflow-y-auto rounded-3xl border p-4 qg-enter" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border-strong)' }} onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-base font-bold mb-3" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'কারী বেছে নিন' : 'Choose Reciter'}</h3>
+            <h3 className="text-base font-bold mb-3" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'কারী বেছে নিন' : T("Choose Reciter")}</h3>
             <div className="space-y-2">
               {RECITERS.map((r) => (
                 <button key={r.id} type="button" onClick={() => { onUpdateSettings({ reciterId: r.id }); setShowReciters(false); preloadedIdxRef.current = -1; preloadedIdx2Ref.current = -1; if (isPlaying) playAyahAtIndex(currentAyahIdx, r); else preloadAyah(currentAyahIdx, r); }}
@@ -1176,7 +1177,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                     <img decoding="async" src={`/reciters/${r.id}.jpg`} alt={r.name} className="w-full h-full rounded-full object-cover" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? r.bnName || r.name : r.name}</span>
+                    <span className="block text-sm font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? r.bnName || r.name : T(r.name)}</span>
                     <span className="block text-xs" style={{ color: 'var(--qg-text-muted)' }}><span className="font-quran-uthmani">{r.arabicName}</span> · {settings.language === 'bn' ? ({ 'Murattal': 'মুরাত্তাল', 'Teacher / Clear': 'শিক্ষামূলক / স্পষ্ট', 'Young Voice': 'তরুণ কণ্ঠ' } as Record<string,string>)[r.style] || r.style : r.style}</span>
                   </span>
                   {r.id === settings.reciterId && <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: 'var(--qg-glow)', boxShadow: '0 0 10px rgba(94,242,165,0.8)' }} />}
@@ -1192,7 +1193,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         <div
           className="qg-word-popup-overlay"
           role="dialog"
-          aria-label={settings.language === 'bn' ? 'শব্দার্থ' : 'Word meaning'}
+          aria-label={settings.language === 'bn' ? 'শব্দার্থ' : T("Word meaning")}
           onClick={() => setSelectedWord(null)}
         >
           <div
@@ -1201,11 +1202,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
           >
             <div className="flex items-start justify-between">
               <span className="text-xs font-mono-num" style={{ color: 'var(--qg-gold)' }}>
-                {settings.language === 'bn' ? `${bnDigits(surah.number)}:${bnDigits(selectedWord.ayah)} · শব্দ ${bnDigits(selectedWord.word.position)}` : `${surah.number}:${selectedWord.ayah} · Word ${selectedWord.word.position}`}
+                {settings.language === 'bn' ? `${bnDigits(surah.number)}:${bnDigits(selectedWord.ayah)} · শব্দ ${bnDigits(selectedWord.word.position)}` : T("{0}:{1} · Word {2}", surah.number, selectedWord.ayah, selectedWord.word.position)}
               </span>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'বন্ধ করুন' : 'Close word popup'}
+                aria-label={settings.language === 'bn' ? 'বন্ধ করুন' : T("Close word popup")}
                 onClick={() => setSelectedWord(null)}
                 className="p-1 rounded-lg hover:bg-white/5 cursor-pointer"
                 style={{ color: 'var(--qg-text-muted)' }}
@@ -1264,7 +1265,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         <div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           role="dialog"
-          aria-label={settings.language === 'bn' ? 'আয়াতের তাফসীর' : 'Ayah Tafsir'}
+          aria-label={settings.language === 'bn' ? 'আয়াতের তাফসীর' : T("Ayah Tafsir")}
           onClick={() => setTafsirAyah(null)}
         >
           <div
@@ -1280,7 +1281,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </div>
               <button
                 type="button"
-                aria-label={settings.language === 'bn' ? 'তাফসীর বন্ধ করুন' : 'Close tafsir'}
+                aria-label={settings.language === 'bn' ? 'তাফসীর বন্ধ করুন' : T("Close tafsir")}
                 onClick={() => setTafsirAyah(null)}
                 className="p-1.5 rounded-lg hover:bg-white/5 cursor-pointer"
                 style={{ color: 'var(--qg-text-muted)' }}
@@ -1290,7 +1291,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             </div>
             {tafsirAyah.loading ? (
               <div className="py-10 text-center text-sm" style={{ color: 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? 'তাফসীর লোড হচ্ছে…' : 'Loading tafsir…'}
+                {settings.language === 'bn' ? 'তাফসীর লোড হচ্ছে…' : T("Loading tafsir…")}
               </div>
             ) : (
               <p
@@ -1311,7 +1312,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
           role="dialog"
-          aria-label={settings.language === 'bn' ? 'ব্যক্তিগত নোট' : 'Personal note'}
+          aria-label={settings.language === 'bn' ? 'ব্যক্তিগত নোট' : T("Personal note")}
           onClick={() => setNoteAyah(null)}
         >
           <div
@@ -1326,7 +1327,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               value={noteAyah.draft}
               onChange={(e) => setNoteAyah({ ...noteAyah, draft: e.target.value })}
               rows={4}
-              placeholder={settings.language === 'bn' ? 'এই আয়াত নিয়ে আপনার ভাবনা লিখুন…' : 'Write your reflection on this ayah…'}
+              placeholder={settings.language === 'bn' ? 'এই আয়াত নিয়ে আপনার ভাবনা লিখুন…' : T("Write your reflection on this ayah…")}
               className="w-full rounded-xl border p-3 text-sm bg-transparent outline-none"
               style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
             />
