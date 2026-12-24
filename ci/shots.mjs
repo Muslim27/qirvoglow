@@ -3,46 +3,41 @@ import fs from 'fs';
 
 fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch();
-const out = [];
-for (const theme of ['dark', 'daylight']) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 2 });
+const boxes = {};
+async function open(theme) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 720 }, deviceScaleFactor: 2 });
   await ctx.addInitScript((theme) => {
     window.__qgSkipBoot = true;
-    localStorage.setItem('qg_settings_v1', JSON.stringify({ language: 'en', theme, onboardingCompleted: true }));
-    window.QirvoBridge = new Proxy({}, { get: (_t, k) => () => (k === 'getLockPermissions' ? 'usage=0,overlay=1,access=0' : '') });
+    localStorage.setItem('qg_settings_v1', JSON.stringify({ language: 'bn', theme, onboardingCompleted: true, jamaatMode: 'mine', customJamaat: { fajr: '06:00', dhuhr: '13:30', asr: '16:15', maghrib: '17:30', isha: '19:45' } }));
+    window.QirvoBridge = new Proxy({}, { get: () => () => '' });
   }, theme);
   const page = await ctx.newPage();
   await page.goto('http://localhost:4173/');
   await page.waitForTimeout(2500);
-  await page.locator('.qg-nav-btn').nth(2).click();
-  await page.waitForTimeout(1000);
-  await page.locator('.qg-tabbar:visible .qg-tab').nth(1).click();
-  await page.waitForTimeout(1200);
-  await page.screenshot({ path: `shots/${theme}-lock.png` });
-  // which CSS draws a line on the top edge only?
-  out.push(`== ${theme}`, ...await page.evaluate(() => {
-    const res = [];
-    const match = (el) => {
-      const rules = [];
-      const walk = (list) => { for (const r of list) { if (r.cssRules && !r.selectorText) walk(r.cssRules); else if (r.selectorText && /border|box-shadow|outline/.test(r.style.cssText)) { try { if (el.matches(r.selectorText)) rules.push(`${r.selectorText.slice(0, 160)} { ${r.style.cssText.slice(0, 260)} }`); } catch {} } } };
-      for (const s of document.styleSheets) { try { walk(s.cssRules); } catch {} }
-      return rules;
-    };
-    for (const sel of ['.qg-lock-page h2', '.qg-lock-page h2 + p', '.qg-lock-tab span', '.qg-enable-lock-row span.block']) {
-      const el = document.querySelector(sel);
-      if (!el) { res.push(sel + ' missing'); continue; }
-      const c = getComputedStyle(el);
-      res.push(`${sel}: top=${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor} bottom=${c.borderBottomWidth} shadow=${c.boxShadow}`);
-      res.push(...match(el));
-    }
-    return res;
-  }));
-  await page.locator('#qg-scroll').evaluate((e) => e.scrollTo(0, 260)).catch(() => {});
-  await page.waitForTimeout(400);
-  await page.locator('button.qg-lang-btn, header button').last().click();
-  await page.waitForTimeout(900);
-  await page.screenshot({ path: `shots/${theme}-lang.png` });
-  await ctx.close();
+  return { ctx, page };
 }
+const rects = (page, sel) => page.$$eval(sel, (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }).filter((r) => r[2] > 0));
+
+let { ctx, page } = await open('daylight');
+boxes.home = await rects(page, '.qg-next-ornament ~ * button, .qg-next-ornament ~ * [class*="prayer"]');
+await page.screenshot({ path: 'shots/home.png' });
+await page.locator('header button').last().click();
+await page.waitForTimeout(900);
+boxes.lang = await rects(page, '.qg-lang-item-selected');
+await page.screenshot({ path: 'shots/lang.png' });
+await ctx.close();
+
+({ ctx, page } = await open('light'));
+await page.locator('.qg-nav-btn').nth(2).click();
+await page.waitForTimeout(900);
+await page.locator('.qg-tabbar:visible .qg-tab').nth(1).click();
+await page.waitForTimeout(900);
+await page.locator('.qg-jamaat-card button').first().click();
+await page.waitForTimeout(900);
+await page.locator('.qg-jamaat-chip.is-mine').first().scrollIntoViewIfNeeded().catch(() => {});
+await page.waitForTimeout(500);
+boxes.jamaat = await rects(page, '.qg-jamaat-chip.is-mine');
+await page.screenshot({ path: 'shots/jamaat.png' });
+await ctx.close();
 await browser.close();
-fs.writeFileSync('shots/probe.txt', out.join('\n'));
+fs.writeFileSync('shots/probe.txt', JSON.stringify(boxes));
