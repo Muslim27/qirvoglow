@@ -3363,3 +3363,7 @@ html body main .qg-lock-page button.qg-locknow-btn, html body main .qg-lock-page
 html body main .qg-al-chips.qg-al-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 html body main .qg-al-chips.qg-al-days button { min-width: 0; padding: 4px 0; font-size: 11.5px; overflow: hidden; }
 html:not([lang="en"]):not([lang="bn"]) body nav.qg-bottom-nav .qg-nav-btn-active .qg-nav-label { font-size: 10.5px !important; letter-spacing: -.01em; }
+
+/* Dark/light themes drew a thin highlight line above every element inside a page
+   (text, icons, plain wrappers). Keep it only on cards and buttons. */
+html[data-theme] body main.qg-scroll :is(span, p, h1, h2, h3, h4, h5, small, b, strong, i, em, label, img, div:not([class*="rounded"])):not(#qg-none) { box-shadow: none !important; }
