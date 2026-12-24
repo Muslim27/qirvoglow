@@ -621,7 +621,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               <span className="text-xs font-medium" style={{ color: 'var(--qg-glow)' }}>
                 {strings.nextPrayer} · {locationLabel}
               </span>
-              <div className="flex items-center gap-3 mt-3">
+              <div className="flex flex-wrap items-center gap-3 mt-3">
                 <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 border whitespace-nowrap"
                   style={{ borderColor: 'var(--qg-border-strong)', background: 'linear-gradient(135deg, rgba(94,242,165,0.14), rgba(216,178,104,0.14))', boxShadow: '0 0 16px rgba(94,242,165,0.18)' }}>
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#5ef2a5', boxShadow: '0 0 10px #5ef2a5', animation: 'qgPulseSoft 1.6s ease-in-out infinite' }} />
@@ -1193,7 +1193,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 {settings.language === 'bn' ? 'কিবলার দিক' : T("Qibla Direction")}
               </h2>
               <p className="text-xs mt-1 font-mono-num" style={{ color: 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? `${bnDigits(qiblaBearing.toFixed(1))}° · ${bnDigits(kaabaKm.toLocaleString())} কিমি মক্কা পর্যন্ত` : T("{0}° {1} · {2} km to Makkah", qiblaBearing.toFixed(1), getCompassDirection(qiblaBearing), kaabaKm.toLocaleString())} · {locationLabel}
+                {settings.language === 'bn' ? `${bnDigits(qiblaBearing.toFixed(1))}° · ${bnDigits(kaabaKm.toLocaleString())} কিমি মক্কা পর্যন্ত` : T("{0}° {1} · {2} km to Makkah", qiblaBearing.toFixed(1), getCompassDirection(qiblaBearing).split('').map((c) => T(c)).join(''), kaabaKm.toLocaleString())} · {locationLabel}
               </p>
             </div>
             <div className="qg-qibla-toggle flex items-center gap-1 p-1 rounded-xl border">

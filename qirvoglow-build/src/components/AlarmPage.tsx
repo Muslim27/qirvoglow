@@ -90,7 +90,7 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
               </>
             )}
             <small>{bn ? 'কোন দিন' : T('Repeat')}</small>
-            <div className="qg-al-chips">
+            <div className="qg-al-chips qg-al-days">
               {ALL_DAYS.map((d) => {
                 const sel = a.days.includes(d);
                 return (

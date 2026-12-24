@@ -40,6 +40,7 @@ export function QiblaMap({ lat, lng, path, km, bearing, place, bn }: Props) {
   const d = route.map((p, i) => `${i ? 'L' : 'M'}${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(' ');
 
   const clampX = (v: number) => Math.max(vx + 16 * u, Math.min(vx + w - 16 * u, v));
+  const fit = (v: number, text: string) => { const half = Math.min(45, (text.length + 3) * 1.25) * u; return Math.max(vx + half, Math.min(vx + w - half, v)); };
   const meBelow = me.y >= mk.y;
   const meLabelY = me.y + (meBelow ? 8.5 : -5) * u;
   const mkLabelY = mk.y + (meBelow ? -7.5 : 10) * u;
@@ -75,7 +76,7 @@ export function QiblaMap({ lat, lng, path, km, bearing, place, bn }: Props) {
           <rect x="-3" y="-3.2" width="6" height="6.2" rx=".6" fill="#0a0a0a" stroke="#e8c877" strokeWidth=".6" />
           <rect x="-3" y="-1.5" width="6" height="1.3" fill="#e8c877" />
         </g>
-        <text x={clampX(me.x)} y={meLabelY} {...halo(4)}>📍 {place}</text>
+        <text x={fit(me.x, place)} y={meLabelY} {...halo(4)}>📍 {place}</text>
         <text x={clampX(mk.x)} y={mkLabelY} {...halo(4, '#9dffc9')}>{bn ? 'মক্কা 🕋' : T('Makkah 🕋')}</text>
       </svg>
       <div className="qg-qmap-info">

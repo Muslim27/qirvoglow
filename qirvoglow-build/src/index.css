@@ -3355,3 +3355,11 @@ html body .qg-tp-preview { font-size: 44px; margin: 6px auto 0; padding: 6px 18p
 html body .qg-tabbar .qg-tab { flex: 0 0 auto; }
 html body .qg-nav-label { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; text-align: center; line-height: 1.15; max-width: 100%; overflow-wrap: anywhere; }
 html:not([lang="en"]):not([lang="bn"]) body .qg-nav-label { font-size: 9.5px !important; }
+
+/* Screenshot fixes: long translations and right-to-left */
+html body main .qg-lock-page .truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+html body main .qg-lock-page button.qg-locknow-btn, html body main .qg-lock-page button.qg-locknow-btn span { white-space: normal; min-width: 0; }
+.qg-tp-preview, .qg-tp-wheels, html body button.qg-tp-btn > span { direction: ltr; unicode-bidi: isolate; }
+html body main .qg-al-chips.qg-al-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+html body main .qg-al-chips.qg-al-days button { min-width: 0; padding: 4px 0; font-size: 11.5px; overflow: hidden; }
+html:not([lang="en"]):not([lang="bn"]) body nav.qg-bottom-nav .qg-nav-btn-active .qg-nav-label { font-size: 10.5px !important; letter-spacing: -.01em; }

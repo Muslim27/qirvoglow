@@ -175,7 +175,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 ? `${new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now)} · ${bnDigits(gregorianToBengali(now).day)} ${gregorianToBengali(now).monthNameBn} ${bnDigits(gregorianToBengali(now).year)} বঙ্গাব্দ · ${bnDigits(hijri.day)} ${HIJRI_MONTHS_BN[hijri.month - 1]} ${bnDigits(hijri.year)} হিজরি · ${new Intl.DateTimeFormat('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}`
                 : T("{0} · {1} · {2} {3} {4} AH", new Intl.DateTimeFormat(settings.language, { weekday: 'long' }).format(now), new Intl.DateTimeFormat(settings.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(now), hijri.day, T(hijri.monthName), hijri.year)} · {settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || T(activeCity.name) : T(activeCity.name))}
             </p>
-            <div className="flex items-center gap-3 pt-1.5 pb-0.5" aria-live="off">
+            <div className="flex flex-wrap items-center gap-3 pt-1.5 pb-0.5" aria-live="off">
               <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 border whitespace-nowrap"
                 style={{ borderColor: 'var(--qg-border-strong)', background: 'linear-gradient(135deg, rgba(94,242,165,0.14), rgba(216,178,104,0.14))', boxShadow: '0 0 16px rgba(94,242,165,0.18)' }}>
                 <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#5ef2a5', boxShadow: '0 0 10px #5ef2a5', animation: 'qgPulseSoft 1.6s ease-in-out infinite' }} />
@@ -204,7 +204,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="relative mt-8 flex flex-wrap items-end justify-between gap-4">
             <div>
               <span className="text-xs block mb-1" style={{ color: 'var(--qg-text-subtle)' }}>
-                {{ en:'', bn:'ওয়াক্ত শুরু', ru:'Вақт начинается в', es:'El waqt comienza a las', ur:'وقت شروع', hi:'वक़्त शुरू', id:'Waqt mulai', tr:'Vakit başlangıcı', fr:'Le waqt commence à', ms:'Waqt bermula', ar:'يبدأ الوقت' }[settings.language] || 'Waqt begins at'} {formatPrayerHour(nextPrayer.timeHours, settings.use24Hour, settings.language)}
+                {{ en:'', bn:'ওয়াক্ত শুরু', ru:'Вакт начинается в', es:'El waqt comienza a las', ur:'وقت شروع', hi:'वक़्त शुरू', id:'Waqt mulai', tr:'Vakit başlangıcı', fr:'Le waqt commence à', ms:'Waqt bermula', ar:'يبدأ الوقت' }[settings.language] || 'Waqt begins at'} {formatPrayerHour(nextPrayer.timeHours, settings.use24Hour, settings.language)}
               </span>
               <div
                 className="qg-time-font text-5xl sm:text-6xl"
