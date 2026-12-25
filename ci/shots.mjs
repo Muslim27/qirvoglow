@@ -20,7 +20,9 @@ const rects = (page, sel) => page.$$eval(sel, (els) => els.map((e) => { const r 
 
 let { ctx, page } = await open('daylight');
 boxes.home = await rects(page, '.qg-next-ornament ~ * button, .qg-next-ornament ~ * [class*="prayer"]');
+await page.setViewportSize({ width: 360, height: 900 }); await page.waitForTimeout(500);
 await page.screenshot({ path: 'shots/home.png' });
+await page.setViewportSize({ width: 360, height: 720 });
 await page.locator('header button').last().click();
 await page.waitForTimeout(900);
 boxes.lang = await rects(page, '.qg-lang-item-selected');
