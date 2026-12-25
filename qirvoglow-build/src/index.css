@@ -3442,3 +3442,51 @@ html[data-theme="dark"] body main .qg-lock-page button.qgo-tile.is-active *,html
 html[data-theme] body main .qg-lock-page .qgj-row{flex-wrap:wrap;row-gap:7px}
 html[data-theme] body main .qg-lock-page .qgj-names{flex:1 0 auto;min-width:max-content}
 html[data-theme] body main .qg-lock-page .qgj-act{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+
+/* 6.4.3: richer premium finish */
+html[data-theme] body main .qg-lock-page .qgj,html[data-theme] body main .qg-lock-page .qgo{position:relative;border:2px solid #c9a24d;border-radius:26px;background:linear-gradient(165deg,#fffdf5 0%,#fff6da 55%,#f6e6b4 100%) !important}
+html[data-theme] body main .qg-lock-page .qgo{padding:0 8px 12px}
+html[data-theme] body main .qg-lock-page .qgj button.qgj-head{padding:0 0 10px}
+html[data-theme] body main .qg-lock-page .qgj-top,html[data-theme] body main .qg-lock-page .qgo-title{margin:0 0 10px;padding:13px 14px;background:linear-gradient(135deg,#0d6b4c 0%,#064e3b 55%,#03301f 100%);border-bottom:2.5px solid #e4c372}
+html[data-theme] body main .qg-lock-page .qgj-top{border-radius:23px 23px 0 0}
+html[data-theme] body main .qg-lock-page .qgo-title{margin:0 -8px 11px;border-radius:23px 23px 0 0;font-size:13.5px;color:#fffaf0 !important}
+html[data-theme] body main .qg-lock-page .qgj-title{font-size:16.5px;color:#fffaf0 !important}
+html[data-theme] body main .qg-lock-page .qgj-medal{width:48px;height:48px;border-radius:15px;border:2px solid #f2d68e}
+html[data-theme] body main .qg-lock-page .qgj-chev{width:34px;height:34px;background:linear-gradient(145deg,#ffefb8,#d8ac4c);border:1.5px solid #fff2c4}
+html[data-theme] body main .qg-lock-page .qgj-strip{padding:0 8px}
+html[data-theme] body main .qg-lock-page .qgj-cell{border-radius:15px;border:1.5px solid #c9a24d;background:linear-gradient(180deg,#ffffff,#fdf3d3);padding:9px 1px 8px}
+html[data-theme] body main .qg-lock-page .qgj-cell-name{font-size:11.5px}
+html[data-theme] body main .qg-lock-page .qgj-cell-time{font-size:14.5px}
+html[data-theme] body main .qg-lock-page .qgj-cell.is-mine{background:linear-gradient(180deg,#ffeeb0,#eac35f);border:2px solid #8f6a1c}
+html[data-theme] body main .qg-lock-page .qgj-body{padding:0 8px 12px}
+html[data-theme] body main .qg-lock-page .qgj-seg{border:1.5px solid #c9a24d;border-radius:18px}
+html[data-theme] body main .qg-lock-page .qgj button.qgj-seg-btn{border-radius:13px;min-height:46px}
+html[data-theme] body main .qg-lock-page .qgj button.qgj-seg-btn.is-active{background:linear-gradient(145deg,#0f7a56,#064e3b) !important;color:#fffaf0 !important;border:1.5px solid #e4c372}
+html[data-theme] body main .qg-lock-page .qgj-list{border:0;background:transparent;overflow:visible;display:flex;flex-direction:column;gap:7px}
+html[data-theme] body main .qg-lock-page .qgj-row,html[data-theme] body main .qg-lock-page .qgj-row.is-mine{border:1.5px solid #d8bd74;border-radius:18px;padding:10px 8px;gap:8px;background:linear-gradient(160deg,#ffffff,#fdf4d8)}
+html[data-theme] body main .qg-lock-page .qgj-row+.qgj-row{border-top:1.5px solid #d8bd74}
+html[data-theme] body main .qg-lock-page .qgj-row.is-mine{border:2px solid #a87f2a;background:linear-gradient(160deg,#fff8da,#f8e2a0)}
+html[data-theme] body main .qg-lock-page .qgj-ico{width:38px;height:38px;border-radius:13px;flex:none;display:grid;place-items:center;background:linear-gradient(145deg,#0f7a56,#04382a);border:1.5px solid #e4c372}
+html[data-theme] body main .qg-lock-page .qgj-ico,html[data-theme] body main .qg-lock-page .qgj-ico *{color:#ffe9a8 !important}
+html[data-theme] body main .qg-lock-page .qgj-name{font-size:16px}
+html[data-theme] body main .qg-lock-page .qgj-waqt{font-size:11px}
+html[data-theme] body main .qg-lock-page .qgj button.qg-tp-btn.qgj-time{font-size:15px;padding:11px 9px;background:linear-gradient(180deg,#ffffff,#fff5d6) !important;border:2px solid #b8892c;border-radius:14px}
+html[data-theme] body main .qg-lock-page .qgj button.qgj-reset{width:auto;height:auto;display:inline-flex;align-self:flex-start;margin-top:3px;padding:3px 10px;border-radius:999px;font-size:10.5px}
+html[data-theme] body main .qg-lock-page .qgj button.qgj-resetall{background:linear-gradient(145deg,#ffefb8,#d8ac4c) !important;color:#241a03 !important;border:1.5px solid #a87f2a}
+html[data-theme] body main .qg-lock-page .qgo-tiles{gap:4px}
+html[data-theme] body main .qg-lock-page .qgo button.qgo-tile{border:1.5px solid #c9a24d;border-radius:17px;padding:8px 1px 5px;background:linear-gradient(180deg,#ffffff,#fdf3d3) !important;gap:2px}
+html[data-theme] body main .qg-lock-page .qgo-ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#0f7a56,#04382a);border:1.5px solid #e4c372}
+html[data-theme] body main .qg-lock-page .qgo-ico,html[data-theme] body main .qg-lock-page .qgo-ico *{color:#ffe9a8 !important}
+html[data-theme] body main .qg-lock-page .qgo-val{font-size:18px}
+html[data-theme] body main .qg-lock-page .qgo button.qgo-tile.is-active{background:linear-gradient(180deg,#0f7a56,#04382a) !important;border:2px solid #e4c372}
+html[data-theme] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-name,html[data-theme] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-val,html[data-theme] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-unit,html[data-theme] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-caret{color:#fffaf0 !important}
+html[data-theme] body main .qg-lock-page .qgo-panel{border:1.5px solid #c9a24d}
+html[data-theme] body main .qg-lock-page .qgo button.qgo-chip{border:1.5px solid #c9a24d;background:linear-gradient(180deg,#ffffff,#fdf3d3) !important;font-size:13px}
+html[data-theme] body main .qg-lock-page .qgo button.qgo-chip.is-active{background:linear-gradient(145deg,#0f7a56,#064e3b) !important;color:#fffaf0 !important;border:1.5px solid #e4c372}
+html[data-theme="dark"] body main .qg-lock-page .qgj,html[data-theme="dark"] body main .qg-lock-page .qgo,html[data-theme="amoled"] body main .qg-lock-page .qgj,html[data-theme="amoled"] body main .qg-lock-page .qgo{background:linear-gradient(165deg,#10382a,#0a261b 60%,#241e0b) !important}
+html[data-theme="dark"] body main .qg-lock-page .qgj-cell,html[data-theme="dark"] body main .qg-lock-page .qgj-row,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-chip,html[data-theme="amoled"] body main .qg-lock-page .qgj-cell,html[data-theme="amoled"] body main .qg-lock-page .qgj-row,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-chip{background:linear-gradient(170deg,#184a37,#0e2d20) !important;border-color:#8d7738}
+html[data-theme="dark"] body main .qg-lock-page .qgj-row+.qgj-row,html[data-theme="amoled"] body main .qg-lock-page .qgj-row+.qgj-row{border-top-color:#8d7738}
+html[data-theme="dark"] body main .qg-lock-page .qgj-cell.is-mine,html[data-theme="dark"] body main .qg-lock-page .qgj-row.is-mine,html[data-theme="amoled"] body main .qg-lock-page .qgj-cell.is-mine,html[data-theme="amoled"] body main .qg-lock-page .qgj-row.is-mine{background:linear-gradient(170deg,#4a4320,#2b2a14) !important;border-color:#f0d07e}
+html[data-theme="dark"] body main .qg-lock-page .qgj button.qg-tp-btn.qgj-time,html[data-theme="amoled"] body main .qg-lock-page .qgj button.qg-tp-btn.qgj-time{background:#06180f !important;color:#fff !important}
+html[data-theme="dark"] body main .qg-lock-page .qgj button.qgj-seg-btn.is-active,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-chip.is-active,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile.is-active,html[data-theme="amoled"] body main .qg-lock-page .qgj button.qgj-seg-btn.is-active,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-chip.is-active,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile.is-active{background:linear-gradient(145deg,#ffefb8,#d8ac4c) !important;color:#241a03 !important;border-color:#fff2c4}
+html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-name,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-val,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-unit,html[data-theme="dark"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-caret,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-name,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-val,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-unit,html[data-theme="amoled"] body main .qg-lock-page .qgo button.qgo-tile.is-active .qgo-caret{color:#241a03 !important}
