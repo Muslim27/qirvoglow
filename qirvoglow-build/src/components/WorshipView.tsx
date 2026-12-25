@@ -871,7 +871,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             const pad2 = (n: number) => String(n).padStart(2, '0');
             const hhmm = (mins: number) => `${pad2(Math.floor(mins / 60) % 24)}:${pad2(mins % 60)}`;
             const anyMine = Object.values(mine).some((v) => v != null);
-            const rowIcons = [Sunrise, Sun, CloudSun, Sunset, MoonStar];
             const shownFor = (key: string, i: number) => (jMode === 'mine' && mine[key] != null) ? (mine[key] as number) : Math.round(autoJ[key as keyof typeof autoJ] * 60);
             return (
               <div className={`qgj ${jamaatOpen ? 'is-open' : ''}`}>
@@ -907,35 +906,35 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   <div className="qgj-list">
                 {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key, i) => {
                   const isMine = mine[key] != null && jMode === 'mine';
-                  const RowIcon = rowIcons[i];
                   return (
                     <div key={key} className={`qgj-row ${isMine ? 'is-mine' : ''}`}>
-                      <span className="qgj-ico"><RowIcon size={17} strokeWidth={2.4} /></span>
                       <span className="qgj-names">
                         <span className="qgj-name">{strings[key]}</span>
                         <span className="qgj-waqt">{jui.waqt} {formatPrayerHour(timesArr[i], settings.use24Hour, settings.language)}</span>
                       </span>
-                      <QgTimePicker
-                        className="qgj-time"
-                        value={hhmm(shownFor(key, i))}
-                        bn={bn}
-                        label={`${strings[key]} · ${jui.jamaat}`}
-                        cancelLabel={jui.cancel}
-                        saveLabel={jui.save}
-                        onChange={(v) => {
-                          const [h, m] = v.split(':').map((x) => parseInt(x, 10) || 0);
-                          if (h * 60 + m < Math.round(timesArr[i] * 60)) { setJamaatWarn(key); return; }
-                          setJamaatWarn(null);
-                          pushAll({ ...((settings as any).customJamaat || {}), [key]: v }, 'mine');
-                        }}
-                      />
-                      <span className="qgj-slot">
-                        {isMine && (
-                          <button type="button" aria-label={`${strings[key]} ${jui.reset}`} className="qgj-reset"
-                            onClick={() => { const next = { ...((settings as any).customJamaat || {}) }; delete next[key]; setJamaatWarn(null); pushAll(next); }}>
-                            ↺
-                          </button>
-                        )}
+                      <span className="qgj-act">
+                        <QgTimePicker
+                          className="qgj-time"
+                          value={hhmm(shownFor(key, i))}
+                          bn={bn}
+                          label={`${strings[key]} · ${jui.jamaat}`}
+                          cancelLabel={jui.cancel}
+                          saveLabel={jui.save}
+                          onChange={(v) => {
+                            const [h, m] = v.split(':').map((x) => parseInt(x, 10) || 0);
+                            if (h * 60 + m < Math.round(timesArr[i] * 60)) { setJamaatWarn(key); return; }
+                            setJamaatWarn(null);
+                            pushAll({ ...((settings as any).customJamaat || {}), [key]: v }, 'mine');
+                          }}
+                        />
+                        <span className="qgj-slot">
+                          {isMine && (
+                            <button type="button" aria-label={`${strings[key]} ${jui.reset}`} className="qgj-reset"
+                              onClick={() => { const next = { ...((settings as any).customJamaat || {}) }; delete next[key]; setJamaatWarn(null); pushAll(next); }}>
+                              ↺
+                            </button>
+                          )}
+                        </span>
                       </span>
                     </div>
                   );

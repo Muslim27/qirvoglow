@@ -4,8 +4,8 @@ import fs from 'fs';
 fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch();
 const probe = {};
-async function run(name, theme, language) {
-  const ctx = await browser.newContext({ viewport: { width: 360, height: 1100 }, deviceScaleFactor: 2 });
+async function run(name, theme, language, width = 360, zoom = 1) {
+  const ctx = await browser.newContext({ viewport: { width, height: 1100 }, deviceScaleFactor: 2 });
   await ctx.addInitScript(([theme, language]) => {
     window.__qgSkipBoot = true;
     localStorage.setItem('qg_settings_v1', JSON.stringify({ language, theme, onboardingCompleted: true, jamaatMode: 'mine', customJamaat: { fajr: '06:00', dhuhr: '13:30' } }));
@@ -14,6 +14,7 @@ async function run(name, theme, language) {
   const page = await ctx.newPage();
   await page.goto('http://localhost:4173/');
   await page.waitForTimeout(2500);
+  if (zoom !== 1) await page.addStyleTag({ content: `.qg-lock-page .qgj *,.qg-lock-page .qgo *{zoom:${zoom}}` });
   await page.locator('.qg-nav-btn').nth(2).click();
   await page.waitForTimeout(900);
   await page.locator('.qg-tabbar:visible .qg-tab').nth(1).click();
@@ -30,11 +31,13 @@ async function run(name, theme, language) {
   await page.waitForTimeout(600);
   await top(); await page.waitForTimeout(500);
   await page.screenshot({ path: `shots/${name}-offset.png` });
+  probe[name + 'Overlap'] = await page.evaluate(async () => { document.querySelector('.qgj-head').click(); await new Promise((r) => setTimeout(r, 500)); return [...document.querySelectorAll('.qgj-row')].filter((row) => { const a = row.querySelector('.qgj-names').getBoundingClientRect(), b = row.querySelector('.qgj-act').getBoundingClientRect(), r = row.getBoundingClientRect(); return (a.right > b.left + 1 && a.bottom > b.top + 1 && b.bottom > a.top + 1) || b.right > r.right + 1; }).length; });
   probe[name] = await page.evaluate(() => [...document.querySelectorAll('.qgj-cell-time,.qgo-val,.qgo-name,.qgj-cell-name,.qgj-name')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).map((e) => e.textContent));
   await ctx.close();
 }
 await run('light', 'light', 'bn');
 await run('day', 'daylight', 'bn');
 await run('dark', 'dark', 'ru');
+await run('narrow', 'daylight', 'bn', 320);
 await browser.close();
 fs.writeFileSync('shots/probe.txt', JSON.stringify(probe));
