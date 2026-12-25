@@ -47,5 +47,25 @@ await run('light', 'light', 'bn');
 await run('day', 'daylight', 'bn');
 await run('dark', 'dark', 'ru');
 await run('narrow', 'daylight', 'bn', 320);
+for (const [name, theme, language] of [['al-day', 'daylight', 'en'], ['al-light', 'light', 'bn'], ['al-dark', 'dark', 'ru']]) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 900 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(([theme, language]) => {
+    window.__qgSkipBoot = true;
+    localStorage.setItem('qg_settings_v1', JSON.stringify({ language, theme, onboardingCompleted: true }));
+    window.QirvoBridge = new Proxy({}, { get: () => () => '' });
+  }, [theme, language]);
+  const page = await ctx.newPage();
+  await page.goto('http://localhost:4173/'); await page.waitForTimeout(2500);
+  await page.locator('.qg-nav-btn').nth(2).click(); await page.waitForTimeout(900);
+  await page.locator('.qg-tabbar:visible .qg-tab').nth(2).click(); await page.waitForTimeout(900);
+  const sw = page.locator('.qg-al-card input.qg-premium-switch');
+  if (!(await sw.first().isChecked())) await sw.first().click();
+  await page.waitForTimeout(400);
+  await page.locator('.qg-al-card').first().evaluate((e) => window.scrollBy(0, e.getBoundingClientRect().top - 150));
+  await page.locator('.qg-al-card').first().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `shots/${name}.png` });
+  await ctx.close();
+}
 await browser.close();
 fs.writeFileSync('shots/probe.txt', JSON.stringify(probe));

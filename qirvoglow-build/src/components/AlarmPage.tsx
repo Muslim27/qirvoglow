@@ -68,7 +68,10 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
             <b>{big}</b>
             <span>{small} {expanded ? '▴' : '▾'}</span>
           </button>
-          <input type="checkbox" className="qg-premium-switch" aria-label={alarmName(a, bn)} checked={a.enabled} onChange={(e) => patch(a.id, { enabled: e.target.checked })} />
+          <span className="qg-al-switch">
+            <input type="checkbox" className="qg-premium-switch" aria-label={alarmName(a, bn)} checked={a.enabled} onChange={(e) => patch(a.id, { enabled: e.target.checked })} />
+            <span className="qg-al-state" aria-hidden="true">{a.enabled ? `✓ ${bn ? 'চালু' : T(' · ON').replace(' · ', '')}` : (bn ? 'বন্ধ' : T(' · OFF').replace(' · ', ''))}</span>
+          </span>
         </div>
         {expanded && (
           <div className="qg-al-edit">
