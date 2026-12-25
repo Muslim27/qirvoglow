@@ -236,3 +236,59 @@ export function playQuizSound(correct: boolean) {
     triggerHaptic(90);
   }
 }
+
+/** 99-Names quiz answers. Correct: mallet fanfare, warm chord, applause,
+ *  two sky pops. Wrong: a soft, round two-note "oh-oh" (no harsh buzz). */
+let quizBus: DynamicsCompressorNode | null = null;
+export function playQuizResult(correct: boolean) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime + 0.01;
+  if (!quizBus) {
+    quizBus = ctx.createDynamicsCompressor();
+    quizBus.threshold.value = -16; quizBus.knee.value = 20; quizBus.ratio.value = 6;
+    quizBus.attack.value = 0.003; quizBus.release.value = 0.2;
+    quizBus.connect(ctx.destination);
+  }
+  const out = quizBus;
+  const tone = (freq: number, at: number, vol: number, dur: number, type: OscillatorType = 'sine', slideTo?: number) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, at);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + dur);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(out);
+    o.start(at); o.stop(at + dur + 0.02);
+  };
+  const mallet = (freq: number, at: number, vol: number, dur: number) => {
+    tone(freq, at, vol, dur);
+    tone(freq * 3.93, at, vol * 0.22, dur * 0.25); // wooden bar overtone
+    tone(freq * 2, at, vol * 0.12, dur * 0.6);
+  };
+  if (correct) {
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => mallet(f, now + i * 0.075, 0.34, i === 4 ? 0.9 : 0.4));
+    [523.25, 659.25, 783.99].forEach((f) => tone(f, now + 0.42, 0.11, 1.3, 'triangle'));
+    [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, now + 0.55 + i * 0.09, 0.07, 0.45));
+    // applause: many tiny noise claps
+    const clap = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
+    const data = clap.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+    for (let i = 0; i < 46; i++) {
+      const at = now + 0.35 + (i / 46) * 1.5 + Math.random() * 0.05;
+      const src = ctx.createBufferSource(); src.buffer = clap;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1800; bp.Q.value = 0.9;
+      const g = ctx.createGain(); g.gain.value = 0.3 * (1 - (i / 46) * 0.8);
+      src.connect(bp); bp.connect(g); g.connect(out);
+      src.start(at);
+    }
+    [0.26, 0.5].forEach((d) => tone(150, now + d, 0.3, 0.3, 'sine', 45));
+    triggerHaptic([20, 40, 20, 40, 30]);
+  } else {
+    mallet(329.63, now, 0.34, 0.3);
+    mallet(246.94, now + 0.2, 0.36, 0.6);
+    tone(130, now + 0.2, 0.22, 0.5, 'sine', 90);
+    triggerHaptic([60, 60, 60]);
+  }
+}

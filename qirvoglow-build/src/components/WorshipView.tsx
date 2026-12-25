@@ -55,7 +55,7 @@ import {
   type AsrSchool,
   type CalcMethodId,
 } from '../lib/islamicMath';
-import { playAdhanChime, playBeadTuk, playQuizSound, speakArabic, startAlarmTone, stopAlarmTone, triggerHaptic } from '../lib/sound';
+import { playAdhanChime, playBeadTuk, playQuizResult, playQuizSound, speakArabic, startAlarmTone, stopAlarmTone, triggerHaptic } from '../lib/sound';
 import { getAdhanState, preloadAdhan, subscribeAdhan, toggleAdhan } from '../lib/adhanPlayer';
 import { translitInScript } from '../lib/translitScript';
 import type {
@@ -356,6 +356,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const [quizBurst, setQuizBurst] = useState(0);
   const [quizWrongBurst, setQuizWrongBurst] = useState(0);
   const [quizRound, setQuizRound] = useState(0);
+  const quizTimerRef = React.useRef(0);
 
   // Tick only where a per-second clock/countdown is actually visible.
   // Re-rendering this whole (very tall) view every second while scrolling
@@ -1558,18 +1559,8 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               className="relative overflow-hidden max-w-xl mx-auto rounded-3xl p-6 sm:p-8 border space-y-6 text-center"
               style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border-strong)' }}
             >
-              {quizBurst > 0 && <QuizFireworks key={quizBurst} />}
-              {quizWrongBurst > 0 && createPortal(
-                <div key={quizWrongBurst} className="qg-wrong-flash" aria-hidden="true"
-                  style={{ position: 'fixed', inset: 0, zIndex: 9997, pointerEvents: 'none',
-                    background: 'radial-gradient(ellipse at 50% 45%, rgba(239,68,68,0.10), rgba(185,28,28,0.38) 78%, rgba(127,29,29,0.55))' }}>
-                  <span className="qg-wrong-x" style={{ position: 'absolute', left: '50%', top: '42%', width: 92, height: 92,
-                    borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    background: 'linear-gradient(135deg,#ef4444,#b91c1c)', border: '3px solid rgba(255,255,255,0.85)',
-                    boxShadow: '0 18px 44px rgba(185,28,28,0.55)' }}>
-                    <X className="w-12 h-12" style={{ color: '#ffffff' }} strokeWidth={3} />
-                  </span>
-                </div>, document.body)}
+              {quizBurst > 0 && <QuizFireworks key={`w${quizBurst}`} title={settings.language === 'bn' ? 'মাশাআল্লাহ!' : 'MashaAllah!'} />}
+              {quizWrongBurst > 0 && <QuizFireworks key={`x${quizWrongBurst}`} kind="wrong" title={settings.language === 'bn' ? 'আবার চেষ্টা করো' : T("Try again")} />}
               <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
                 {[
                   { label: settings.language === 'bn' ? '⭐ পয়েন্ট' : T("⭐ Points"), value: quizPoints, color: '#b45309', bg: 'rgba(245,197,66,0.16)' },
@@ -1583,6 +1574,13 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                   </span>
                 ))}
               </div>
+              <button type="button" className="qg-quiz-restart" onClick={() => {
+                window.clearTimeout(quizTimerRef.current);
+                setQuizPoints(0); setQuizCorrectCount(0); setQuizWrongCount(0); setQuizStreak(0);
+                setQuizBurst(0); setQuizWrongBurst(0); setQuizPicked(null); setQuizFeedback(null);
+                setQuizIdx((prev) => (prev + 1 + Math.floor(Math.random() * 98)) % 99);
+                setQuizRound((v) => v + 1);
+              }}>🔄 {settings.language === 'bn' ? 'শুরু থেকে আবার' : T("Restart quiz")}</button>
               <div key={quizRound} className="qg-quiz-next space-y-6">
               <div>
                 <div className="font-quran-uthmani text-5xl" style={{ color: 'var(--qg-gold-bright)' }}>
@@ -1615,7 +1613,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       setQuizStreak(nextStreak);
                       if (isCorrect) { setQuizPoints((v) => v + 10 + Math.min(quizStreak, 5) * 2); setQuizCorrectCount((v) => v + 1); }
                       else setQuizWrongCount((v) => v + 1);
-                      playQuizSound(isCorrect);
+                      playQuizResult(isCorrect);
                       if (isCorrect) setQuizBurst((v) => v + 1); else setQuizWrongBurst((v) => v + 1);
                       onRecordQuizResult(isCorrect, nextStreak);
                       setQuizFeedback({
@@ -1624,7 +1622,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                           ? (settings.language === 'bn' ? `মাশাআল্লাহ! সঠিক — ${NAMES_OF_ALLAH[quizIdx].meaningBn} (+২ জেমস)` : T("MashaAllah! Correct — {0} (+2 Gems)", NAMES_OF_ALLAH[quizIdx].meaningEn))
                           : (settings.language === 'bn' ? `হয়নি — সঠিক অর্থ: ${NAMES_OF_ALLAH[quizIdx].meaningBn}` : T("Not quite — meaning: {0}", NAMES_OF_ALLAH[quizIdx].meaningEn)),
                       });
-                      window.setTimeout(() => {
+                      quizTimerRef.current = window.setTimeout(() => {
                         setQuizFeedback(null);
                         setQuizPicked(null);
                         setQuizIdx((prev) => {

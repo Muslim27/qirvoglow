@@ -87,7 +87,10 @@ for (const theme of ['daylight', 'dark']) {
   }, [sel, idx, ready]);
   const heavy = () => page.evaluate(() => [...document.querySelectorAll('main.qg-scroll *')].filter((e) => ['', '::before', '::after'].some((p) => { const s = getComputedStyle(e, p || null); return s.boxShadow !== 'none' || (s.backdropFilter && s.backdropFilter !== 'none'); })).length);
   const res = {};
-  await timed('.qg-nav-btn', 1, '[id^="qg-surah-"]');
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await page.locator('.qg-nav-btn').nth(1).click();
+  await page.locator('[id^="qg-surah-"]').first().waitFor({ timeout: 60000 }).catch(async () => { await page.screenshot({ path: `shots/perf-fail-${theme}.png` }); });
+  res.errors = errors;
   res.surahMs = await timed('[id^="qg-surah-"]', 0, '[data-ayah-number]');
   await page.screenshot({ path: `shots/perf-reader-${theme}.png` });
   await page.goto('http://localhost:4173/'); await page.waitForTimeout(4000);
@@ -101,6 +104,36 @@ for (const theme of ['daylight', 'dark']) {
   await page.waitForTimeout(100);
   await page.screenshot({ path: `shots/perf-settings-bottom-${theme}.png` });
   probe['perf-' + theme] = res;
+  await ctx.close();
+}
+for (const [theme, language] of [['daylight', 'bn'], ['dark', 'en']]) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 720 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript(([theme, language]) => {
+    window.__qgSkipBoot = true;
+    localStorage.setItem('qg_settings_v1', JSON.stringify({ language, theme, onboardingCompleted: true }));
+    window.QirvoBridge = new Proxy({}, { get: () => () => '' });
+  }, [theme, language]);
+  const page = await ctx.newPage();
+  await page.goto('http://localhost:4173/'); await page.waitForTimeout(2500);
+  await page.locator('.qg-nav-btn').nth(4).click(); await page.waitForTimeout(1200);
+  await page.locator('.qg-select-trigger').last().evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `shots/sel-${theme}.png` });
+  await page.locator('.qg-nav-btn').nth(2).click(); await page.waitForTimeout(900);
+  await page.locator('.qg-tabbar:visible .qg-tab').last().click(); await page.waitForTimeout(900);
+  await page.getByRole('button', { name: /Quiz|কুইজ/ }).first().click(); await page.waitForTimeout(900);
+  await page.locator('.qg-quiz-restart').evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `shots/quiz-${theme}.png` });
+  const opts = page.locator('.qg-quiz-next button');
+  let seen = {};
+  for (let i = 0; i < 8 && !(seen.win && seen.wrong); i++) {
+    await opts.nth(seen.wrong ? i % 4 : 0).click(); await page.waitForTimeout(650);
+    const win = await page.locator('.qg-quiz-next button.qg-quiz-shake').count() === 0;
+    const k = win ? 'win' : 'wrong';
+    if (!seen[k]) { seen[k] = 1; await page.screenshot({ path: `shots/${k}-${theme}.png` }); }
+    await page.waitForTimeout(2600);
+  }
   await ctx.close();
 }
 await browser.close();

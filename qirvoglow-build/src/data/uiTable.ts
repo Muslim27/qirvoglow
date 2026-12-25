@@ -346,4 +346,5 @@ export const UI_TABLE: Record<string, string[]> = {
   "Shake or tap": ["Встряхните или нажмите", "Agita o toca", "ہلائیں یا دبائیں", "हिलाएँ या दबाएँ", "Guncang atau ketuk", "Salla veya dokun", "Secouez ou touchez", "Goncang atau ketik", "هزّ أو اضغط"],
   "None": ["Нет", "Ninguno", "کوئی نہیں", "कोई नहीं", "Tidak ada", "Yok", "Aucun", "Tiada", "بدون"],
   "Delete alarm": ["Удалить будильник", "Eliminar alarma", "الارم حذف کریں", "अलार्म हटाएँ", "Hapus alarm", "Alarmı sil", "Supprimer l’alarme", "Padam penggera", "حذف المنبه"],
+  "Restart quiz": ["Начать заново", "Empezar de nuevo", "دوبارہ شروع کریں", "फिर से शुरू करें", "Mulai ulang", "Baştan başla", "Recommencer", "Mula semula", "ابدأ من جديد"],
 };

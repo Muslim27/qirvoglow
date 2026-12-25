@@ -2,41 +2,47 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
- * Quiz celebration fireworks (Sheikh 2026-12-21): a rocket flies UP,
- * bursts in the sky, and the sparks + confetti pieces FALL back down.
- * Canvas-based so the app-wide flat-paint `animation: none` scroll fix
- * cannot kill it, and it costs one composited layer on low-end phones.
- * Rendered through a portal, full-screen, pointer-events none, and it
- * removes itself when the show is over.
+ * Quiz answer celebration. Canvas-based so the app-wide flat-paint
+ * `animation: none` scroll fix cannot kill it; one layer, pointer-events
+ * none, removes itself when the show is over.
+ * win:   medal pops with rings and turning rays, five star fireworks,
+ *        confetti cannons from both lower corners, praise text.
+ * wrong: red edge glow, shaking cross medal, ripples and falling embers.
  */
 
-interface Spark {
-  x: number; y: number; vx: number; vy: number;
-  life: number; maxLife: number; size: number; color: string;
-}
-interface Confetti {
-  x: number; y: number; vx: number; vy: number;
-  w: number; h: number; rot: number; vr: number;
-  life: number; maxLife: number; color: string; phase: number;
-}
-interface Rocket {
-  x: number; y: number; startY: number; targetY: number;
-  t: number; dur: number; color: string; launched: boolean; delay: number;
+type Kind = 'win' | 'wrong';
+interface Bit {
+  x: number; y: number; vx: number; vy: number; g: number; drag: number;
+  life: number; max: number; size: number; color: string;
+  shape: 'star' | 'dot' | 'paper'; rot: number; vr: number;
 }
 
-const COLORS = ['#10b981', '#34d399', '#5ef2a5', '#f2c542', '#f59e0b', '#d8b268', '#fff3c4'];
+const GOLDS = ['#f2c542', '#f59e0b', '#d8b268', '#fff0a8'];
+const COLORS = ['#10b981', '#34d399', '#2dd4bf', '#f2c542', '#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'];
+const REDS = ['#ef4444', '#f87171', '#fb923c', '#b91c1c'];
 
-export function QuizFireworks() {
+function star(ctx: CanvasRenderingContext2D, r: number) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i * Math.PI) / 5 - Math.PI / 2;
+    const rr = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+const backOut = (p: number) => 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2);
+
+export function QuizFireworks({ kind = 'win', title = '' }: { kind?: Kind; title?: string }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [done, setDone] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const W = window.innerWidth;
     const H = window.innerHeight;
     canvas.width = Math.floor(W * dpr);
@@ -44,135 +50,172 @@ export function QuizFireworks() {
     ctx.scale(dpr, dpr);
 
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
-    const rockets: Rocket[] = [0.5, 0.24, 0.76].map((fx, i) => ({
-      x: W * fx + rand(-24, 24),
-      y: H + 10,
-      startY: H + 10,
-      targetY: H * rand(0.16, 0.34),
-      t: 0,
-      dur: rand(520, 640),
-      color: COLORS[i % COLORS.length],
-      launched: false,
-      delay: i * 380,
-    }));
-    let sparks: Spark[] = [];
-    let confetti: Confetti[] = [];
+    const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+    const win = kind === 'win';
+    const total = win ? 2900 : 1500;
+    const cx = W / 2;
+    const cy = H * 0.4;
+    let bits: Bit[] = [];
 
-    const burst = (x: number, y: number) => {
-      for (let i = 0; i < 84; i++) {
-        const angle = (i / 84) * Math.PI * 2 + rand(-0.05, 0.05);
-        const speed = rand(1.6, 5.6);
-        sparks.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.6,
-          life: 0, maxLife: rand(850, 1500),
-          size: rand(1.6, 3.2),
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        });
+    const burst = (x: number, y: number, count: number, palette: string[], power: number) => {
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2 + rand(-0.08, 0.08);
+        const s = rand(power * 0.35, power);
+        bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.5, g: 0.07, drag: 0.975, life: 0, max: rand(800, 1400),
+          size: rand(2.2, 5.5), color: pick(palette), shape: i % 3 === 0 ? 'star' : 'dot', rot: rand(0, 6), vr: rand(-0.15, 0.15) });
       }
-      for (let i = 0; i < 30; i++) {
-        const angle = rand(0, Math.PI * 2);
-        const speed = rand(0.8, 3.4);
-        confetti.push({
-          x, y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.4,
-          w: rand(5, 8), h: rand(8, 13),
-          rot: rand(0, Math.PI * 2), vr: rand(-0.18, 0.18),
-          life: 0, maxLife: rand(1500, 2100),
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          phase: rand(0, Math.PI * 2),
-        });
+    };
+    const cannon = (fromLeft: boolean) => {
+      for (let i = 0; i < 55; i++) {
+        const a = (fromLeft ? -rand(52, 80) : -rand(100, 128)) * (Math.PI / 180);
+        const s = rand(7, 17);
+        bits.push({ x: fromLeft ? -6 : W + 6, y: H * 0.86, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 0.2, drag: 0.975, life: 0, max: rand(1800, 2700),
+          size: rand(5, 9), color: pick(COLORS), shape: i % 6 === 0 ? 'star' : 'paper', rot: rand(0, 6), vr: rand(-0.25, 0.25) });
       }
     };
 
+    const shows = win
+      ? [
+          { at: 0, run: () => { burst(cx, cy, 70, GOLDS, 11); cannon(true); cannon(false); } },
+          { at: 260, run: () => burst(W * 0.2, H * 0.22, 54, COLORS, 7) },
+          { at: 480, run: () => burst(W * 0.8, H * 0.2, 54, COLORS, 7) },
+          { at: 760, run: () => burst(W * 0.28, H * 0.62, 44, GOLDS, 6) },
+          { at: 960, run: () => burst(W * 0.74, H * 0.58, 44, COLORS, 6) },
+        ]
+      : [{ at: 0, run: () => burst(cx, cy, 36, REDS, 6) }];
+
     let raf = 0;
-    let last = performance.now();
-    const start = last;
+    let last = 0;
+    let start = 0;
+    let next = 0;
 
     const frame = (now: number) => {
+      if (!start) { start = now; last = now; }
       const dt = Math.min(now - last, 50);
       last = now;
-      const elapsed = now - start;
+      const t = now - start;
       const step = dt / 16.7;
+      const out = Math.max(0, Math.min(1, (total - t) / 450));
+      while (next < shows.length && t >= shows[next].at) shows[next++].run();
       ctx.clearRect(0, 0, W, H);
 
-      // Rockets flying up
-      for (const r of rockets) {
-        if (r.launched || elapsed < r.delay) continue;
-        r.t += dt;
-        const p = Math.min(r.t / r.dur, 1);
-        const ease = 1 - Math.pow(1 - p, 2.4);
-        r.y = r.startY + (r.targetY - r.startY) * ease;
-        // glowing head + falling trail sparks
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = '#fff3c4';
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, 3.2, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 3; i++) {
-          sparks.push({
-            x: r.x + rand(-2, 2), y: r.y + rand(2, 10),
-            vx: rand(-0.4, 0.4), vy: rand(0.6, 1.6),
-            life: 0, maxLife: rand(260, 480),
-            size: rand(1.2, 2.2), color: r.color,
-          });
-        }
-        if (p >= 1) {
-          r.launched = true;
-          burst(r.x, r.targetY);
-        }
-      }
+      // soft colour wash over the screen
+      const wash = ctx.createRadialGradient(cx, cy, 30, cx, cy, Math.max(W, H) * 0.75);
+      if (win) { wash.addColorStop(0, 'rgba(255,236,160,0.55)'); wash.addColorStop(0.45, 'rgba(16,185,129,0.22)'); wash.addColorStop(1, 'rgba(4,40,28,0.35)'); }
+      else { wash.addColorStop(0, 'rgba(254,202,202,0.25)'); wash.addColorStop(0.55, 'rgba(239,68,68,0.22)'); wash.addColorStop(1, 'rgba(127,29,29,0.62)'); }
+      ctx.globalAlpha = Math.min(1, t / 140) * out;
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, W, H);
 
-      // Sparks: burst outward, then gravity pulls them down
-      sparks = sparks.filter((s) => s.life < s.maxLife);
-      for (const s of sparks) {
-        s.life += dt;
-        s.vy += 0.055 * step;
-        s.vx *= Math.pow(0.985, step);
-        s.vy *= Math.pow(0.992, step);
-        s.x += s.vx * step;
-        s.y += s.vy * step;
-        const fade = 1 - s.life / s.maxLife;
-        const twinkle = 0.65 + 0.35 * Math.sin(s.life / 45 + s.x);
-        ctx.globalAlpha = Math.max(0, fade) * twinkle;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size * (0.5 + fade * 0.5), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Confetti pieces fluttering down
-      confetti = confetti.filter((c) => c.life < c.maxLife && c.y < H + 24);
-      for (const c of confetti) {
-        c.life += dt;
-        c.vy += 0.035 * step;
-        c.vy = Math.min(c.vy, 2.6);
-        c.vx *= Math.pow(0.99, step);
-        c.x += (c.vx + Math.sin(c.life / 160 + c.phase) * 0.9) * step;
-        c.y += c.vy * step;
-        c.rot += c.vr * step;
-        const fade = 1 - c.life / c.maxLife;
-        ctx.globalAlpha = Math.max(0, Math.min(1, fade * 1.6));
-        ctx.fillStyle = c.color;
+      // turning light rays behind the medal
+      if (win) {
         ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.rotate(c.rot);
-        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h * Math.abs(Math.sin(c.life / 130 + c.phase)) + 1.5);
+        ctx.translate(cx, cy);
+        ctx.rotate(t / 1500);
+        ctx.globalAlpha = 0.3 * out * Math.min(1, t / 250);
+        ctx.fillStyle = '#ffe58a';
+        for (let i = 0; i < 14; i++) {
+          ctx.rotate((Math.PI * 2) / 14);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.max(W, H) * 0.55, -26);
+          ctx.lineTo(Math.max(W, H) * 0.55, 26);
+          ctx.fill();
+        }
         ctx.restore();
+      }
+
+      // expanding rings
+      for (let i = 0; i < 3; i++) {
+        const p = (t - i * 170) / 900;
+        if (p <= 0 || p >= 1) continue;
+        ctx.globalAlpha = (1 - p) * 0.85;
+        ctx.strokeStyle = win ? (i === 1 ? '#34d399' : '#f2c542') : '#ef4444';
+        ctx.lineWidth = 7 * (1 - p) + 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 50 + p * Math.min(W, 420) * 0.55, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      bits = bits.filter((b) => b.life < b.max && b.y < H + 30);
+      for (const b of bits) {
+        b.life += dt;
+        b.vx *= Math.pow(b.drag, step);
+        b.vy = b.vy * Math.pow(b.drag, step) + b.g * step;
+        b.x += b.vx * step;
+        b.y += b.vy * step;
+        b.rot += b.vr * step;
+        ctx.globalAlpha = Math.max(0, Math.min(1, (1 - b.life / b.max) * 1.8)) * out;
+        ctx.fillStyle = b.color;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        if (b.shape === 'star') star(ctx, b.size * 1.5);
+        else if (b.shape === 'paper') ctx.fillRect(-b.size / 2, -b.size * 0.8, b.size, b.size * 1.6 * Math.abs(Math.sin(b.life / 120 + b.rot)) + 2);
+        else { ctx.beginPath(); ctx.arc(0, 0, b.size * 0.8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      }
+
+      // medal
+      const pop = backOut(Math.min(1, t / 380));
+      const shake = win ? 0 : Math.sin(t / 28) * 16 * Math.max(0, 1 - t / 650);
+      ctx.save();
+      ctx.translate(cx + shake, cy);
+      ctx.scale(Math.max(0.01, pop), Math.max(0.01, pop));
+      ctx.globalAlpha = out;
+      const rim = ctx.createLinearGradient(-58, -58, 58, 58);
+      rim.addColorStop(0, '#fff6c2'); rim.addColorStop(0.5, '#e2b23f'); rim.addColorStop(1, '#8a5f12');
+      ctx.fillStyle = win ? rim : '#fecaca';
+      ctx.shadowColor = win ? 'rgba(242,197,66,0.9)' : 'rgba(185,28,28,0.8)';
+      ctx.shadowBlur = 30;
+      ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      const face = ctx.createLinearGradient(0, -50, 0, 50);
+      face.addColorStop(0, win ? '#22c58b' : '#f87171'); face.addColorStop(1, win ? '#04503a' : '#991b1b');
+      ctx.fillStyle = face;
+      ctx.beginPath(); ctx.arc(0, 0, 51, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, -24, 36, 20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      if (win) { ctx.moveTo(-24, 2); ctx.lineTo(-7, 19); ctx.lineTo(27, -17); }
+      else { ctx.moveTo(-19, -19); ctx.lineTo(19, 19); ctx.moveTo(19, -19); ctx.lineTo(-19, 19); }
+      ctx.stroke();
+      ctx.restore();
+
+      // praise / try again banner
+      if (title) {
+        const p = Math.max(0, Math.min(1, (t - 180) / 320));
+        if (p > 0) {
+          ctx.save();
+          ctx.translate(cx, cy + 108);
+          const s = Math.max(0.01, backOut(p));
+          ctx.scale(s, s);
+          ctx.globalAlpha = out;
+          ctx.font = "800 25px 'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif";
+          const w = Math.min(W - 40, ctx.measureText(title).width + 46);
+          ctx.fillStyle = win ? '#fffaf0' : '#fff1f1';
+          ctx.strokeStyle = win ? '#c9a24d' : '#ef4444';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const h = 52;
+          ctx.moveTo(-w / 2 + h / 2, -h / 2);
+          ctx.arc(w / 2 - h / 2, 0, h / 2, -Math.PI / 2, Math.PI / 2);
+          ctx.arc(-w / 2 + h / 2, 0, h / 2, Math.PI / 2, (Math.PI * 3) / 2);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = win ? '#064e3b' : '#991b1b';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(title, 0, 2, w - 24);
+          ctx.restore();
+        }
       }
       ctx.globalAlpha = 1;
 
-      const allLaunched = rockets.every((r) => r.launched);
-      if (allLaunched && sparks.length === 0 && confetti.length === 0) {
-        setDone(true);
-        return;
-      }
-      if (elapsed > 4200) {
-        setDone(true);
-        return;
-      }
+      if (t >= total) { setDone(true); return; }
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
@@ -181,14 +224,8 @@ export function QuizFireworks() {
 
   if (done) return null;
   return createPortal(
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      style={{
-        position: 'fixed', inset: 0, width: '100%', height: '100%',
-        pointerEvents: 'none', zIndex: 9998,
-      }}
-    />,
+    <canvas ref={canvasRef} aria-hidden="true"
+      style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 9998 }} />,
     document.body,
   );
 }
