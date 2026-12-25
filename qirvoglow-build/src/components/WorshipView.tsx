@@ -874,75 +874,77 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             const rowIcons = [Sunrise, Sun, CloudSun, Sunset, MoonStar];
             const shownFor = (key: string, i: number) => (jMode === 'mine' && mine[key] != null) ? (mine[key] as number) : Math.round(autoJ[key as keyof typeof autoJ] * 60);
             return (
-              <div className={`qg-jamaat-card rounded-[26px] border ${jamaatOpen ? 'is-open' : ''}`}>
-                <button type="button" className="qg-jamaat-head w-full cursor-pointer" aria-expanded={jamaatOpen} onClick={() => setJamaatOpen(!jamaatOpen)}>
-                  <span className="qg-jamaat-medallion shrink-0"><img decoding="async" src="/icons/prayer.png" alt="" /></span>
-                  <span className="flex-1 min-w-0 text-left">
-                    <span className="block text-[16px] font-extrabold leading-snug" style={{ color: 'var(--qg-text)' }}>{jui.title.replace(/^🕌\s*/, '')}</span>
-                    <span className="qg-jamaat-summary">
-                      {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key, i) => (
-                        <span key={key} className={`qg-jamaat-chip ${jMode === 'mine' && mine[key] != null ? 'is-mine' : ''}`}>{strings[key]} {formatPrayerHour(shownFor(key, i) / 60, settings.use24Hour, settings.language)}</span>
-                      ))}
-                    </span>
+              <div className={`qgj ${jamaatOpen ? 'is-open' : ''}`}>
+                <button type="button" className="qgj-head" aria-expanded={jamaatOpen} onClick={() => setJamaatOpen(!jamaatOpen)}>
+                  <span className="qgj-top">
+                    <span className="qgj-medal"><img decoding="async" src="/icons/prayer.png" alt="" /></span>
+                    <span className="qgj-title">{jui.title.replace(/^🕌\s*/, '')}</span>
+                    <span className="qgj-chev"><ChevronDown size={18} strokeWidth={2.8} /></span>
                   </span>
-                  <span className={`qg-jamaat-chev shrink-0 ${jamaatOpen ? 'is-open' : ''}`}><ChevronDown size={20} strokeWidth={2.8} /></span>
+                  <span className="qgj-strip">
+                    {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key, i) => {
+                      const [clock, ...suffix] = formatPrayerHour(shownFor(key, i) / 60, settings.use24Hour, settings.language).split(' ');
+                      return (
+                        <span key={key} className={`qgj-cell ${jMode === 'mine' && mine[key] != null ? 'is-mine' : ''}`}>
+                          <span className="qgj-cell-name">{strings[key]}</span>
+                          <span className="qgj-cell-time">{clock}</span>
+                          {suffix.length > 0 && <span className="qgj-cell-suffix">{suffix.join(' ')}</span>}
+                        </span>
+                      );
+                    })}
+                  </span>
                 </button>
                 {jamaatOpen && (
-                <div className="qg-jamaat-body">
-                  <p className="text-xs leading-snug" style={{ color: 'var(--qg-text-muted)' }}>{jui.sub}</p>
-                  <div className="qg-jamaat-modes" role="radiogroup">
-                    <button type="button" role="radio" aria-checked={jMode === 'auto'} className={`qg-jamaat-mode cursor-pointer ${jMode === 'auto' ? 'is-active' : ''}`} onClick={() => pushAll({ ...((settings as any).customJamaat || {}) }, 'auto')}>
-                      <span className="qg-jamaat-mode-title">{jui.modeAuto}</span>
-                      <span className="qg-jamaat-mode-sub">{jui.modeAutoSub}</span>
-                    </button>
-                    <button type="button" role="radio" aria-checked={jMode === 'mine'} className={`qg-jamaat-mode cursor-pointer ${jMode === 'mine' ? 'is-active' : ''}`} onClick={() => pushAll({ ...((settings as any).customJamaat || {}) }, 'mine')}>
-                      <span className="qg-jamaat-mode-title">{jui.modeMine}</span>
-                      <span className="qg-jamaat-mode-sub">{jui.modeMineSub}</span>
-                    </button>
+                <div className="qgj-body">
+                  <div className="qgj-seg" role="radiogroup">
+                    {([['auto', jui.modeAuto], ['mine', jui.modeMine]] as const).map(([id, label]) => (
+                      <button key={id} type="button" role="radio" aria-checked={jMode === id} className={`qgj-seg-btn ${jMode === id ? 'is-active' : ''}`} onClick={() => pushAll({ ...((settings as any).customJamaat || {}) }, id)}>
+                        {label}
+                      </button>
+                    ))}
                   </div>
-                  <p className="qg-jamaat-explain">{jui.explain}</p>
+                  <p className="qgj-note">{jMode === 'auto' ? jui.modeAutoSub : jui.modeMineSub}</p>
+                  <div className="qgj-list">
                 {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((key, i) => {
-                  const isMine = mine[key] != null;
-                  const shownMins = shownFor(key, i);
+                  const isMine = mine[key] != null && jMode === 'mine';
                   const RowIcon = rowIcons[i];
                   return (
-                    <div key={key} className="qg-jamaat-row">
-                      <span className="qg-jamaat-rowicon shrink-0"><RowIcon size={20} strokeWidth={2.3} /></span>
-                      <span className="qg-jamaat-names">
-                        <span className="qg-jamaat-name" style={{ color: 'var(--qg-text)' }}>{strings[key]}</span>
-                        <span className="qg-jamaat-waqt" style={{ color: 'var(--qg-text-muted)' }}>{jui.waqt} {formatPrayerHour(timesArr[i], settings.use24Hour, settings.language)}</span>
+                    <div key={key} className={`qgj-row ${isMine ? 'is-mine' : ''}`}>
+                      <span className="qgj-ico"><RowIcon size={17} strokeWidth={2.4} /></span>
+                      <span className="qgj-names">
+                        <span className="qgj-name">{strings[key]}</span>
+                        <span className="qgj-waqt">{jui.waqt} {formatPrayerHour(timesArr[i], settings.use24Hour, settings.language)}</span>
                       </span>
-                      <span className="qg-jamaat-right">
-                        <span className="qg-jamaat-timerow">
-                          <QgTimePicker
-                            className="qg-jamaat-time"
-                            value={hhmm(shownMins)}
-                            bn={bn}
-                            label={`${strings[key]} · ${jui.jamaat}`}
-                            cancelLabel={jui.cancel}
-                            saveLabel={jui.save}
-                            onChange={(v) => {
-                              const [h, m] = v.split(':').map((x) => parseInt(x, 10) || 0);
-                              if (h * 60 + m < Math.round(timesArr[i] * 60)) { setJamaatWarn(key); return; }
-                              setJamaatWarn(null);
-                              pushAll({ ...((settings as any).customJamaat || {}), [key]: v }, 'mine');
-                            }}
-                          />
-                          {isMine && jMode === 'mine' && (
-                            <button type="button" aria-label={`${strings[key]} ${jui.reset}`} className="qg-jamaat-reset shrink-0 cursor-pointer"
-                              onClick={() => { const next = { ...((settings as any).customJamaat || {}) }; delete next[key]; setJamaatWarn(null); pushAll(next); }}>
-                              ↺
-                            </button>
-                          )}
-                        </span>
-                        <span className={`qg-jamaat-badge ${jMode === 'mine' && isMine ? 'is-mine' : ''}`}>{jMode === 'mine' && isMine ? jui.badgeMine : jui.badgeAuto}</span>
+                      <QgTimePicker
+                        className="qgj-time"
+                        value={hhmm(shownFor(key, i))}
+                        bn={bn}
+                        label={`${strings[key]} · ${jui.jamaat}`}
+                        cancelLabel={jui.cancel}
+                        saveLabel={jui.save}
+                        onChange={(v) => {
+                          const [h, m] = v.split(':').map((x) => parseInt(x, 10) || 0);
+                          if (h * 60 + m < Math.round(timesArr[i] * 60)) { setJamaatWarn(key); return; }
+                          setJamaatWarn(null);
+                          pushAll({ ...((settings as any).customJamaat || {}), [key]: v }, 'mine');
+                        }}
+                      />
+                      <span className="qgj-slot">
+                        {isMine && (
+                          <button type="button" aria-label={`${strings[key]} ${jui.reset}`} className="qgj-reset"
+                            onClick={() => { const next = { ...((settings as any).customJamaat || {}) }; delete next[key]; setJamaatWarn(null); pushAll(next); }}>
+                            ↺
+                          </button>
+                        )}
                       </span>
                     </div>
                   );
                 })}
-                {jamaatWarn && <p className="text-xs font-bold" style={{ color: '#ef4444' }}>⚠️ {jui.warn}</p>}
+                  </div>
+                {jamaatWarn && <p className="qgj-warn">⚠️ {jui.warn}</p>}
+                <p className="qgj-explain">{jui.explain}</p>
                 {anyMine && (
-                  <button type="button" className="qg-jamaat-resetall w-full cursor-pointer" onClick={() => { setJamaatWarn(null); pushAll({}, 'auto'); }}>
+                  <button type="button" className="qgj-resetall" onClick={() => { setJamaatWarn(null); pushAll({}, 'auto'); }}>
                     ↺ {jui.resetAll}
                   </button>
                 )}
@@ -951,36 +953,51 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               </div>
             );
           })()}
-          <div className="space-y-2">
-            <p className="text-sm font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : T("Lock start after each waqt (BD: auto 5 min before jamaat, season-aware)")}</p>
-            {([['fajr','ফজর','Fajr'],['dhuhr','যোহর','Dhuhr'],['asr','আসর','Asr'],['maghrib','মাগরিব','Maghrib'],['isha','এশা','Isha']] as const).map(([key,bn,en]) => {
-              const cur = effectiveLockOffsets(settings as any)[key];
-              const isOpen = openOffset === key;
-              const curLabel = settings.language === 'bn' ? (cur===0 ? 'সাথে সাথে' : `${bnDigits(cur)} মিনিট পর`) : (cur===0 ? T("Immediately") : T("+{0} min", cur));
-              return (
-                <div key={key} className="rounded-3xl border overflow-hidden" style={{ borderColor: isOpen ? 'var(--qg-gold)' : 'var(--qg-border)', backgroundColor: 'var(--qg-bg-elevated)' }}>
-                  <button type="button" onClick={() => setOpenOffset(isOpen ? null : key)} className="qg-app-selector w-full flex items-center gap-3 px-4 py-3 cursor-pointer text-left" style={{ border: 'none' }}>
-                    <img decoding="async" src="/icons/prayer.png" alt="" className="w-11 h-11 rounded-2xl shrink-0" style={{ objectFit: 'cover', boxShadow: '0 6px 16px rgba(4,40,28,.25)' }} />
-                    <span className="flex-1 min-w-0">
-                      <span className="block font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? bn : T(en)} · {settings.language === 'bn' ? 'নামাজ লক' : T("Prayer Lock")}</span>
-                      <span className="block text-xs truncate" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'ওয়াক্তের পর লক শুরু' : T("Lock starts after waqt")}</span>
-                    </span>
-                    <span className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold" style={{ backgroundColor: 'var(--qg-gold-soft)', color: 'var(--qg-text)', border: '1px solid var(--qg-gold)' }}>{curLabel}</span>
-                    <span className="shrink-0 font-bold" style={{ color: 'var(--qg-gold)' }}>{isOpen ? '▴' : '▾'}</span>
-                  </button>
-                  {isOpen && (
-                    <div className="flex gap-1.5 flex-wrap px-3 pb-3 pt-1">
-                      {Array.from(new Set([0,5,10,15,30,40,45,48,60,73,75,cur])).sort((a,b)=>a-b).map((o) => (
-                        <button key={o} type="button" onClick={() => { const next = { ...effectiveLockOffsets(settings as any), [key]: o }; try{localStorage.setItem('qgLockDefaultsV45','1');}catch{} onUpdateSettings({ prayerLockOffsets: next } as any); (window as any).QirvoBridge?.setPrayerLock(!!(settings as any).prayerLockEnabled, 20, lockOffsetsCsv(settings as any, next, [prayerTimes.fajr,prayerTimes.dhuhr,prayerTimes.asr,prayerTimes.maghrib,prayerTimes.isha]), ((settings as any).prayerLockApps || []).join(','), [prayerTimes.fajr,prayerTimes.dhuhr,prayerTimes.asr,prayerTimes.maghrib,prayerTimes.isha].join(',')); setOpenOffset(null); }}
-                          className="flex-1 min-w-[52px] py-2.5 rounded-xl border text-sm font-bold cursor-pointer" style={{ borderColor: cur === o ? 'var(--qg-gold)' : 'var(--qg-border)', color: 'var(--qg-text)', backgroundColor: cur === o ? 'var(--qg-gold-soft)' : 'transparent' }}>{settings.language === 'bn' ? (o===0 ? 'সাথে সাথে' : `${bnDigits(o)} মি.`) : (o===0 ? '0' : `+${o}`)}</button>
+          {(() => {
+            const isBn = settings.language === 'bn';
+            const prayers = [['fajr','ফজর','Fajr'],['dhuhr','যোহর','Dhuhr'],['asr','আসর','Asr'],['maghrib','মাগরিব','Maghrib'],['isha','এশা','Isha']] as const;
+            const offsets = effectiveLockOffsets(settings as any);
+            const times = [prayerTimes.fajr, prayerTimes.dhuhr, prayerTimes.asr, prayerTimes.maghrib, prayerTimes.isha];
+            const sel = prayers.find(([k]) => k === openOffset);
+            const longLabel = (o: number) => isBn ? (o === 0 ? 'সাথে সাথে' : `${bnDigits(o)} মিনিট পর`) : (o === 0 ? T("Immediately") : T("+{0} min", o));
+            const choose = (key: string, o: number) => {
+              const next = { ...offsets, [key]: o };
+              try { localStorage.setItem('qgLockDefaultsV45', '1'); } catch {}
+              onUpdateSettings({ prayerLockOffsets: next } as any);
+              (window as any).QirvoBridge?.setPrayerLock(!!(settings as any).prayerLockEnabled, 20, lockOffsetsCsv(settings as any, next, times), ((settings as any).prayerLockApps || []).join(','), times.join(','));
+              setOpenOffset(null);
+            };
+            return (
+              <div className="qgo">
+                <p className="qgo-title">{isBn ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : T("Lock start after each waqt (BD: auto 5 min before jamaat, season-aware)")}</p>
+                <div className="qgo-tiles">
+                  {prayers.map(([key, bnName, en]) => {
+                    const cur = offsets[key];
+                    return (
+                      <button key={key} type="button" aria-expanded={openOffset === key} className={`qgo-tile ${openOffset === key ? 'is-active' : ''}`} onClick={() => setOpenOffset(openOffset === key ? null : key)}>
+                        <span className="qgo-name">{isBn ? bnName : T(en)}</span>
+                        <span className="qgo-val">{cur === 0 ? (isBn ? bnDigits(0) : '0') : isBn ? `${bnDigits(cur)} মি.` : T("+{0} min", cur)}</span>
+                        <span className="qgo-caret" aria-hidden="true">{openOffset === key ? '▴' : '▾'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {sel && (
+                  <div className="qgo-panel">
+                    <p className="qgo-panel-title">{isBn ? sel[1] : T(sel[2])} · {isBn ? 'ওয়াক্তের পর লক শুরু' : T("Lock starts after waqt")}: <b>{longLabel(offsets[sel[0]])}</b></p>
+                    <div className="qgo-chips">
+                      {Array.from(new Set([0,5,10,15,30,40,45,48,60,73,75,offsets[sel[0]]])).sort((x, y) => x - y).map((o) => (
+                        <button key={o} type="button" className={`qgo-chip ${offsets[sel[0]] === o ? 'is-active' : ''}`} onClick={() => choose(sel[0], o)}>
+                          {isBn ? (o === 0 ? 'সাথে সাথে' : `${bnDigits(o)} মি.`) : (o === 0 ? '0' : `+${o}`)}
+                        </button>
                       ))}
                     </div>
-                  )}
-                </div>
-              );
-            })}
-            <p className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'উদাহরণ আজ: আসর ওয়াক্ত ৩:৪০, জামাত ৪:০০ — লক শুরু ৩:৫৫ থেকে, জামাতের ৫ মিনিট আগে। ঋতু বদলালে অ্যাপ নিজে হিসাব বদলে নেবে। চাইলে নিজে বদলাতে পারবেন।' : T("Example today: Asr waqt 3:40, jamaat 4:00 — lock starts 3:55, 5 min before jamaat. The app recalculates as seasons change. You can override manually.")}</p>
-          </div>
+                  </div>
+                )}
+                <p className="qgo-example">{isBn ? 'উদাহরণ আজ: আসর ওয়াক্ত ৩:৪০, জামাত ৪:০০ — লক শুরু ৩:৫৫ থেকে, জামাতের ৫ মিনিট আগে। ঋতু বদলালে অ্যাপ নিজে হিসাব বদলে নেবে। চাইলে নিজে বদলাতে পারবেন।' : T("Example today: Asr waqt 3:40, jamaat 4:00 — lock starts 3:55, 5 min before jamaat. The app recalculates as seasons change. You can override manually.")}</p>
+              </div>
+            );
+          })()}
             <p className="text-sm font-bold mb-2" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'অটো লক: প্রতিটা নামাজে ২০ মিনিট বন্ধ থাকবে (অটো সিলেক্ট করা, কিছু করতে হবে না)' : T("Auto lock: every prayer blocks for 20 minutes (auto-selected, nothing to do)")}</p>
           </div>
           <div className={lockTab === 'manual' ? 'space-y-5' : 'hidden'}>
