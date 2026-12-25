@@ -105,37 +105,59 @@ function buildOfflineSurah(surahNumber: number, lang: LanguageCode, reciterId: s
 }
 
 
+let offlineBundle: Record<string, Array<[string,string,string,number,number,string?]>> | null = null;
 let offlineBundlePromise: Promise<Record<string, Array<[string,string,string,number,number,string?]>> | null> | null = null;
 /** Warm the bundled offline Quran in memory (during splash / hub mount)
  *  so a surah tap opens instantly with no network wait. */
 export function preloadOfflineBundle(): void {
   if (offlineBundlePromise) return;
   offlineBundlePromise = fetch('/quran-offline.json').then((r) => (r.ok ? r.json() : null)).catch(() => null)
-    .then((v) => { if (!v) offlineBundlePromise = null; return v; });
+    .then((v) => { if (!v) offlineBundlePromise = null; else offlineBundle = v; return v; });
+}
+function rowsToAyahs(rows: Array<[string,string,string,number,number,string?]>, surahNumber: number, lang: LanguageCode, reciterId: string): QuranAyah[] {
+  const reciter = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+  return rows.map((row, idx) => {
+    const [ar, bn, en, page, juz, translit] = row;
+    const tokens = ar.split(/\s+/).filter(Boolean);
+    return {
+      number: idx + 1,
+      verseKey: `${surahNumber}:${idx + 1}`,
+      pageNumber: page,
+      juzNumber: juz,
+      textUthmani: ar,
+      translation: lang === 'bn' ? bn : en,
+      transliteration: translit || '',
+      words: tokens.map((tok, i) => ({ position: i + 1, textUthmani: tok, transliteration: '', meaningEn: '' })),
+      audioUrl: getAudioUrl(reciter, surahNumber, idx + 1),
+    };
+  });
 }
 async function buildBundledOfflineSurah(surahNumber: number, lang: LanguageCode, reciterId: string): Promise<QuranAyah[] | null> {
   try {
     preloadOfflineBundle();
     const bundle = await offlineBundlePromise;
     const rows = bundle?.[String(surahNumber)];
-    if (!rows || rows.length === 0) return null;
-    const reciter = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
-    return rows.map((row, idx) => {
-      const [ar, bn, en, page, juz, translit] = row;
-      const tokens = ar.split(/\s+/).filter(Boolean);
-      return {
-        number: idx + 1,
-        verseKey: `${surahNumber}:${idx + 1}`,
-        pageNumber: page,
-        juzNumber: juz,
-        textUthmani: ar,
-        translation: lang === 'bn' ? bn : en,
-        transliteration: translit || '',
-        words: tokens.map((tok, i) => ({ position: i + 1, textUthmani: tok, transliteration: '', meaningEn: '' })),
-        audioUrl: getAudioUrl(reciter, surahNumber, idx + 1),
-      };
-    });
+    return rows && rows.length ? rowsToAyahs(rows, surahNumber, lang, reciterId) : null;
   } catch { return null; }
+}
+
+/** Whatever can be shown with no waiting at all: the saved copy, the
+ *  already-parsed bundle, or the few short surahs built into the app. */
+export function getInstantSurah(surahNumber: number, lang: LanguageCode, reciterId: string): LoadedSurahResult | null {
+  try {
+    const reciter = RECITERS.find((r) => r.id === reciterId) || RECITERS[0];
+    const raw = localStorage.getItem(getCacheKey(surahNumber, lang));
+    if (raw) {
+      const parsed = JSON.parse(raw) as QuranAyah[];
+      if (Array.isArray(parsed) && parsed.length) {
+        return { ayahs: parsed.map((a) => cleanAyah({ ...a, audioUrl: getAudioUrl(reciter, surahNumber, a.number) })), source: 'cache' };
+      }
+    }
+  } catch { /* ignore storage errors */ }
+  const rows = offlineBundle?.[String(surahNumber)];
+  if (rows && rows.length) return { ayahs: rowsToAyahs(rows, surahNumber, lang, reciterId).map(cleanAyah), source: 'offline' };
+  const builtIn = buildOfflineSurah(surahNumber, lang, reciterId);
+  return builtIn ? { ayahs: builtIn.map(cleanAyah), source: 'offline' } : null;
 }
 
 

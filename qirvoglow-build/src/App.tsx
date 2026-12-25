@@ -97,7 +97,14 @@ export default function App() {
     ? 'qg-tab-pane'
     : `qg-tab-pane ${showSplash ? 'qg-tab-pane-warm' : 'qg-tab-pane-hidden'}`;
 
-  // Warm bundled offline Quran during opening so first surah tap is instant
+  // Warm bundled offline Quran and the Arabic font right at launch (behind
+  // the opening screen) so even the very first surah tap is instant.
+  useEffect(() => {
+    preloadOfflineBundle();
+    try { document.fonts?.load('700 30px "Scheherazade New"', '\u0628\u0633\u0645'); } catch {}
+    const banner = new Image(); banner.src = '/reader-banner.jpg';
+  }, []);
+
   useEffect(() => {
     if (showSplash) return;
     const t = window.setTimeout(preloadOfflineBundle, 500);

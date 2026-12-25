@@ -67,5 +67,41 @@ for (const [name, theme, language] of [['al-day', 'daylight', 'en'], ['al-light'
   await page.screenshot({ path: `shots/${name}.png` });
   await ctx.close();
 }
+for (const theme of ['daylight', 'dark']) {
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 720 }, deviceScaleFactor: 2 });
+  await ctx.addInitScript((theme) => {
+    window.__qgSkipBoot = true;
+    localStorage.setItem('qg_settings_v1', JSON.stringify({ language: 'bn', theme, onboardingCompleted: true }));
+    window.QirvoBridge = new Proxy({}, { get: () => () => '' });
+  }, theme);
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  await page.goto('http://localhost:4173/'); await page.waitForTimeout(2500);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const timed = (sel, idx, ready) => page.evaluate(async ([sel, idx, ready]) => {
+    const t = performance.now();
+    document.querySelectorAll(sel)[idx].click();
+    while (!document.querySelector(ready)) { await new Promise((r) => requestAnimationFrame(r)); if (performance.now() - t > 15000) break; }
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+    return Math.round(performance.now() - t);
+  }, [sel, idx, ready]);
+  const heavy = () => page.evaluate(() => [...document.querySelectorAll('main.qg-scroll *')].filter((e) => ['', '::before', '::after'].some((p) => { const s = getComputedStyle(e, p || null); return s.boxShadow !== 'none' || (s.backdropFilter && s.backdropFilter !== 'none'); })).length);
+  const res = {};
+  await timed('.qg-nav-btn', 1, '[id^="qg-surah-"]');
+  res.surahMs = await timed('[id^="qg-surah-"]', 0, '[data-ayah-number]');
+  await page.screenshot({ path: `shots/perf-reader-${theme}.png` });
+  await page.goto('http://localhost:4173/'); await page.waitForTimeout(4000);
+  for (const [i, n] of [[0, 'home'], [1, 'quran'], [2, 'worship'], [3, 'library'], [4, 'settings']]) {
+    res[n + 'Ms'] = await timed('.qg-nav-btn', i, '.qg-tab-pane[data-qg-active="1"]');
+    await page.waitForTimeout(1200);
+    res[n + 'Heavy'] = await heavy();
+  }
+  await page.screenshot({ path: `shots/perf-settings-${theme}.png` });
+  await page.locator('main.qg-scroll').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await page.waitForTimeout(100);
+  await page.screenshot({ path: `shots/perf-settings-bottom-${theme}.png` });
+  probe['perf-' + theme] = res;
+  await ctx.close();
+}
 await browser.close();
 fs.writeFileSync('shots/probe.txt', JSON.stringify(probe));

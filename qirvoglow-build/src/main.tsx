@@ -21,6 +21,9 @@ document.addEventListener('selectstart', (e) => {
   e.preventDefault();
 });
 
+/* Lets :active press feedback show at the instant of touch in WebView. */
+document.addEventListener('touchstart', () => {}, { passive: true });
+
 createRoot(document.getElementById('root')!).render(<App />);
 
 /* scroll class toggling removed 2026-12-22: repaint on scroll start/stop caused ghosting */

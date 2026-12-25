@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { T } from '../lib/ui';
 import {
   ArrowLeft,
@@ -26,7 +26,7 @@ import {
 import type { TranslationStrings } from '../data/i18n';
 import { RECITERS, SURAHS, getAudioUrl, surahDisplayName, surahMeaning, surahNameArabicVocalized, revelationLabel, ayahCountLabel } from '../data/surahs';
 import { bnDigits } from '../lib/islamicMath';
-import { loadAyahTafsir, loadSurahData } from '../lib/quranApi';
+import { getInstantSurah, loadAyahTafsir, loadSurahData } from '../lib/quranApi';
 import { getActiveWordIndex, getWordTajweedClass } from '../lib/islamicMath';
 import { triggerHaptic } from '../lib/sound';
 import { toggleThemePatch } from '../lib/themeToggle';
@@ -182,7 +182,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
   }, [currentAyahIdx, visibleAyahs]);
 
   // Load surah data
-  useEffect(() => {
+  // Layout effect: a surah we already hold is painted on the very first frame.
+  useLayoutEffect(() => {
     let active = true;
     setAyahs([]);
     setIsPlaying(false);
@@ -192,6 +193,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
     setSelectedWord(null);
     setTafsirAyah(null);
     setRevealedKeys({});
+    const instant = getInstantSurah(surahNumber, settings.language, settings.reciterId);
+    if (instant) { setAyahs(instant.ayahs); setSource(instant.source); setLoading(false); }
     loadSurahData(surahNumber, settings.language, settings.reciterId, (live) => {
       if (!active || (document.getElementById('qg-scroll')?.scrollTop ?? window.scrollY) > 600) return;
       setAyahs(live.ayahs); setSource(live.source);
