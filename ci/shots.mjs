@@ -80,7 +80,7 @@ for (const theme of ['daylight', 'dark']) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const timed = (sel, idx, ready) => page.evaluate(async ([sel, idx, ready]) => {
     const t = performance.now();
-    document.querySelectorAll(sel)[idx].click();
+    const el = document.querySelectorAll(sel)[idx]; if (sel === '.qg-nav-btn') el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); else el.click();
     while (!document.querySelector(ready)) { await new Promise((r) => requestAnimationFrame(r)); if (performance.now() - t > 15000) break; }
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
     return Math.round(performance.now() - t);
@@ -91,7 +91,7 @@ for (const theme of ['daylight', 'dark']) {
   await page.locator('.qg-nav-btn').nth(1).click();
   await page.locator('[id^="qg-surah-"]').first().waitFor({ timeout: 60000 }).catch(async () => { await page.screenshot({ path: `shots/perf-fail-${theme}.png` }); });
   res.errors = errors;
-  res.surahMs = await timed('[id^="qg-surah-"]', 0, '[data-ayah-number]');
+  res.surahMs = await timed('[id^="qg-surah-"]', 0, '[id^="ayah-"]');
   await page.screenshot({ path: `shots/perf-reader-${theme}.png` });
   await page.goto('http://localhost:4173/'); await page.waitForTimeout(4000);
   for (const [i, n] of [[0, 'home'], [1, 'quran'], [2, 'worship'], [3, 'library'], [4, 'settings']]) {

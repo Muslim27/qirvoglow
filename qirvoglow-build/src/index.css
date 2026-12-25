@@ -3573,7 +3573,7 @@ html[data-theme] body main .qg-al-card button.qg-al-main{box-shadow:none !import
    scroller (the Settings cards had re-added big shadows, so WebView could
    not draw tiles fast enough and showed blank page). Depth now comes from
    a thicker lower edge, which costs nothing to draw. */
-html[data-theme] body main.qg-scroll *:not(#qg-a):not(#qg-b),html[data-theme] body main.qg-scroll *::before:not(#qg-a):not(#qg-b),html[data-theme] body main.qg-scroll *::after:not(#qg-a):not(#qg-b){box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;will-change:auto !important}
+html[data-theme] body main.qg-scroll *:not(#qg-a):not(#qg-b),html[data-theme] body main.qg-scroll *:not(#qg-a):not(#qg-b)::before,html[data-theme] body main.qg-scroll *:not(#qg-a):not(#qg-b)::after{box-shadow:none !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;will-change:auto !important}
 html[data-theme] body main.qg-scroll .qg-settings section.qg-set-card:not(#qg-a):not(#qg-b),html[data-theme] body main.qg-scroll .qg-set-hero:not(#qg-a):not(#qg-b){border-bottom-width:5px !important;transform:none !important}
 html[data-theme] body main.qg-scroll .qg-settings button.qg-set-lang:not(#qg-a):not(#qg-b){border-bottom-width:4px !important}
 
