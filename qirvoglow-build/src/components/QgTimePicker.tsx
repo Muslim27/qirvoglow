@@ -9,13 +9,14 @@ interface Props {
   bn?: boolean;
   label?: string;
   className?: string;
+  display?: string;
   cancelLabel?: string;
   saveLabel?: string;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, className, cancelLabel, saveLabel }) => {
+export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, className, cancelLabel, saveLabel, display }) => {
   const [open, setOpen] = useState(false);
   const [h24, m0] = (value || '08:00').split(':').map((x) => parseInt(x, 10) || 0);
   const [hour, setHour] = useState(((h24 + 11) % 12) + 1);
@@ -86,7 +87,7 @@ export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, clas
         onClick={() => setOpen(true)}
         className={`qg-tp-btn font-mono-num ${className || ''}`}
       >
-        <span>{bn ? bnDigits(disp) : disp}</span>
+        <span>{display || (bn ? bnDigits(disp) : disp)}</span>
         <img decoding="async" src="/icons/set-bell.svg" alt="" className="qg-tp-ico" aria-hidden="true" />
       </button>
       {open &&

@@ -924,6 +924,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                       <span className="qgj-act">
                         <QgTimePicker
                           className="qgj-time"
+                        display={formatPrayerHour(shownFor(key, i) / 60, settings.use24Hour, settings.language)}
                           value={hhmm(shownFor(key, i))}
                           bn={bn}
                           label={`${strings[key]} · ${jui.jamaat}`}
