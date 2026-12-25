@@ -3567,3 +3567,4 @@ html[data-theme] body main input.qg-premium-switch:checked::before{content:"✓"
 html[data-theme="dark"] body main div.qg-al-card.is-on,html[data-theme="amoled"] body main div.qg-al-card.is-on{border-color:#34d399 !important;background:linear-gradient(160deg,#146044,#0a3526) !important}
 html[data-theme="dark"] body main .qg-al-state,html[data-theme="amoled"] body main .qg-al-state{background:#263d32;color:#e6efe9 !important;border-color:#587064}
 html[data-theme="dark"] body main .qg-al-card.is-on .qg-al-state,html[data-theme="amoled"] body main .qg-al-card.is-on .qg-al-state{background:#34d399;color:#032016 !important;border-color:#34d399}
+html[data-theme] body main .qg-al-card button.qg-al-main{box-shadow:none !important;outline:0}
