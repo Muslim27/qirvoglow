@@ -3446,3 +3446,13 @@ html[data-theme="dark"] body main .qg-lock-page .qgj-row.is-mine button.qg-tp-bt
 html[data-theme="dark"] body main .qg-lock-page .qgj-row.is-mine button.qg-tp-btn.qgj-time *,html[data-theme="amoled"] body main .qg-lock-page .qgj-row.is-mine button.qg-tp-btn.qgj-time *{color:#fff !important}
 html[data-theme="dark"] body main .qg-lock-page button.qgo-tile.is-active,html[data-theme="dark"] body main .qg-lock-page button.qgo-chip.is-active,html[data-theme="amoled"] body main .qg-lock-page button.qgo-tile.is-active,html[data-theme="amoled"] body main .qg-lock-page button.qgo-chip.is-active{background:#d8b268 !important;border-color:#f2d89d}
 html[data-theme="dark"] body main .qg-lock-page button.qgo-tile.is-active *,html[data-theme="dark"] body main .qg-lock-page button.qgo-chip.is-active,html[data-theme="amoled"] body main .qg-lock-page button.qgo-tile.is-active *,html[data-theme="amoled"] body main .qg-lock-page button.qgo-chip.is-active{color:#10261c !important}
+
+html[data-theme] body main .qg-lock-page .qgo-val{font-size:15px}
+html[data-theme] body main .qg-lock-page .qgo-unit{font-size:9.5px;font-weight:700;color:#5f7467 !important;white-space:nowrap}
+html[data-theme] body main .qg-lock-page .qgj-waqt{white-space:nowrap}
+html[data-theme] body main .qg-lock-page .qgj-name{white-space:nowrap}
+html[data-theme] body main .qg-lock-page button.qg-tp-btn.qgj-time{gap:0;padding:8px 9px;font-size:13.5px;letter-spacing:-.02em}
+html[data-theme] body main .qg-lock-page button.qgj-time .qg-tp-ico{display:none}
+html[data-theme] body main .qg-lock-page .qgj-row{gap:7px}
+html[data-theme="dark"] body main .qg-lock-page .qgo-unit{color:#b9d6c6 !important}
+html[data-theme="amoled"] body main .qg-lock-page .qgo-unit{color:#b9d6c6 !important}

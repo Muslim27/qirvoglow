@@ -976,7 +976,10 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                     return (
                       <button key={key} type="button" aria-expanded={openOffset === key} className={`qgo-tile ${openOffset === key ? 'is-active' : ''}`} onClick={() => setOpenOffset(openOffset === key ? null : key)}>
                         <span className="qgo-name">{isBn ? bnName : T(en)}</span>
-                        <span className="qgo-val">{cur === 0 ? (isBn ? bnDigits(0) : '0') : isBn ? `${bnDigits(cur)} মি.` : T("+{0} min", cur)}</span>
+                        {(() => {
+                          const [num, ...unit] = (cur === 0 ? (isBn ? bnDigits(0) : '0') : isBn ? `${bnDigits(cur)} মি.` : T("+{0} min", cur)).split(' ');
+                          return (<><span className="qgo-val">{num}</span><span className="qgo-unit">{unit.join(' ') || '\u00a0'}</span></>);
+                        })()}
                         <span className="qgo-caret" aria-hidden="true">{openOffset === key ? '▴' : '▾'}</span>
                       </button>
                     );
