@@ -1580,7 +1580,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 setQuizBurst(0); setQuizWrongBurst(0); setQuizPicked(null); setQuizFeedback(null);
                 setQuizIdx((prev) => (prev + 1 + Math.floor(Math.random() * 98)) % 99);
                 setQuizRound((v) => v + 1);
-              }}>🔄 {settings.language === 'bn' ? 'শুরু থেকে আবার' : T("Restart quiz")}</button>
+              }}><span className="qg-quiz-restart-ico" aria-hidden="true"><RotateCcw size={16} strokeWidth={3} /></span>{settings.language === 'bn' ? 'শুরু থেকে আবার' : T("Restart quiz")}</button>
               <div key={quizRound} className="qg-quiz-next space-y-6">
               <div>
                 <div className="font-quran-uthmani text-5xl" style={{ color: 'var(--qg-gold-bright)' }}>
