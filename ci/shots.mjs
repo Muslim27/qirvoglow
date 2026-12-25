@@ -19,6 +19,14 @@ async function run(name, theme, language, width = 360, zoom = 1) {
   await page.waitForTimeout(900);
   await page.locator('.qg-tabbar:visible .qg-tab').nth(1).click();
   await page.waitForTimeout(900);
+  await page.setViewportSize({ width, height: 1500 });
+  for (const [i, t] of ['auto', 'manual', 'perms', 'summary'].entries()) {
+    await page.locator('.qg-lock-tab').nth(i).click(); await page.waitForTimeout(400);
+    await page.locator('.qg-lock-page').evaluate((e) => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400);
+    await page.screenshot({ path: `shots/${name}-tab-${t}.png` });
+  }
+  await page.locator('.qg-lock-tab').nth(0).click();
+  await page.setViewportSize({ width, height: 1100 });
   const top = () => page.locator('.qgj').evaluate((e) => e.scrollIntoView({ block: 'start' }));
   await top(); await page.waitForTimeout(500);
   await page.screenshot({ path: `shots/${name}-closed.png` });

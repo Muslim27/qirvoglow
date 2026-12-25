@@ -829,7 +829,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
 
       {subView === 'lock' && (
         <div className="qg-lock-page rounded-3xl p-6 border space-y-5" style={{ borderColor: 'var(--qg-border-strong)', backgroundColor: 'var(--qg-mushaf-bg)' }}>
-          <div className="text-center space-y-2">
+          <div className="qgp-hero text-center space-y-2">
             <img decoding="async" src="/icons/lock.png" alt="QirvoGlow" className="mx-auto w-20 h-20 rounded-[22px]" style={{ objectFit: 'cover', boxShadow: '0 12px 28px rgba(4,40,28,.30), 0 0 0 1px rgba(216,178,104,.65), inset 0 1px 0 rgba(255,255,255,.6)' }} />
             <h2 className="text-2xl font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'মনোযোগ দিয়ে নামাজ পড়ুন' : T("Pray with full focus")}</h2>
             <p className="text-sm" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নামাজের সময় হলে সব সোশ্যাল মিডিয়া অ্যাপ — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegramসহ সব — ২০ মিনিট বন্ধ থাকবে।' : T("At prayer time ALL social media apps — Facebook, YouTube, TikTok, Instagram, WhatsApp, Messenger, Telegram and more — stay blocked for 20 minutes.")}</p>
@@ -1004,7 +1004,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               </div>
             );
           })()}
-            <p className="text-sm font-bold mb-2" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'অটো লক: প্রতিটা নামাজে ২০ মিনিট বন্ধ থাকবে (অটো সিলেক্ট করা, কিছু করতে হবে না)' : T("Auto lock: every prayer blocks for 20 minutes (auto-selected, nothing to do)")}</p>
+            <p className="qgp-note text-sm font-bold mb-2" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'অটো লক: প্রতিটা নামাজে ২০ মিনিট বন্ধ থাকবে (অটো সিলেক্ট করা, কিছু করতে হবে না)' : T("Auto lock: every prayer blocks for 20 minutes (auto-selected, nothing to do)")}</p>
           </div>
           <div className={lockTab === 'manual' ? 'space-y-5' : 'hidden'}>
           <div>
@@ -1012,7 +1012,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             <div className="flex gap-2">
               {[10,20,30].map((m) => (
                 <button key={m} type="button" onClick={() => { onUpdateSettings({ manualLockMinutes: m } as any); }}
-                  className="flex-1 py-3 rounded-2xl border font-bold cursor-pointer" style={{ borderColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold)' : 'var(--qg-border)', color: 'var(--qg-text)', backgroundColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold-soft)' : 'transparent' }}>{settings.language === 'bn' ? `${bnDigits(m)} মিনিট` : T("{0} min", m)}</button>
+                  className={`qgp-pick ${((settings as any).manualLockMinutes || 20) === m ? 'is-active' : ''} flex-1 py-3 rounded-2xl border font-bold cursor-pointer`} style={{ borderColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold)' : 'var(--qg-border)', color: 'var(--qg-text)', backgroundColor: ((settings as any).manualLockMinutes || 20) === m ? 'var(--qg-gold-soft)' : 'transparent' }}>{settings.language === 'bn' ? `${bnDigits(m)} মিনিট` : T("{0} min", m)}</button>
               ))}
             </div>
             <p className="text-xs mt-2" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'এই সময়টা শুধু নিজে 🔒 লক করুন চাপলে কাজ করবে। নামাজের অটো লক সবসময় ২০ মিনিট, এতে বদলাবে না।' : T("This only applies when you tap 🔒 Lock now yourself. The auto prayer lock is always 20 minutes and does not change with this.")}</p>
@@ -1037,7 +1037,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               const apps: string[] = (settings as any).prayerLockApps || [];
               const on = apps.includes(pkg);
               return (
-                <label key={pkg} className="flex items-center justify-between rounded-2xl border px-4 py-3 cursor-pointer" style={{ borderColor: on ? 'var(--qg-gold)' : 'var(--qg-border)' }}>
+                <label key={pkg} className={`qgp-app ${on ? 'is-active' : ''} flex items-center justify-between rounded-2xl border px-4 py-3 cursor-pointer`} style={{ borderColor: on ? 'var(--qg-gold)' : 'var(--qg-border)' }}>
                   <span className="flex items-center gap-3"><AppLogo pkg={pkg} size={34} /><span className="font-bold" style={{ color: 'var(--qg-text)' }}>{label}</span></span>
                   <input type="checkbox" className="w-5 h-5 accent-emerald-500" checked={on} onChange={(e) => {
                     const next = e.target.checked ? [...apps, pkg] : apps.filter((a) => a !== pkg);
