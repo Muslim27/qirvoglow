@@ -170,11 +170,32 @@ export const HomeView: React.FC<HomeViewProps> = ({
           />
           <div className="qg-next-ornament" aria-hidden="true">❖&nbsp;&nbsp;☾&nbsp;&nbsp;❖</div>
           <div className="relative space-y-1.5">
-            <p className="text-[13px] font-bold leading-relaxed tracking-wide" style={{ color: 'var(--qg-gold)', textShadow: '0 0 12px rgba(216,178,104,0.35)' }}>
-              {settings.language === 'bn'
-                ? `${new Intl.DateTimeFormat('bn-BD', { weekday: 'long' }).format(now)} · ${bnDigits(gregorianToBengali(now).day)} ${gregorianToBengali(now).monthNameBn} ${bnDigits(gregorianToBengali(now).year)} বঙ্গাব্দ · ${bnDigits(hijri.day)} ${HIJRI_MONTHS_BN[hijri.month - 1]} ${bnDigits(hijri.year)} হিজরি · ${new Intl.DateTimeFormat('bn-BD', { day: 'numeric', month: 'long', year: 'numeric' }).format(now)}`
-                : T("{0} · {1} · {2} {3} {4} AH", new Intl.DateTimeFormat(settings.language, { weekday: 'long' }).format(now), new Intl.DateTimeFormat(settings.language, { day: 'numeric', month: 'long', year: 'numeric' }).format(now), hijri.day, T(hijri.monthName), hijri.year)} · {settings.customCityName || (settings.language === 'bn' ? activeCity.bnLabel || T(activeCity.name) : T(activeCity.name))}
-            </p>
+            {(() => {
+              const bn = settings.language === 'bn';
+              const loc = bn ? 'bn-BD' : settings.language;
+              const beng = gregorianToBengali(now);
+              const place = settings.customCityName || (bn ? activeCity.bnLabel || T(activeCity.name) : T(activeCity.name));
+              const rows: [string, string, string][] = [];
+              if (bn) rows.push(['bn', 'বাংলা', `${bnDigits(beng.day)} ${beng.monthNameBn} ${bnDigits(beng.year)} বঙ্গাব্দ`]);
+              rows.push(['ar', bn ? 'আরবি' : T('Hijri'), bn
+                ? `${bnDigits(hijri.day)} ${HIJRI_MONTHS_BN[hijri.month - 1]} ${bnDigits(hijri.year)} হিজরি`
+                : `${hijri.day} ${T(hijri.monthName)} ${hijri.year}`]);
+              rows.push(['en', bn ? 'ইংরেজি' : T('Gregorian'), new Intl.DateTimeFormat(loc, { day: 'numeric', month: 'long', year: 'numeric' }).format(now)]);
+              return (
+                <div className="qg-dates">
+                  <div className="qg-dates-head">
+                    <span className="qg-dates-day">{new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(now)}</span>
+                    <span className="qg-dates-place">{place}</span>
+                  </div>
+                  {rows.map(([key, label, value]) => (
+                    <div key={key} className={`qg-dates-row qg-dates-${key}`}>
+                      <span className="qg-dates-label">{label}</span>
+                      <span className="qg-dates-value">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
             <div className="flex flex-wrap items-center gap-3 pt-1.5 pb-0.5" aria-live="off">
               <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 border whitespace-nowrap"
                 style={{ borderColor: 'var(--qg-border-strong)', background: 'linear-gradient(135deg, rgba(94,242,165,0.14), rgba(216,178,104,0.14))', boxShadow: '0 0 16px rgba(94,242,165,0.18)' }}>
