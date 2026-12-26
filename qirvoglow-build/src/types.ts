@@ -193,7 +193,13 @@ export interface DuaItem {
     | 'mosque'
     | 'forgiveness'
     | 'protection'
-    | 'gratitude';
+    | 'gratitude'
+    | 'salah'
+    | 'purity'
+    | 'worry'
+    | 'sick'
+    | 'daily'
+    | 'quran';
   titleEn: string;
   titleBn: string;
   arabic: string;

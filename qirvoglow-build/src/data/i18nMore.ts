@@ -59,7 +59,7 @@ export const MORE_STRINGS: Record<string, Record<string, string>> = {
   "qibla": "Alquibla",
   "dhikrCounter": "Dhikr",
   "morningEveningAdhkar": "Adhkar",
-  "hisnulMuslim": "Fortaleza del musulmán",
+  "hisnulMuslim": "Todas las duas",
   "zakatCalculator": "Zakat",
   "fajr": "Fajr",
   "dhuhr": "Dhuhr",
@@ -153,7 +153,7 @@ export const MORE_STRINGS: Record<string, Record<string, string>> = {
   "juz": "Juz",
   "surahView": "Surah",
   "tafsir": "Tafsir",
-  "hisnulMuslim": "Hisnul Muslim",
+  "hisnulMuslim": "Semua Doa",
   "ramadanMode": "Ramadan",
   "zakatCalculator": "Zakat",
   "maghrib": "Magrib"
@@ -259,7 +259,7 @@ export const MORE_STRINGS: Record<string, Record<string, string>> = {
   "offlineFallbackNotice": "Memaparkan edisi luar talian. Sambung untuk surah penuh.",
   "surahView": "Surah",
   "tafsir": "Tafsir",
-  "hisnulMuslim": "Hisnul Muslim",
+  "hisnulMuslim": "Semua Doa",
   "ramadanMode": "Ramadan",
   "zakatCalculator": "Zakat",
   "maghrib": "Maghrib"

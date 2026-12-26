@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { ALL_DUA_COUNT } from './AllDuas';
 import { T } from '../lib/ui';
 import { getAlarms, nextRing } from '../lib/alarms';
 import { ArrowRight, BookOpen, Flame, Gem, Moon, MoonStar, Sun, Sunrise, Sunset } from 'lucide-react';
@@ -134,7 +135,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
     },
     {
       label: strings.hisnulMuslim,
-      sub: settings.language === 'bn' ? '১১টি বিষয়' : T("11 topics"),
+      sub: settings.language === 'bn' ? `${String(ALL_DUA_COUNT).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)])}টি দোয়া` : T("{0} duas", ALL_DUA_COUNT),
       icon: QGIconCrescent,
       img: '/icons/hisnul.png',
       action: () => onOpenLibrary('hisnul'),

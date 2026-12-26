@@ -9,7 +9,7 @@ import { QgSelect } from './QgSelect';
 import { PrayerSummaryCard } from './PrayerSummaryCard';
 import { QgTimePicker } from './QgTimePicker';
 import { QuizFireworks } from './QuizFireworks';
-import { customJamaatCsv, rawCustomJamaatMinutes, jamaatModeOf, effectiveLockOffsets, jamaatHoursFor, lockDefaultsFor, lockOffsetsCsvFor } from '../lib/lockOffsets';
+import { customJamaatCsv, rawCustomJamaatMinutes, jamaatModeOf, effectiveLockOffsets, jamaatHoursFor, lockDefaultsFor, lockOffsetsCsvFor, detectCountryCode } from '../lib/lockOffsets';
 export const lockOffsetsCsv = lockOffsetsCsvFor;
 
 import {
@@ -960,6 +960,15 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             const prayers = [['fajr','ফজর','Fajr'],['dhuhr','যোহর','Dhuhr'],['asr','আসর','Asr'],['maghrib','মাগরিব','Maghrib'],['isha','এশা','Isha']] as const;
             const offsets = effectiveLockOffsets(settings as any);
             const times = [prayerTimes.fajr, prayerTimes.dhuhr, prayerTimes.asr, prayerTimes.maghrib, prayerTimes.isha];
+            // Show the minutes the lock really uses today (season / own jamaat included).
+            const realCsv = lockOffsetsCsvFor(settings as any, undefined, times).split(',').map(Number);
+            const shown: Record<string, number> = {};
+            prayers.forEach(([k], i) => { shown[k] = Math.max(0, realCsv[i]); });
+            const cc = detectCountryCode(settings);
+            const country = (() => { try { return cc.length === 2 ? new Intl.DisplayNames([settings.language], { type: 'region' }).of(cc) || cc : T(cc); } catch { return cc; } })();
+            const asrLock = prayerTimes.asr + realCsv[2] / 60;
+            const asrJamaat = jamaatHoursFor(settings as any, times).asr;
+            const clock = (h: number) => formatPrayerHour(h, settings.use24Hour, settings.language);
             const sel = prayers.find(([k]) => k === openOffset);
             const longLabel = (o: number) => isBn ? (o === 0 ? 'সাথে সাথে' : `${bnDigits(o)} মিনিট পর`) : (o === 0 ? T("Immediately") : T("+{0} min", o));
             const choose = (key: string, o: number) => {
@@ -971,10 +980,12 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             };
             return (
               <div className="qgo">
-                <p className="qgo-title">{isBn ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : T("Lock start after each waqt (BD: auto 5 min before jamaat, season-aware)")}</p>
+                <p className="qgo-title">{isBn
+                  ? (cc === 'BD' ? 'প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (বাংলাদেশে জামাতের ৫ মিনিট আগে অটো, ঋতু অনুযায়ী নিজে বদলায়)' : `প্রতিটা ওয়াক্তের কত মিনিট পর লক শুরু হবে (আপনার দেশ: ${country})`)
+                  : (cc === 'BD' ? T("Lock start after each waqt ({0}: auto 5 min before jamaat, season-aware)", country) : T("Lock start after each waqt (your country: {0})", country))}</p>
                 <div className="qgo-tiles">
                   {prayers.map(([key, bnName, en], i) => {
-                    const cur = offsets[key];
+                    const cur = shown[key];
                     const OffIcon = [Sunrise, Sun, CloudSun, Sunset, MoonStar][i];
                     return (
                       <button key={key} type="button" aria-expanded={openOffset === key} className={`qgo-tile ${openOffset === key ? 'is-active' : ''}`} onClick={() => setOpenOffset(openOffset === key ? null : key)}>
@@ -991,17 +1002,19 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 </div>
                 {sel && (
                   <div className="qgo-panel">
-                    <p className="qgo-panel-title">{isBn ? sel[1] : T(sel[2])} · {isBn ? 'ওয়াক্তের পর লক শুরু' : T("Lock starts after waqt")}: <b>{longLabel(offsets[sel[0]])}</b></p>
+                    <p className="qgo-panel-title">{isBn ? sel[1] : T(sel[2])} · {isBn ? 'ওয়াক্তের পর লক শুরু' : T("Lock starts after waqt")}: <b>{longLabel(shown[sel[0]])}</b></p>
                     <div className="qgo-chips">
-                      {Array.from(new Set([0,5,10,15,30,40,45,48,60,73,75,offsets[sel[0]]])).sort((x, y) => x - y).map((o) => (
-                        <button key={o} type="button" className={`qgo-chip ${offsets[sel[0]] === o ? 'is-active' : ''}`} onClick={() => choose(sel[0], o)}>
+                      {Array.from(new Set([0,5,10,15,30,40,45,48,60,73,75,shown[sel[0]]])).sort((x, y) => x - y).map((o) => (
+                        <button key={o} type="button" className={`qgo-chip ${shown[sel[0]] === o ? 'is-active' : ''}`} onClick={() => choose(sel[0], o)}>
                           {isBn ? (o === 0 ? 'সাথে সাথে' : `${bnDigits(o)} মি.`) : (o === 0 ? '0' : `+${o}`)}
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
-                <p className="qgo-example">{isBn ? 'উদাহরণ আজ: আসর ওয়াক্ত ৩:৪০, জামাত ৪:০০ — লক শুরু ৩:৫৫ থেকে, জামাতের ৫ মিনিট আগে। ঋতু বদলালে অ্যাপ নিজে হিসাব বদলে নেবে। চাইলে নিজে বদলাতে পারবেন।' : T("Example today: Asr waqt 3:40, jamaat 4:00 — lock starts 3:55, 5 min before jamaat. The app recalculates as seasons change. You can override manually.")}</p>
+                <p className="qgo-example">{isBn
+                  ? `উদাহরণ আজ (${country}): আসর ওয়াক্ত ${clock(prayerTimes.asr)}, জামাত ${clock(asrJamaat)} — লক শুরু ${clock(asrLock)} থেকে। চাইলে নিজে বদলাতে পারবেন।`
+                  : T("Example today ({0}): Asr waqt {1}, jamaat {2} — lock starts {3}. You can change it yourself.", country, clock(prayerTimes.asr), clock(asrJamaat), clock(asrLock))}</p>
               </div>
             );
           })()}

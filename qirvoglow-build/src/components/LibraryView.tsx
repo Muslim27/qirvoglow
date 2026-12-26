@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { T } from '../lib/ui';
 import { BookMarked, BookOpen, Bookmark, Calculator, Check, Copy, Heart, Moon, Pause, Play, Search, Shield, Sun, Volume2 } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
-import { DUAS, DUA_CATEGORIES } from '../data/duas';
-import { DUA_CATEGORY_LABELS, duaSearchText, duaTitle, duaTranslation, duaUi } from '../data/duaI18n';
+import { DUAS } from '../data/duas';
+import { AllDuas } from './AllDuas';
+import { DUA_CATEGORY_LABELS, duaTitle, duaTranslation, duaUi } from '../data/duaI18n';
 import { HADITH_LIST } from '../data/hadith';
 import {
   CITY_PRESETS,
@@ -71,8 +72,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   const duaTimerRef = useRef<number | null>(null);
   const [speakWord, setSpeakWord] = useState(-1);
   const [adhkarTab, setAdhkarTab] = useState<'morning' | 'evening'>('morning');
-  const [duaCategory, setDuaCategory] = useState<DuaItem['category'] | 'all' | 'favorites'>('all');
-  const [duaSearch, setDuaSearch] = useState('');
   const [hadithCollection, setHadithCollection] = useState<string>('all');
   const [hadithSearch, setHadithSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -80,7 +79,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   // far below the fold; all cards + word spans at once blanked tiles.
   const [visibleCards, setVisibleCards] = useState(12); // v56: pre-render more during splash warm-up, first scroll smooth
   const cardSentinelRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { setVisibleCards(6); }, [subView, adhkarTab, duaCategory, duaSearch, hadithCollection, hadithSearch]);
+  useEffect(() => { setVisibleCards(6); }, [subView, adhkarTab, hadithCollection, hadithSearch]);
   useEffect(() => {
     const el = cardSentinelRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') return;
@@ -89,7 +88,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     }, { root: document.getElementById('qg-scroll'), rootMargin: '2400px 0px' });
     io.observe(el);
     return () => io.disconnect();
-  }, [subView, adhkarTab, duaCategory, duaSearch, hadithCollection, hadithSearch, visibleCards]);
+  }, [subView, adhkarTab, hadithCollection, hadithSearch, visibleCards]);
 
   // Zakat inputs
   const [zakat, setZakat] = useState({
@@ -128,16 +127,6 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
     () => DUAS.filter((d) => d.category === adhkarTab),
     [adhkarTab]
   );
-
-  const filteredDuas = useMemo(() => {
-    const q = duaSearch.trim().toLowerCase();
-    return DUAS.filter((d) => {
-      if (duaCategory === 'favorites' && !progress.favoriteDuas.includes(d.id)) return false;
-      if (duaCategory !== 'all' && duaCategory !== 'favorites' && d.category !== duaCategory) return false;
-      if (!q) return true;
-      return duaSearchText(d).includes(q);
-    });
-  }, [duaCategory, duaSearch, progress.favoriteDuas]);
 
   const filteredHadiths = useMemo(() => {
     const q = hadithSearch.trim().toLowerCase();
@@ -347,111 +336,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
         </div>
       )}
 
-      {/* ================= HISNUL MUSLIM DUAS ================= */}
+      {/* ================= ALL DUAS ================= */}
       {subView === 'hisnul' && (
-        <div className="qg-enter space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3 justify-between">
-            <div className="relative flex-1 max-w-sm">
-              <Search className="qg-lib-search-icon w-[18px] h-[18px] absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--qg-text-subtle)' }} />
-              <input
-                type="search"
-                value={duaSearch}
-                onChange={(e) => setDuaSearch(e.target.value)}
-                placeholder={strings.searchDuas}
-                className="qg-lib-search-input w-full pl-11 pr-4 text-sm outline-none"
-                style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
-              />
-            </div>
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              <button
-                type="button"
-                onClick={() => setDuaCategory('all')}
-                className={`qg-lib-chip ${duaCategory === 'all' ? 'qg-lib-chip-active' : ''} whitespace-nowrap cursor-pointer`}
-                style={{
-                  borderColor: duaCategory === 'all' ? 'var(--qg-gold)' : 'var(--qg-border)',
-                  color: duaCategory === 'all' ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
-                }}
-              >
-                {duaUi('all', settings.language)}
-              </button>
-              <button
-                type="button"
-                onClick={() => setDuaCategory('favorites')}
-                className={`qg-lib-chip ${duaCategory === 'favorites' ? 'qg-lib-chip-active' : ''} whitespace-nowrap cursor-pointer`}
-                style={{
-                  borderColor: duaCategory === 'favorites' ? 'var(--qg-glow)' : 'var(--qg-border)',
-                  color: duaCategory === 'favorites' ? 'var(--qg-glow)' : 'var(--qg-text-muted)',
-                }}
-              >
-                {strings.favorites} ({progress.favoriteDuas.length})
-              </button>
-              {DUA_CATEGORIES.filter((c) => c.id !== 'morning' && c.id !== 'evening').map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => setDuaCategory(c.id)}
-                  className={`qg-lib-chip ${duaCategory === c.id ? 'qg-lib-chip-active' : ''} whitespace-nowrap cursor-pointer`}
-                  style={{
-                    borderColor: duaCategory === c.id ? 'var(--qg-gold)' : 'var(--qg-border)',
-                    color: duaCategory === c.id ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
-                  }}
-                >
-                  {DUA_CATEGORY_LABELS[c.id]?.[settings.language] || (settings.language === 'bn' ? c.labelBn : c.labelEn)}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {filteredDuas.slice(0, visibleCards).map((dua) => {
-              const isFav = progress.favoriteDuas.includes(dua.id);
-              return (
-                <article
-                  key={dua.id}
-                  className="qg-cv-card qg-lib-card rounded-3xl p-5 border space-y-3"
-                  style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="qg-lib-title font-bold text-[15px]" style={{ color: 'var(--qg-text)' }}>
-                        {duaTitle(dua, settings.language)}
-                      </h3>
-                      <span className="qg-lib-source">{settings.language === 'bn' ? sourceBn(dua.source) : dua.source}</span>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        aria-label={`${duaUi('favorite', settings.language)}: ${duaTitle(dua, settings.language)}`}
-                        onClick={() => onToggleFavoriteDua(dua.id)}
-                        className="qg-lib-iconbtn cursor-pointer"
-                        style={{ color: isFav ? 'var(--qg-gold)' : 'var(--qg-text-subtle)' }}
-                      >
-                        <Heart className="w-4 h-4" fill={isFav ? 'currentColor' : 'none'} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`${duaUi('copy', settings.language)}: ${duaTitle(dua, settings.language)}`}
-                        onClick={() => handleCopy(dua.id, `${dua.arabic}\n${translitInScript(dua.transliteration, settings.language)}\n${duaTranslation(dua, settings.language)}`)}
-                        className="qg-lib-iconbtn cursor-pointer"
-                        style={{ color: 'var(--qg-text-subtle)' }}
-                      >
-                        {copiedId === dua.id ? <Check className="w-4 h-4" style={{ color: 'var(--qg-glow)' }} /> : <Copy className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-                  <p className="qg-lib-arabic font-quran-uthmani text-[30px] sm:text-[34px] leading-[2.05] text-right" dir="rtl" style={{ color: 'var(--qg-text)' }}>
-                    {cleanAyahText(dua.arabic)}
-                  </p>
-                  <p className="qg-lib-translit text-[13px] italic leading-relaxed" style={{ color: 'var(--qg-gold)' }}>{translitInScript(dua.transliteration, settings.language)}</p>
-                  <p className={`text-sm leading-relaxed ${settings.language === 'bn' ? 'font-bengali' : ''}`} style={{ color: 'var(--qg-text-muted)' }}>
-                    {duaTranslation(dua, settings.language)}
-                  </p>
-                </article>
-              );
-            })}
-          </div>
-          {visibleCards < filteredDuas.length && <div ref={cardSentinelRef} aria-hidden="true" style={{ height: 1 }} />}
-        </div>
+        <AllDuas language={settings.language} favorites={progress.favoriteDuas} onToggleFavorite={onToggleFavoriteDua} />
       )}
 
       {/* ================= HADITH COLLECTION ================= */}
