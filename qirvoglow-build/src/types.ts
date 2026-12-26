@@ -181,6 +181,7 @@ export interface Reciter {
 }
 
 export interface DuaItem {
+  parts?: Array<{ nameEn?: string; nameBn?: string; bismillah?: string; ayahs: Array<[number, string]> }>;
   id: string;
   category:
     | 'morning'

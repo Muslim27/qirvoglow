@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Check, ChevronDown, Copy, Heart, Search } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Copy, Heart, Search } from 'lucide-react';
 import { T } from '../lib/ui';
 import { DUAS, DUA_CATEGORIES } from '../data/duas';
 import { MORE_DUAS } from '../data/duasMore';
@@ -52,15 +52,33 @@ export const AllDuas: React.FC<Props> = ({ language, favorites, onToggleFavorite
   const [copied, setCopied] = useState<string | null>(null);
   const num = (n: number) => (bn ? String(n).replace(/\d/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(n));
   const top = () => document.getElementById('qg-scroll')?.scrollTo(0, 0);
+  const listScroll = useRef(0);
 
-  // Phone back button returns to the topic list instead of leaving the app.
+  // Phone back button: dua page -> list -> topics, never straight out of the app.
   useEffect(() => {
-    const back = () => { setTopic(null); setOpen(null); top(); };
-    window.addEventListener('popstate', back);
-    return () => window.removeEventListener('popstate', back);
+    const onPop = () => {
+      const st = history.state || {};
+      setTopic(st.qgDua || null); setOpen(st.qgOpen || null);
+      // Returning from a dua page: go back to where the list was.
+      if (st.qgDua && !st.qgOpen) requestAnimationFrame(() => document.getElementById('qg-scroll')?.scrollTo(0, listScroll.current));
+      else top();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => {
+      window.removeEventListener('popstate', onPop);
+      // Leaving this tab: drop our history steps so back is not "stuck".
+      if (history.state?.qgDepth) history.go(-history.state.qgDepth);
+    };
   }, []);
 
-  const enter = (id: string) => { history.pushState({ qgDua: id }, ''); setTopic(id); setOpen(null); top(); };
+  const enter = (id: string) => { history.pushState({ qgDua: id, qgDepth: 1 }, ''); setTopic(id); setOpen(null); top(); };
+  const openDua = (id: string) => {
+    listScroll.current = document.getElementById('qg-scroll')?.scrollTop || 0;
+    history.pushState({ qgDua: topic, qgOpen: id, qgDepth: (history.state?.qgDepth || 0) + 1 }, '');
+    setOpen(id); top();
+  };
+  // Previous / next keeps one history step, so back still returns to the list.
+  const stepTo = (id: string) => { history.replaceState({ ...history.state, qgOpen: id }, ''); setOpen(id); top(); };
 
   const listFor = (id: string): DuaItem[] => {
     if (id === 'nabi') return PROPHET.map((p) => ALL.find((d) => d.id === p)).filter(Boolean) as DuaItem[];
@@ -84,42 +102,87 @@ export const AllDuas: React.FC<Props> = ({ language, favorites, onToggleFavorite
 
   const duaRows = (list: DuaItem[]) => (
     <div className="space-y-3">
-      {list.map((d, i) => {
-        const isOpen = open === d.id;
-        const fav = favorites.includes(d.id);
-        const source = bn ? d.source.replace('Sahih al-Bukhari', 'সহীহ বুখারী').replace('Sahih Muslim', 'সহীহ মুসলিম').replace('Abu Dawud', 'আবু দাউদ').replace('Sunan ', 'সুনান ').replace('At-Tirmidhi', 'তিরমিযী').replace('Ibn Hibban', 'ইবনে হিব্বান').replace('Quran', 'কুরআন') : d.source;
-        return (
-          <article key={d.id} className="qg-lib-card rounded-2xl border" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: isOpen ? 'var(--qg-gold)' : 'var(--qg-border)' }}>
-            <button type="button" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : d.id)} className="w-full p-4 text-left flex items-center gap-3 cursor-pointer">
-              <QGAyahOrnament number={i + 1} className="w-10 h-10" />
-              <span className="flex-1 min-w-0 font-bold text-[15px] leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</span>
-              <ChevronDown className="w-5 h-5 shrink-0" style={{ color: 'var(--qg-gold)', transform: isOpen ? 'rotate(180deg)' : 'none' }} />
-            </button>
-            {isOpen && (
-              <div className="px-4 pb-4 space-y-3">
-                <p className="qg-lib-arabic font-quran-uthmani text-[30px] leading-[2.05] text-right" dir="rtl" style={{ color: 'var(--qg-text)' }}>{cleanAyahText(d.arabic)}</p>
-                <p className="qg-lib-translit text-[13px] italic leading-relaxed" style={{ color: 'var(--qg-gold)' }}>{translitInScript(d.transliteration, language)}</p>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--qg-text-muted)' }}>{duaTranslation(d, language)}</p>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="qg-lib-source">{source}{d.count > 1 ? ` · ${num(d.count)}×` : ''}</span>
-                  <span className="flex gap-1 shrink-0">
-                    <button type="button" aria-label={duaUi('favorite', language)} onClick={() => onToggleFavorite(d.id)} className="qg-lib-iconbtn cursor-pointer" style={{ color: fav ? 'var(--qg-gold)' : 'var(--qg-text-subtle)' }}>
-                      <Heart className="w-4 h-4" fill={fav ? 'currentColor' : 'none'} />
-                    </button>
-                    <button type="button" aria-label={duaUi('copy', language)} onClick={() => copy(d)} className="qg-lib-iconbtn cursor-pointer" style={{ color: 'var(--qg-text-subtle)' }}>
-                      {copied === d.id ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    </button>
-                  </span>
-                </div>
-              </div>
-            )}
-          </article>
-        );
-      })}
+      {list.map((d, i) => (
+        <button key={d.id} type="button" data-dua={d.id} onClick={() => openDua(d.id)} className="qg-lib-card w-full rounded-2xl border p-4 text-left flex items-center gap-3 cursor-pointer" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
+          <QGAyahOrnament number={i + 1} className="w-10 h-10" />
+          <span className="flex-1 min-w-0 font-bold text-base leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</span>
+          <ChevronRight className="w-5 h-5 shrink-0 rtl:rotate-180" style={{ color: 'var(--qg-gold)' }} />
+        </button>
+      ))}
     </div>
   );
 
+  const arabicNum = (n: number) => String(n).replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[Number(x)]);
+
+  const arabicBlock = (d: DuaItem) => {
+    const cls = 'qg-dua-ar font-quran-uthmani';
+    if (!d.parts) return <div className="qg-dua-part"><p className={cls} dir="rtl">{cleanAyahText(d.arabic)}</p></div>;
+    return d.parts.map((part, i) => (
+      <div key={i} className="qg-dua-part">
+        {part.nameEn && <div className="qg-dua-surah">{bn ? part.nameBn : part.nameEn}</div>}
+        {part.bismillah && <p className={`${cls} qg-dua-bism`} dir="rtl">{cleanAyahText(part.bismillah)}</p>}
+        <p className={cls} dir="rtl">
+          {part.ayahs.map(([n, text]) => (
+            <React.Fragment key={n}>{cleanAyahText(text)} <span className="qg-dua-num">{arabicNum(n)}</span>{' '}</React.Fragment>
+          ))}
+        </p>
+      </div>
+    ));
+  };
+
+  const duaPage = (list: DuaItem[], heading: string) => {
+    const i = list.findIndex((d) => d.id === open);
+    const d = i >= 0 ? list[i] : ALL.find((x) => x.id === open);
+    if (!d) return null;
+    const fav = favorites.includes(d.id);
+    const prev = i > 0 ? list[i - 1] : null;
+    const next = i >= 0 && i < list.length - 1 ? list[i + 1] : null;
+    const source = bn ? d.source.replace('Sahih al-Bukhari', 'সহীহ বুখারী').replace('Sahih Muslim', 'সহীহ মুসলিম').replace('Abu Dawud', 'আবু দাউদ').replace('Sunan ', 'সুনান ').replace('At-Tirmidhi', 'তিরমিযী').replace('Ibn Hibban', 'ইবনে হিব্বান').replace('Quran', 'কুরআন') : d.source;
+    return (
+      <div className="qg-enter space-y-4 qg-allduas qg-dua-page">
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label={bn ? 'ফিরে যান' : T('Back')} onClick={() => history.back()} className="qg-lib-iconbtn cursor-pointer shrink-0" style={{ color: 'var(--qg-gold)' }}>
+            <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{heading}{i >= 0 ? ` · ${num(i + 1)}/${num(list.length)}` : ''}</div>
+            <h2 className="text-xl font-bold leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</h2>
+          </div>
+        </div>
+        <article className="qg-lib-card rounded-3xl border p-4 space-y-4" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
+          {arabicBlock(d)}
+          <p className="text-[15px] italic leading-relaxed" style={{ color: 'var(--qg-gold)' }}>{translitInScript(d.transliteration, language)}</p>
+          <p className="text-base leading-relaxed" style={{ color: 'var(--qg-text)' }}>{duaTranslation(d, language)}</p>
+          <div className="flex items-center justify-between gap-2">
+            <span className="qg-lib-source">{source}{d.count > 1 ? ` · ${num(d.count)}×` : ''}</span>
+            <span className="flex gap-2 shrink-0">
+              <button type="button" aria-label={duaUi('favorite', language)} onClick={() => onToggleFavorite(d.id)} className="qg-lib-iconbtn cursor-pointer" style={{ color: fav ? 'var(--qg-gold)' : 'var(--qg-text-subtle)' }}>
+                <Heart className="w-4 h-4" fill={fav ? 'currentColor' : 'none'} />
+              </button>
+              <button type="button" aria-label={duaUi('copy', language)} onClick={() => copy(d)} className="qg-lib-iconbtn cursor-pointer" style={{ color: 'var(--qg-text-subtle)' }}>
+                {copied === d.id ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              </button>
+            </span>
+          </div>
+        </article>
+        <div className="qg-dua-nav">
+          <button type="button" className="qg-dua-prev" disabled={!prev} onClick={() => prev && stepTo(prev.id)}>
+            <ChevronLeft className="w-5 h-5 rtl:rotate-180" /> <span>{bn ? 'আগের দোয়া' : T('Previous')}</span>
+          </button>
+          <button type="button" className="qg-dua-next" disabled={!next} onClick={() => next && stepTo(next.id)}>
+            <span>{bn ? 'পরের দোয়া' : T('Next')}</span> <ChevronRight className="w-5 h-5 rtl:rotate-180" />
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const current = topics.find((t) => t.id === topic);
+  if (open) {
+    const sq = query.trim().toLowerCase();
+    const list = current ? listFor(current.id) : sq ? ALL.filter((d) => duaSearchText(d).includes(sq)) : ALL;
+    return duaPage(list, current ? current.name : (bn ? 'খোঁজার ফল' : T('All Duas')));
+  }
   if (current) {
     const list = listFor(current.id);
     return (
@@ -144,7 +207,7 @@ export const AllDuas: React.FC<Props> = ({ language, favorites, onToggleFavorite
       </div>
       <div className="relative">
         <Search className="qg-lib-search-icon w-[18px] h-[18px] absolute left-4 top-1/2 -translate-y-1/2" style={{ color: 'var(--qg-text-subtle)' }} />
-        <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setOpen(null); }} placeholder={bn ? 'দোয়া খুঁজুন…' : T('Search duas…')}
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={bn ? 'দোয়া খুঁজুন…' : T('Search duas…')}
           className="qg-lib-search-input w-full pl-11 pr-4 text-sm outline-none" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }} />
       </div>
       {q ? duaRows(ALL.filter((d) => duaSearchText(d).includes(q))) : topics.map((t, i) => (

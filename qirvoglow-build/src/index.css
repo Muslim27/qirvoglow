@@ -3658,3 +3658,16 @@ html[data-theme="dark"] body main.qg-scroll .qg-cv-row>div:last-child:not(#qg-a)
 html[data-theme="amoled"] body main.qg-scroll .qg-cv-row>div:last-child:not(#qg-a):not(#qg-b){flex:none;width:84px}
 .qg-dates-row{flex-wrap:wrap}
 .qg-dates-value{flex-basis:150px !important}
+
+/* 6.4.7: full dua page - large Arabic, each surah in its own block with
+   ayah numbers, previous (left) / next (right) */
+html body main .qg-dua-part{border:1px solid var(--qg-border-strong);border-radius:20px;padding:12px 14px;background:rgba(216,178,104,.07)}
+html body main .qg-dua-surah{text-align:center;font-weight:800;font-size:14px;color:var(--qg-gold);border-bottom:1px solid var(--qg-border);padding-bottom:8px;margin-bottom:8px}
+html body main p.qg-dua-ar{font-size:32px;line-height:2.25;text-align:right;color:var(--qg-text)}
+html body main p.qg-dua-bism{text-align:center;font-size:27px}
+html body main .qg-dua-num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin:0 2px;border:1.5px solid var(--qg-gold);border-radius:50%;font-size:17px;line-height:1;vertical-align:middle;color:var(--qg-gold)}
+html body main .qg-dua-nav{display:flex;gap:12px;direction:ltr}
+html[data-theme] body main .qg-dua-nav button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px;border-radius:999px;font-size:15px;font-weight:800;cursor:pointer;border:1px solid rgba(216,178,104,.7);border-bottom-width:4px;background:linear-gradient(180deg,#12906a,#06452f);color:#fff8e7}
+html[data-theme] body main .qg-dua-nav button *{color:#fff8e7 !important}
+html[data-theme] body main .qg-dua-nav button:disabled{opacity:.35;cursor:default}
+[dir="rtl"] body main .qg-dua-nav{direction:rtl}

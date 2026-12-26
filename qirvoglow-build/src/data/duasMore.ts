@@ -1,6 +1,6 @@
 import type { DuaItem } from '../types';
 
-// Arabic of 'Quran ...' entries is copied from the app's bundled Quran text.
+// Arabic of Quran entries is copied from the app's bundled Quran text.
 export const MORE_DUAS: DuaItem[] = [
  {
   "id": "x_kursi",
@@ -12,19 +12,114 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great.",
   "translationBn": "আল্লাহ ছাড়া অন্য কোন উপাস্য নেই, তিনি জীবিত, সবকিছুর ধারক। তাঁকে তন্দ্রাও স্পর্শ করতে পারে না এবং নিদ্রাও নয়। আসমান ও যমীনে যা কিছু রয়েছে, সবই তাঁর। কে আছ এমন, যে সুপারিশ করবে তাঁর কাছে তাঁর অনুমতি ছাড়া? দৃষ্টির সামনে কিংবা পিছনে যা কিছু রয়েছে সে সবই তিনি জানেন। তাঁর জ্ঞানসীমা থেকে তারা কোন কিছুকেই পরিবেষ্টিত করতে পারে না, কিন্তু যতটুকু তিনি ইচ্ছা করেন। তাঁর সিংহাসন সমস্ত আসমান ও যমীনকে পরিবেষ্টিত করে আছে। আর সেগুলোকে ধারণ করা তাঁর পক্ষে কঠিন নয়। তিনিই সর্বোচ্চ এবং সর্বাপেক্ষা মহান।",
   "source": "Sahih al-Bukhari 2311",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "nameEn": "Surah al-Baqarah 2:255",
+    "nameBn": "সূরা আল-বাকারা ২:২৫৫",
+    "ayahs": [
+     [
+      255,
+      "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "x_quls",
   "category": "sleep",
   "titleEn": "The three Quls before sleeping",
   "titleBn": "ঘুমের আগে তিন কুল",
-  "arabic": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ ۝ ٱللَّهُ ٱلصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ ۝ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ۝ بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ ۝ مَلِكِ ٱلنَّاسِ ۝ إِلَٰهِ ٱلنَّاسِ ۝ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ۝ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ ۝ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+  "arabic": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ هُوَ ٱللَّهُ أَحَدٌ ٱللَّهُ ٱلصَّمَدُ لَمْ يَلِدْ وَلَمْ يُولَدْ وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ مِن شَرِّ مَا خَلَقَ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ\nبِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ مَلِكِ ٱلنَّاسِ إِلَٰهِ ٱلنَّاسِ مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
   "transliteration": "Surah al-Ikhlas, al-Falaq, an-Nas",
   "translationEn": "Recite Surah al-Ikhlas, al-Falaq and an-Nas, blow into your palms and wipe over your body.",
   "translationBn": "সূরা ইখলাস, ফালাক ও নাস পড়ে দুই হাতের তালুতে ফুঁ দিয়ে শরীরে বুলিয়ে নিন।",
   "source": "Sahih al-Bukhari 5017",
-  "count": 3
+  "count": 3,
+  "parts": [
+   {
+    "nameEn": "Surah al-Ikhlas (112)",
+    "nameBn": "সূরা আল-ইখলাস (১১২)",
+    "bismillah": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "ayahs": [
+     [
+      1,
+      "قُلْ هُوَ ٱللَّهُ أَحَدٌ"
+     ],
+     [
+      2,
+      "ٱللَّهُ ٱلصَّمَدُ"
+     ],
+     [
+      3,
+      "لَمْ يَلِدْ وَلَمْ يُولَدْ"
+     ],
+     [
+      4,
+      "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ"
+     ]
+    ]
+   },
+   {
+    "nameEn": "Surah al-Falaq (113)",
+    "nameBn": "সূরা আল-ফালাক (১১৩)",
+    "bismillah": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "ayahs": [
+     [
+      1,
+      "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ"
+     ],
+     [
+      2,
+      "مِن شَرِّ مَا خَلَقَ"
+     ],
+     [
+      3,
+      "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ"
+     ],
+     [
+      4,
+      "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ"
+     ],
+     [
+      5,
+      "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ"
+     ]
+    ]
+   },
+   {
+    "nameEn": "Surah an-Nas (114)",
+    "nameBn": "সূরা আন-নাস (১১৪)",
+    "bismillah": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "ayahs": [
+     [
+      1,
+      "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ"
+     ],
+     [
+      2,
+      "مَلِكِ ٱلنَّاسِ"
+     ],
+     [
+      3,
+      "إِلَٰهِ ٱلنَّاسِ"
+     ],
+     [
+      4,
+      "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ"
+     ],
+     [
+      5,
+      "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ"
+     ],
+     [
+      6,
+      "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "x_salam",
@@ -360,7 +455,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Our Lord, give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.",
   "translationBn": "হে আমাদের রব, আমাদের দুনিয়াতে কল্যাণ দিন, আখিরাতেও কল্যাণ দিন এবং জাহান্নামের আজাব থেকে রক্ষা করুন।",
   "source": "Quran 2:201",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      201,
+      "رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q2",
@@ -372,7 +477,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Our Lord, let not our hearts deviate after You have guided us, and grant us mercy from Yourself. You are the Bestower.",
   "translationBn": "হে আমাদের রব, হেদায়েত দেওয়ার পর আমাদের অন্তর বাঁকা করবেন না এবং আপনার পক্ষ থেকে রহমত দিন। নিশ্চয়ই আপনি মহাদাতা।",
   "source": "Quran 3:8",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      8,
+      "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً ۚ إِنَّكَ أَنتَ ٱلْوَهَّابُ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q3",
@@ -384,7 +499,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, increase me in knowledge.",
   "translationBn": "হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।",
   "source": "Quran 20:114",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      114,
+      "رَّبِّ زِدْنِى عِلْمًۭا"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q4",
@@ -396,7 +521,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, have mercy on them both as they raised me when I was small.",
   "translationBn": "হে আমার রব, তাঁদের দুজনের প্রতি রহম করুন, যেমন তাঁরা ছোটবেলায় আমাকে লালন-পালন করেছেন।",
   "source": "Quran 17:24",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      24,
+      "رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًۭا"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q5",
@@ -408,7 +543,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, make me and my descendants keepers of the prayer. Our Lord, accept my supplication.",
   "translationBn": "হে আমার রব, আমাকে ও আমার বংশধরদের নামাজ কায়েমকারী করুন। হে আমাদের রব, আমার দোয়া কবুল করুন।",
   "source": "Quran 14:40",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      40,
+      "رَبِّ ٱجْعَلْنِى مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِى ۚ رَبَّنَا وَتَقَبَّلْ دُعَآءِ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q6",
@@ -420,7 +565,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Our Lord, grant us from our spouses and offspring comfort to our eyes, and make us a leader for the righteous.",
   "translationBn": "হে আমাদের রব, আমাদের স্ত্রী ও সন্তানদের চোখের শীতলতা বানান এবং আমাদের মুত্তাকিদের ইমাম করুন।",
   "source": "Quran 25:74",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      74,
+      "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q7",
@@ -432,7 +587,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "There is no god but You; glory be to You. Truly I have been among the wrongdoers.",
   "translationBn": "আপনি ছাড়া কোনো ইলাহ নেই, আপনি পবিত্র। নিশ্চয়ই আমি জালিমদের অন্তর্ভুক্ত।",
   "source": "Quran 21:87",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      87,
+      "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q8",
@@ -444,7 +609,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, forgive and have mercy; You are the best of the merciful.",
   "translationBn": "হে আমার রব, ক্ষমা করুন ও রহম করুন; আপনিই সর্বোত্তম দয়ালু।",
   "source": "Quran 23:118",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      118,
+      "رَّبِّ ٱغْفِرْ وَٱرْحَمْ وَأَنتَ خَيْرُ ٱلرَّٰحِمِينَ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q9",
@@ -456,7 +631,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Our Lord, we have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.",
   "translationBn": "হে আমাদের রব, আমরা নিজেদের ওপর জুলুম করেছি। আপনি ক্ষমা ও রহম না করলে আমরা অবশ্যই ক্ষতিগ্রস্ত হব।",
   "source": "Quran 7:23",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      23,
+      "رَبَّنَا ظَلَمْنَآ أَنفُسَنَا وَإِن لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ ٱلْخَٰسِرِينَ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q10",
@@ -468,7 +653,29 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, expand my chest, ease my task, and untie the knot from my tongue so they may understand my speech.",
   "translationBn": "হে আমার রব, আমার বক্ষ প্রশস্ত করুন, আমার কাজ সহজ করুন এবং জিহ্বার জড়তা দূর করুন, যেন তারা আমার কথা বুঝতে পারে।",
   "source": "Quran 20:25-28",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      25,
+      "رَبِّ ٱشْرَحْ لِى صَدْرِى"
+     ],
+     [
+      26,
+      "وَيَسِّرْ لِىٓ أَمْرِى"
+     ],
+     [
+      27,
+      "وَٱحْلُلْ عُقْدَةًۭ مِّن لِّسَانِى"
+     ],
+     [
+      28,
+      "يَفْقَهُوا۟ قَوْلِى"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q11",
@@ -480,7 +687,17 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "My Lord, I seek refuge in You from the promptings of the devils.",
   "translationBn": "হে আমার রব, শয়তানদের প্ররোচনা থেকে আপনার আশ্রয় চাই।",
   "source": "Quran 23:97",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      97,
+      "رَّبِّ أَعُوذُ بِكَ مِنْ هَمَزَٰتِ ٱلشَّيَٰطِينِ"
+     ]
+    ]
+   }
+  ]
  },
  {
   "id": "q12",
@@ -492,6 +709,16 @@ export const MORE_DUAS: DuaItem[] = [
   "translationEn": "Our Lord, do not take us to task if we forget or err. Our Lord, do not lay on us a burden like that laid on those before us, nor what we cannot bear. Pardon us, forgive us and have mercy on us. You are our Protector.",
   "translationBn": "হে আমাদের রব, আমরা ভুলে গেলে বা ভুল করলে পাকড়াও করবেন না। পূর্ববর্তীদের মতো ভারী বোঝা এবং সাধ্যের বাইরে কিছু চাপাবেন না। আমাদের মাফ করুন, ক্ষমা করুন, রহম করুন। আপনিই আমাদের অভিভাবক।",
   "source": "Quran 2:286",
-  "count": 1
+  "count": 1,
+  "parts": [
+   {
+    "ayahs": [
+     [
+      286,
+      "رَبَّنَا لَا تُؤَاخِذْنَآ إِن نَّسِينَآ أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَآ إِصْرًۭا كَمَا حَمَلْتَهُۥ عَلَى ٱلَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِۦ ۖ وَٱعْفُ عَنَّا وَٱغْفِرْ لَنَا وَٱرْحَمْنَآ ۚ أَنتَ مَوْلَىٰنَا فَٱنصُرْنَا عَلَى ٱلْقَوْمِ ٱلْكَٰفِرِينَ"
+     ]
+    ]
+   }
+  ]
  }
 ];

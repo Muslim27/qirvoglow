@@ -183,6 +183,7 @@ export const UI_TABLE: Record<string, string[]> = {
   "Everyday Life": ["Повседневная жизнь", "Vida diaria", "روزمرہ زندگی", "रोज़मर्रा", "Sehari-hari", "Günlük Hayat", "Vie quotidienne", "Kehidupan Harian", "الحياة اليومية"],
   "Duas from the Quran": ["Дуа из Корана", "Duas del Corán", "قرآنی دعائیں", "क़ुरआनी दुआएँ", "Doa dari Al-Qur’an", "Kur’an Duaları", "Invocations du Coran", "Doa daripada Al-Quran", "أدعية القرآن"],
   "1 dua": ["1 дуа","1 dua","1 دعا","1 दुआ","1 doa","1 dua","1 invocation","1 doa","دعاء واحد"],
+  "Previous": ["Назад", "Anterior", "پچھلی", "पिछली", "Sebelumnya", "Önceki", "Précédent", "Sebelumnya", "السابق"],
   "Today's usage": ["Сегодня", "Uso de hoy", "آج کا استعمال", "आज का उपयोग", "Pemakaian hari ini", "Bugünkü kullanım", "Usage du jour", "Penggunaan hari ini", "استخدام اليوم"],
   "Limit": ["Лимит", "Límite", "حد", "सीमा", "Batas", "Sınır", "Limite", "Had", "الحد"],
   "Edit": ["Изменить", "Editar", "ترمیم", "बदलें", "Ubah", "Düzenle", "Modifier", "Ubah", "تعديل"],
