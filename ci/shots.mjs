@@ -4,6 +4,7 @@ import fs from 'fs';
 fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const probe = {};
+let probeAlarm = '';
 async function open(theme, language, width, boot) {
   const ctx = await browser.newContext({ viewport: { width, height: 726 }, deviceScaleFactor: 2 });
   await ctx.addInitScript(([theme, language, boot]) => {
@@ -39,12 +40,15 @@ async function run(name, theme, language, width = 360) {
   await page.locator('.qg-dhikr-ring').click(); await into('.qgt-stage'); await shot('tasbih2');
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /অ্যালার্ম|Alarm/ }).first().click(); await page.waitForTimeout(900);
   await scroll(0); await shot('alarm');
-  await page.locator('button.qg-al-main').first().click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-open');
+  await page.locator('button.qga-more').first().click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-open');
+  await page.locator('.qg-al-card .qga-three button').nth(0).click(); await page.locator('.qg-al-card .qga-step button').nth(1).click(); await page.waitForTimeout(300); await into('.qga-three'); await shot('alarm-step');
+  await into('.qga-ways'); await shot('alarm-ways');
+  probeAlarm = await page.locator('.qg-al-card .qga-note').first().innerText();
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /কিবলা|Qibla/ }).first().click(); await page.waitForTimeout(1200);
   await page.evaluate(() => window.__qgCompassState && window.__qgCompassState(1));
   await page.evaluate(() => window.__qgHeading && window.__qgHeading(40));
   await into('.qg-qibla-card'); await shot('qibla');
-  probe[name] = { errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
+  probe[name] = { alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
   await ctx.close();
 }
 async function splash(name, language) {

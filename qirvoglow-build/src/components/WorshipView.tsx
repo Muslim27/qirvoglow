@@ -1219,7 +1219,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
       {/* ================= FAJR ALARM WITH WAKE CHALLENGE ================= */}
       {subView === 'fajr' && (
         <div className="qg-enter qg-fajr max-w-2xl mx-auto">
-          <AlarmPage settings={settings} onUpdateSettings={onUpdateSettings} streak={progress.fajrStreak} gems={progress.gems} />
+          <AlarmPage settings={settings} onUpdateSettings={onUpdateSettings} />
         </div>
       )}
 
