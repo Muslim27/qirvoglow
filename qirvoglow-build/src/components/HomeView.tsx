@@ -5,6 +5,7 @@ import { getAlarms, nextRing } from '../lib/alarms';
 import { ArrowRight, BookOpen, Flame, Gem, Moon, MoonStar, Sun, Sunrise, Sunset } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { DAILY_AYAHS } from '../data/offlineQuran';
+import { GoldRule, PrayerArt } from './QgxArt';
 import { cleanAyahText } from '../lib/quranApi';
 import { translitInScript } from '../lib/translitScript';
 import { surahDisplayName } from '../data/surahs';
@@ -169,8 +170,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="absolute -top-20 -right-20 w-72 h-72 rounded-full pointer-events-none"
             style={{ background: 'radial-gradient(circle, rgba(94,242,165,0.12), transparent 68%)' }}
           />
-          <div className="qg-next-ornament" aria-hidden="true">❖&nbsp;&nbsp;☾&nbsp;&nbsp;❖</div>
-          <div className="relative space-y-1.5">
+          <div className="qgh-crest" aria-hidden="true">
+            <i />
+            <svg viewBox="0 0 64 64" width="58" height="58">
+              <path d="M32 2l8 8h12v12l10 10-10 10v12H40l-8 8-8-8H12V42L2 32l10-10V10h12z" fill="#0b4a35" stroke="#e6c67c" strokeWidth="2.400" />
+              <path d="M36 17a15 15 0 1 0 10 24 13 13 0 0 1-10-24z" fill="#f2d89d" />
+              <path d="M43 23l1.700 3.800 4.100.4-3.100 2.700.9 4.100-3.600-2.100-3.600 2.100.9-4.100-3.100-2.700 4.100-.4z" fill="#fff6d8" />
+            </svg>
+            <i />
+          </div>
+          <div className="relative qgh-hero">
             {(() => {
               const bn = settings.language === 'bn';
               const loc = bn ? 'bn-BD' : settings.language;
@@ -197,75 +206,45 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               );
             })()}
-            <div className="flex flex-wrap items-center gap-3 pt-1.5 pb-0.5" aria-live="off">
-              <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 border whitespace-nowrap"
-                style={{ borderColor: 'var(--qg-border-strong)', background: 'linear-gradient(135deg, rgba(94,242,165,0.14), rgba(216,178,104,0.14))', boxShadow: '0 0 16px rgba(94,242,165,0.18)' }}>
-                <span className="w-2 h-2 rounded-full shrink-0" style={{ background: '#5ef2a5', boxShadow: '0 0 10px #5ef2a5', animation: 'qgPulseSoft 1.6s ease-in-out infinite' }} />
-                <span className="text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--qg-text-muted)' }}>
-                  {{ en:'', bn:'এখন সময়', ru:'Текущее время', es:'Hora actual', ur:'موجودہ وقت', hi:'वर्तमान समय', id:'Waktu sekarang', tr:'Şu anki saat', fr:'Heure actuelle', ms:'Masa sekarang', ar:'الوقت الحالي' }[settings.language] || 'Current time'}
-                </span>
-                <span className="qg-time-font text-lg whitespace-nowrap" style={{ color: 'var(--qg-glow)', textShadow: '0 0 14px rgba(94,242,165,0.45)' }}>
-                  {(() => { const h12 = now.getHours() % 12 || 12; const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); return `${h12}:${mm}:${ss} ${now.getHours() >= 12 ? 'PM' : 'AM'}`; })()}
-                </span>
-              </span>
-              <span className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-                {new Intl.DateTimeFormat(settings.language, { timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value}
-              </span>
+            <div className="qgh-clock" aria-live="off">
+              <span className="qgh-small">{{ en:'', bn:'এখন সময়', ru:'Текущее время', es:'Hora actual', ur:'موجودہ وقت', hi:'वर्तमान समय', id:'Waktu sekarang', tr:'Şu anki saat', fr:'Heure actuelle', ms:'Masa sekarang', ar:'الوقت الحالي' }[settings.language] || 'Current time'}</span>
+              <span className="qgh-now qg-time-font">{(() => { const h12 = now.getHours() % 12 || 12; const mm = String(now.getMinutes()).padStart(2, '0'); const ss = String(now.getSeconds()).padStart(2, '0'); return `${h12}:${mm}:${ss} ${now.getHours() >= 12 ? 'PM' : 'AM'}`; })()}</span>
+              <span className="qgh-zone">{new Intl.DateTimeFormat(settings.language, { timeZoneName: 'long' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName')?.value}</span>
             </div>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-balance" style={{ color: 'var(--qg-text)' }}>
-              {strings.nextPrayer}:{' '}
-              <span className="capitalize" style={{ color: 'var(--qg-gold-bright)' }}>
-                {strings[nextPrayer.name]}
-              </span>
-            </h1>
-            <p className="text-sm" style={{ color: 'var(--qg-text-muted)' }}>
-              {strings.appTagline}
-            </p>
-          </div>
-
-          <div className="relative mt-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <span className="text-xs block mb-1" style={{ color: 'var(--qg-text-subtle)' }}>
+            <GoldRule />
+            <div className="qgh-next">
+              <span className="qgh-small">{strings.nextPrayer}</span>
+              <span className="qgh-next-name font-display capitalize">{strings[nextPrayer.name]}</span>
+              <span className="qgh-begins">
                 {{ en:'', bn:'ওয়াক্ত শুরু', ru:'Вакт начинается в', es:'El waqt comienza a las', ur:'وقت شروع', hi:'वक़्त शुरू', id:'Waqt mulai', tr:'Vakit başlangıcı', fr:'Le waqt commence à', ms:'Waqt bermula', ar:'يبدأ الوقت' }[settings.language] || 'Waqt begins at'} {formatPrayerHour(nextPrayer.timeHours, settings.use24Hour, settings.language)}
               </span>
-              <div
-                className="qg-time-font text-5xl sm:text-6xl"
-                style={{ color: 'var(--qg-glow)', textShadow: '0 0 24px rgba(94,242,165,0.28)' }}
-              >
-                {nextPrayer.formattedCountdown}
+              <div className="qgh-count" dir="ltr">
+                {nextPrayer.formattedCountdown.split(':').map((part, i) => (
+                  <div key={i} className="qgh-box">
+                    <span className="qg-time-font">{part}</span>
+                    <small>{settings.language === 'bn' ? ['ঘণ্টা', 'মিনিট', 'সেকেন্ড'][i] : [T("hr"), T("min"), T("sec")][i]}</small>
+                  </div>
+                ))}
               </div>
+              <button type="button" onClick={() => onNavigateTab('quran')} className="qgh-read cursor-pointer">
+                <BookOpen className="w-5 h-5" />
+                <span>{strings.openReader}</span>
+              </button>
+              <span className="qgh-tag">{strings.appTagline}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigateTab('quran')}
-              className="qg-3d-btn qg-3d-gold min-h-[52px] px-7 text-sm font-bold flex items-center gap-2 cursor-pointer whitespace-nowrap"
-              style={{
-                backgroundColor: 'var(--qg-gold)',
-                color: '#041410',
-                boxShadow: '0 8px 24px rgba(216,178,104,0.2)',
-              }}
-            >
-              <BookOpen className="w-4 h-4" />
-              {strings.openReader}
-            </button>
           </div>
+          <GoldRule />
 
-          <div className="relative mt-6 grid grid-cols-5 gap-2 text-center qg-home-chips">
-            {([
-              { n: 'fajr', Icon: Sunrise },
-              { n: 'dhuhr', Icon: Sun },
-              { n: 'asr', Icon: Sunset },
-              { n: 'maghrib', Icon: Moon },
-              { n: 'isha', Icon: MoonStar },
-            ] as const).map(({ n, Icon }) => {
+          <div className="relative grid grid-cols-5 gap-1.5 text-center">
+            {(['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const).map((n) => {
               const isNext = nextPrayer.name === n;
-              const passed = !isNext && prayerTimes[n] < nowDecimal;
               return (
-                <div key={n} className={`qg-home-chip${isNext ? ' qg-home-chip-next' : ''}${passed ? ' qg-home-chip-passed' : ''}`}>
-                  {isNext && <span className="qg-home-chip-badge" aria-hidden="true">◆</span>}
-                  <span className="qg-home-chip-icon" aria-hidden="true"><Icon className="w-4 h-4" /></span>
-                  <div className="qg-home-chip-name">{strings[n]}</div>
-                  <div className="qg-home-chip-time font-mono-num">{formatPrayerHour(prayerTimes[n], settings.use24Hour, settings.language)}</div>
+                <div key={n} className={`qgh-pray${isNext ? ' qgh-pray-next' : ''}`}>
+                  <span className="qgh-pray-art"><PrayerArt n={n} /></span>
+                  <span className="qgh-pray-name">{strings[n]}</span>
+                  <span className="qgh-pray-time font-mono-num">
+                    {formatPrayerHour(prayerTimes[n], settings.use24Hour, settings.language).split(' ').map((w, k) => <span key={k}>{w}</span>)}
+                  </span>
                 </div>
               );
             })}

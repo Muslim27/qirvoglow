@@ -674,7 +674,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             >
               {settings.script === 'uthmani' ? ({ en:'Uthmani', bn:'উসমানি', ru:'Усмани', es:'Uthmani', ur:'عثمانی', hi:'उस्मानी', id:'Uthmani', tr:'Osmani', fr:'Uthmani', ms:'Uthmani', ar:'عثماني' }[settings.language] || 'Uthmani') : ({ en:'IndoPak', bn:'ইন্দোপাক', ru:'Индопак', es:'IndoPak', ur:'انڈوپاک', hi:'इंडोपाक', id:'IndoPak', tr:'IndoPak', fr:'IndoPak', ms:'IndoPak', ar:'هندي باكستاني' }[settings.language] || 'IndoPak')}
             </button>
-            <div className="flex items-center gap-2 px-2">
+            <div className="qgx-fontsize">
+              <span className="qgx-fontsize-title">{settings.language === 'bn' ? 'আরবি লেখা ছোট-বড় করুন' : T("Arabic text size")}</span>
               <button
                 type="button"
                 aria-label={settings.language === 'bn' ? 'আরবি ফন্ট ছোট করুন' : T("Decrease Arabic font size")}
@@ -765,6 +766,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
         {memorizeMode && !loading && ayahs.length > 0 && (
           <div className="qg-memo-bar">
             <span className="qg-memo-hint"><EyeOff className="w-4 h-4" /> {strings.memorize}</span>
+            <span className="qgx-memo-tip">{settings.language === 'bn' ? 'ঢাকা শব্দে টিপ দিলে দেখা যাবে' : T("Tap a hidden word to reveal it")}</span>
             <button type="button" onClick={() => setRevealedKeys({})} className="qg-memo-btn">{strings.hideWords}</button>
             <button type="button" onClick={() => { const all: Record<string, boolean> = {}; ayahs.forEach((a) => a.words.forEach((_, idx) => (all[`${a.number}:${idx}`] = true))); setRevealedKeys(all); }} className="qg-memo-btn qg-memo-btn-gold">{strings.revealAll}</button>
           </div>
@@ -978,7 +980,12 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                             </span>
                           );
                         })
-                      : ayah.textUthmani}
+                      : (
+                        <span
+                          className={`qg-word ${memorizeMode && !revealedKeys[`${ayah.number}:all`] ? 'qg-word-hidden' : ''}`}
+                          onClick={() => memorizeMode && setRevealedKeys((p) => ({ ...p, [`${ayah.number}:all`]: true }))}
+                        >{ayah.textUthmani}</span>
+                      )}
                     {renderSajdahChip(ayah)}
                   </div>
 
@@ -1200,11 +1207,11 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
           onClick={() => setSelectedWord(null)}
         >
           <div
-            className="qg-word-popup-card space-y-4"
+            className="qg-word-popup-card qgx-wp space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
-              <span className="text-xs font-mono-num" style={{ color: 'var(--qg-gold)' }}>
+              <span className="qgx-wp-ref text-xs font-mono-num">
                 {settings.language === 'bn' ? `${bnDigits(surah.number)}:${bnDigits(selectedWord.ayah)} · শব্দ ${bnDigits(selectedWord.word.position)}` : T("{0}:{1} · Word {2}", surah.number, selectedWord.ayah, selectedWord.word.position)}
               </span>
               <button
@@ -1218,7 +1225,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </button>
             </div>
             <div
-              className="text-center py-4 rounded-2xl border font-quran-uthmani text-5xl"
+              className="qgx-wp-ar text-center py-4 rounded-2xl border font-quran-uthmani text-5xl"
               style={{
                 backgroundColor: 'var(--qg-glow-soft)',
                 borderColor: 'var(--qg-glow)',
@@ -1229,12 +1236,12 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
             >
               {selectedWord.word.textUthmani}
             </div>
-            <div className="space-y-2.5 text-sm">
+            <div className="qgx-wp-rows space-y-2.5 text-sm">
               <div>
-                <span className="text-xs block" style={{ color: 'var(--qg-text-subtle)' }}>
+                <span className="qgx-wp-label">
                   {strings.wordMeaning}
                 </span>
-                <span className="font-semibold text-base" style={{ color: 'var(--qg-text)' }}>
+                <span className="qgx-wp-meaning">
                   {settings.language === 'bn' && selectedWord.word.meaningBn
                     ? selectedWord.word.meaningBn
                     : selectedWord.word.meaningEn || '—'}
@@ -1242,20 +1249,20 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
               </div>
               {selectedWord.word.transliteration && (
                 <div>
-                  <span className="text-xs block" style={{ color: 'var(--qg-text-subtle)' }}>
+                  <span className="qgx-wp-label">
                     {strings.transliteration}
                   </span>
-                  <span className="italic" style={{ color: 'var(--qg-gold)' }}>
+                  <span className="qgx-wp-say">
                     {translitInScript(selectedWord.word.transliteration, settings.language)}
                   </span>
                 </div>
               )}
               {selectedWord.word.grammar && (
                 <div>
-                  <span className="text-xs block" style={{ color: 'var(--qg-text-subtle)' }}>
+                  <span className="qgx-wp-label">
                     {strings.grammarNote}
                   </span>
-                  <span style={{ color: 'var(--qg-text-muted)' }}>{selectedWord.word.grammar}</span>
+                  <span className="qgx-wp-gram">{selectedWord.word.grammar}</span>
                 </div>
               )}
             </div>

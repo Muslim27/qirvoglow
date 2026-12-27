@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { playCountTick } from '../lib/sound';
 
 /** Voice icons: modest, faceless figures (prayer cap + beard / full niqab). */
 export const VoiceMaleIcon: React.FC = () => (
@@ -23,7 +24,7 @@ export const VoiceFemaleIcon: React.FC = () => (
   </svg>
 );
 
-const SECONDS = 5;
+const SECONDS = 6;
 
 /** Per-question countdown. Pauses while the quiz is not on screen, so it
  *  never answers (or buzzes) from a hidden tab. */
@@ -50,6 +51,11 @@ export const QuizTimer: React.FC<{ stopped: boolean; hold: boolean; bn: boolean;
     if (left <= 0 && !stopped && !done.current) { done.current = true; fire.current(); }
   }, [left, stopped]);
   const sec = Math.ceil(left / 1000);
+  useEffect(() => {
+    const el = box.current;
+    if (stopped || hold || sec <= 0 || !el || document.hidden || getComputedStyle(el).visibility === 'hidden') return;
+    playCountTick(sec <= 2);
+  }, [sec, hold]);
   return (
     <div ref={box} className={`qgx-timer${sec <= 2 ? ' qgx-timer-low' : ''}`}>
       {hold && !stopped ? (
@@ -63,3 +69,42 @@ export const QuizTimer: React.FC<{ stopped: boolean; hold: boolean; bn: boolean;
     </div>
   );
 };
+
+/** Sky medallions for the five prayers on the home card. */
+export const PrayerArt: React.FC<{ n: 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' }> = ({ n }) => {
+  const sky = { fajr: ['#1d3b6e', '#f2a65a'], dhuhr: ['#2f8fd8', '#bfe6ff'], asr: ['#e8913a', '#ffe0a3'], maghrib: ['#5b2a6e', '#f0704a'], isha: ['#07122e', '#233a73'] }[n];
+  const id = `qgh-sky-${n}`;
+  return (
+    <svg viewBox="0 0 44 44" width="100%" height="100%" aria-hidden="true">
+      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sky[0]} /><stop offset="1" stopColor={sky[1]} /></linearGradient></defs>
+      <circle cx="22" cy="22" r="22" fill={`url(#${id})`} />
+      {(n === 'fajr' || n === 'maghrib') && (
+        <>
+          <path d="M12 29a10 10 0 0 1 20 0z" fill="#ffe08a" />
+          <path d="M22 9v6M10 15l4 4M34 15l-4 4" stroke="#fff3cf" strokeWidth="2" strokeLinecap="round" />
+          <path d="M5 30h34M11 35h22" stroke="#fff8e7" strokeWidth="2" strokeLinecap="round" />
+        </>
+      )}
+      {(n === 'dhuhr' || n === 'asr') && (
+        <>
+          <circle cx="22" cy={n === 'asr' ? 25 : 22} r="8" fill="#ffd23f" />
+          <g stroke="#fff6cf" strokeWidth="2.200" strokeLinecap="round" transform={n === 'asr' ? 'translate(0 3)' : undefined}>
+            <path d="M22 7v4M22 33v4M7 22h4M33 22h4M11.500 11.500l2.800 2.800M29.700 29.700l2.800 2.800M32.500 11.500l-2.800 2.800M14.300 29.700l-2.800 2.800" />
+          </g>
+        </>
+      )}
+      {n === 'isha' && (
+        <>
+          <path d="M24 10a13 13 0 1 0 10 20A11 11 0 0 1 24 10z" fill="#f2d89d" />
+          <path d="M32 10l1.300 3 3.200.3-2.400 2.100.7 3.200-2.800-1.700-2.800 1.700.7-3.200-2.400-2.100 3.200-.3z" fill="#fff" />
+          <circle cx="11" cy="13" r="1.300" fill="#fff" /><circle cx="36" cy="26" r="1" fill="#fff" />
+        </>
+      )}
+    </svg>
+  );
+};
+
+/** Gold divider with a centre jewel. */
+export const GoldRule: React.FC = () => (
+  <div className="qgh-rule" aria-hidden="true"><i /><b /><i /></div>
+);

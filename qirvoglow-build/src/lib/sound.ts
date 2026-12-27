@@ -146,6 +146,22 @@ export function speakArabic(text: string, rate = 0.85, female = false) {
   }
 }
 
+/** One soft but clear wood-block tick per countdown second; higher near the end. */
+export function playCountTick(urgent: boolean) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(urgent ? 1500 : 1050, now);
+  o.frequency.exponentialRampToValueAtTime(urgent ? 1100 : 750, now + 0.07);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.linearRampToValueAtTime(urgent ? 0.32 : 0.22, now + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(now); o.stop(now + 0.12);
+}
+
 /** Quiz feedback: proper success chime + celebration sparkle / wrong buzz (WebAudio) */
 export function playQuizSound(correct: boolean) {
   const ctx = getCtx();

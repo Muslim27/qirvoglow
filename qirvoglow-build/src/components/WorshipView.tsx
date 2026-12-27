@@ -1583,6 +1583,13 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             >
               {quizBurst > 0 && <QuizFireworks key={`w${quizBurst}`} title={settings.language === 'bn' ? 'মাশাআল্লাহ!' : 'MashaAllah!'} />}
               {quizWrongBurst > 0 && <QuizFireworks key={`x${quizWrongBurst}`} kind="wrong" title={settings.language === 'bn' ? 'আবার চেষ্টা করো' : T("Try again")} />}
+              <button type="button" className="qgx-back" onClick={() => {
+                window.clearTimeout(quizTimerRef.current);
+                quizMissedRef.current = 0;
+                setQuizBurst(0); setQuizWrongBurst(0); setQuizFeedback(null);
+                if (quizPicked !== null) { setQuizPicked(null); setQuizIdx((prev) => (prev + 1) % 99); }
+                setNamesMode('browse');
+              }}><ArrowLeft size={18} strokeWidth={2.6} /><span>{settings.language === 'bn' ? 'ফিরে যান' : T("Back")}</span></button>
               <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
                 {[
                   { label: settings.language === 'bn' ? '⭐ পয়েন্ট' : T("⭐ Points"), value: quizPoints, color: '#b45309', bg: 'rgba(245,197,66,0.16)' },
