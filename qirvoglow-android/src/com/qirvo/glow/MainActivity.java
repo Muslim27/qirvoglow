@@ -144,8 +144,65 @@ public class MainActivity extends Activity {
 
     private android.speech.tts.TextToSpeech tts;
     private boolean ttsReady = false;
-    private boolean compassStarted = false;
+    private boolean compassWanted = false;
+    private float compassDeclination = 0f;
     private android.hardware.SensorEventListener compassListener = null;
+
+    private void unregisterCompass() {
+        if (compassListener == null) return;
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm != null) sm.unregisterListener(compassListener);
+        compassListener = null;
+    }
+
+    /** Uses the phone's fused rotation sensor (steady); falls back to
+     *  smoothed accelerometer + magnetometer on phones without it. */
+    private void registerCompass() {
+        if (compassListener != null) return;
+        android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sm == null) return;
+        android.hardware.Sensor rot = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR);
+        android.hardware.Sensor acc = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+        android.hardware.Sensor mag = sm.getDefaultSensor(android.hardware.Sensor.TYPE_MAGNETIC_FIELD);
+        if (mag == null || (rot == null && acc == null)) {
+            webView.evaluateJavascript("window.__qgCompassState && window.__qgCompassState(-1)", null);
+            return;
+        }
+        final boolean fused = rot != null;
+        final float[] gravity = new float[3];
+        final float[] geomagnetic = new float[3];
+        compassListener = new android.hardware.SensorEventListener() {
+            private long sentAt = 0;
+            public void onSensorChanged(android.hardware.SensorEvent event) {
+                float[] R = new float[9];
+                int type = event.sensor.getType();
+                if (type == android.hardware.Sensor.TYPE_ROTATION_VECTOR) {
+                    android.hardware.SensorManager.getRotationMatrixFromVector(R, event.values);
+                } else if (type == android.hardware.Sensor.TYPE_MAGNETIC_FIELD) {
+                    for (int k = 0; k < 3; k++) geomagnetic[k] += 0.15f * (event.values[k] - geomagnetic[k]);
+                    return;
+                } else {
+                    for (int k = 0; k < 3; k++) gravity[k] += 0.15f * (event.values[k] - gravity[k]);
+                    if (!android.hardware.SensorManager.getRotationMatrix(R, null, gravity, geomagnetic)) return;
+                }
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - sentAt < 100) return;
+                sentAt = now;
+                float[] orient = new float[3];
+                android.hardware.SensorManager.getOrientation(R, orient);
+                double deg = (Math.toDegrees(orient[0]) + compassDeclination + 720) % 360;
+                webView.evaluateJavascript("window.__qgHeading && window.__qgHeading(" + deg + ")", null);
+            }
+            public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) {
+                if (sensor.getType() == android.hardware.Sensor.TYPE_MAGNETIC_FIELD)
+                    webView.evaluateJavascript("window.__qgCompassState && window.__qgCompassState(" + accuracy + ")", null);
+            }
+        };
+        if (fused) sm.registerListener(compassListener, rot, android.hardware.SensorManager.SENSOR_DELAY_UI);
+        else sm.registerListener(compassListener, acc, android.hardware.SensorManager.SENSOR_DELAY_UI);
+        // Also registered with the fused sensor: it reports when calibration is needed.
+        sm.registerListener(compassListener, mag, android.hardware.SensorManager.SENSOR_DELAY_UI);
+    }
 
     public class Bridge {
         /** Opening tilawat plays on the MEDIA stream (STREAM_MUSIC via
@@ -525,37 +582,17 @@ public class MainActivity extends Activity {
         }
         @android.webkit.JavascriptInterface
         public void startCompass() {
-            // Register once: the UI calls this on every Worship sub-view
-            // change; re-registering leaked a sensor listener each time.
-            if (compassStarted) return;
-            compassStarted = true;
-            runOnUiThread(() -> {
-                android.hardware.SensorManager sm = (android.hardware.SensorManager) getSystemService(SENSOR_SERVICE);
-                android.hardware.Sensor acc = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
-                android.hardware.Sensor mag = sm.getDefaultSensor(android.hardware.Sensor.TYPE_MAGNETIC_FIELD);
-                if (acc == null || mag == null) return;
-                final float[] gravity = new float[3];
-                final float[] geomagnetic = new float[3];
-                compassListener = new android.hardware.SensorEventListener() {
-                    public void onSensorChanged(android.hardware.SensorEvent event) {
-                        if (event.sensor.getType() == android.hardware.Sensor.TYPE_ACCELEROMETER)
-                            System.arraycopy(event.values, 0, gravity, 0, 3);
-                        else System.arraycopy(event.values, 0, geomagnetic, 0, 3);
-                        float[] R = new float[9]; float[] I = new float[9];
-                        if (android.hardware.SensorManager.getRotationMatrix(R, I, gravity, geomagnetic)) {
-                            float[] orient = new float[3];
-                            android.hardware.SensorManager.getOrientation(R, orient);
-                            double deg = Math.toDegrees(orient[0]);
-                            if (deg < 0) deg += 360;
-                            final double heading = deg;
-                            webView.evaluateJavascript("window.__qgHeading && window.__qgHeading(" + heading + ")", null);
-                        }
-                    }
-                    public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) {}
-                };
-                sm.registerListener(compassListener, acc, android.hardware.SensorManager.SENSOR_DELAY_UI);
-                sm.registerListener(compassListener, mag, android.hardware.SensorManager.SENSOR_DELAY_UI);
-            });
+            runOnUiThread(() -> { compassWanted = true; registerCompass(); });
+        }
+        @android.webkit.JavascriptInterface
+        public void stopCompass() {
+            runOnUiThread(() -> { compassWanted = false; unregisterCompass(); });
+        }
+        /** Magnetic north differs from true north by place; the Qibla bearing uses true north. */
+        @android.webkit.JavascriptInterface
+        public void setCompassPlace(double lat, double lng) {
+            compassDeclination = new android.hardware.GeomagneticField(
+                    (float) lat, (float) lng, 0f, System.currentTimeMillis()).getDeclination();
         }
         @android.webkit.JavascriptInterface
         public void openUsageAccess() {
@@ -705,6 +742,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        unregisterCompass();
         if (webView != null) webView.onPause();
         super.onPause();
     }
@@ -712,6 +750,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (compassWanted) registerCompass();
         QirvoAlarm.scheduleAll(this);
         try {
             android.content.SharedPreferences p = getSharedPreferences("qirvoglow", MODE_PRIVATE);

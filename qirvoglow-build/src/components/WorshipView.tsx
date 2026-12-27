@@ -9,6 +9,8 @@ import { QgSelect } from './QgSelect';
 import { PrayerSummaryCard } from './PrayerSummaryCard';
 import { QgTimePicker } from './QgTimePicker';
 import { QuizFireworks } from './QuizFireworks';
+import { playName, toggleAllNames, useNamesPlayer } from '../lib/namesPlayer';
+import { TasbihBackdrop } from './TasbihBackdrop';
 import { QuizTimer, VoiceFemaleIcon, VoiceMaleIcon } from './QgxArt';
 import { customJamaatCsv, rawCustomJamaatMinutes, jamaatModeOf, effectiveLockOffsets, jamaatHoursFor, lockDefaultsFor, lockOffsetsCsvFor, detectCountryCode } from '../lib/lockOffsets';
 export const lockOffsetsCsv = lockOffsetsCsvFor;
@@ -165,9 +167,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const adhanState = useSyncExternalStore(subscribeAdhan, getAdhanState, getAdhanState);
   const adhanPlaying = adhanState !== 'idle';
   useEffect(() => { preloadAdhan(); }, []);
-  const namesAudioRef = React.useRef<HTMLAudioElement | null>(null);
-  const namesStopTimer = React.useRef<number | null>(null);
-  const [playingName, setPlayingName] = useState<number | null>(null);
+  const { num: playingName, all: playingAllNames } = useNamesPlayer();
   const [gpsStatus, setGpsStatus] = useState<string | null>(null);
 
   // Daily app limit picker (v47 compact rows + hour/minute sheet)
@@ -345,8 +345,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   // 99 Names & Quiz state
   const [namesSearch, setNamesSearch] = useState('');
   const [namesMode, setNamesMode] = useState<'browse' | 'quiz'>('browse');
-  const [playingAllNames, setPlayingAllNames] = useState(false);
-  const playingAllRef = React.useRef(false);
   const [quizIdx, setQuizIdx] = useState(() => Math.floor(Math.random() * 99));
   const [quizStreak, setQuizStreak] = useState(0);
   const [quizFeedback, setQuizFeedback] = useState<{ correct: boolean; message: string } | null>(null);
@@ -376,23 +374,31 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   }, [needsTick]);
 
   // Device compass listener for mobile
+  const [compassAccuracy, setCompassAccuracy] = useState(3);
   useEffect(() => {
     if (subView !== 'qibla' || typeof window === 'undefined') return;
-    let lastAt = 0; let lastDeg = -999;
+    let lastDeg = -999;
     const push = (deg: number) => {
-      const t = Date.now();
-      if (t - lastAt < 140 || Math.abs(deg - lastDeg) < 1) return;
-      lastAt = t; lastDeg = deg; setDeviceHeading(deg);
+      if (Math.abs(deg - lastDeg) < 1) return;
+      lastDeg = deg; setDeviceHeading(deg);
     };
+    const bridge = (window as any).QirvoBridge;
+    // In the app only the native sensor is used. The browser event is not
+    // north-referenced on Android, and mixing the two made the needle jump.
     const onOrient = (e: DeviceOrientationEvent) => {
       const webkitHeading = (e as unknown as { webkitCompassHeading?: number }).webkitCompassHeading;
       if (typeof webkitHeading === 'number') push(webkitHeading);
-      else if (typeof e.alpha === 'number') push((360 - e.alpha) % 360);
+      else if (e.absolute && typeof e.alpha === 'number') push((360 - e.alpha) % 360);
     };
-    window.addEventListener('deviceorientation', onOrient, true);
-    (window as any).__qgHeading = (deg: number) => push(deg);
-    (window as any).QirvoBridge?.startCompass?.();
-    return () => { window.removeEventListener('deviceorientation', onOrient, true); delete (window as any).__qgHeading; };
+    if (!bridge?.startCompass) window.addEventListener('deviceorientation', onOrient, true);
+    (window as any).__qgHeading = push;
+    (window as any).__qgCompassState = setCompassAccuracy;
+    bridge?.startCompass?.();
+    return () => {
+      window.removeEventListener('deviceorientation', onOrient, true);
+      delete (window as any).__qgHeading; delete (window as any).__qgCompassState;
+      bridge?.stopCompass?.();
+    };
   }, [subView]);
 
   useEffect(() => {
@@ -402,6 +408,9 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   }, [subView]);
 
   const activeCity = CITY_PRESETS.find((c) => c.id === settings.cityId) || CITY_PRESETS[0];
+  useEffect(() => {
+    try { (window as any).QirvoBridge?.setCompassPlace?.(settings.customLat ?? activeCity.lat, settings.customLng ?? activeCity.lng); } catch {}
+  }, [settings.customLat, settings.customLng, activeCity]);
   const lat = settings.customLat ?? activeCity.lat;
   const lng = settings.customLng ?? activeCity.lng;
   const tzOffset = settings.customLat !== null ? -new Date().getTimezoneOffset() / 60 : activeCity.timezoneOffset;
@@ -482,18 +491,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   };
 
   const playNameAudio = (n: (typeof NAMES_OF_ALLAH)[number]) => {
-    if (playingAllRef.current) stopAllNames();
-    if (playingName === n.number && namesAudioRef.current) {
-      namesAudioRef.current.pause();
-      setPlayingName(null);
-      return;
-    }
-    if (namesAudioRef.current) namesAudioRef.current.pause();
-    if (namesStopTimer.current) window.clearTimeout(namesStopTimer.current);
-    const a = new Audio(`/audio/names/name-${String(n.number).padStart(2, '0')}.mp3`);
-    namesAudioRef.current = a;
-    a.play().then(() => setPlayingName(n.number)).catch(() => { setPlayingName(null); speakArabic(n.arabic, 0.8, (settings as any).ttsVoice === 'female'); });
-    a.onended = () => setPlayingName(null);
+    playName(n.number, () => speakArabic(n.arabic, 0.8, (settings as any).ttsVoice === 'female'));
   };
 
   // During "listen all", highlight follows and page scrolls to current name.
@@ -504,40 +502,9 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     const rect = el.getBoundingClientRect();
     if (rect.top >= 90 && rect.bottom <= window.innerHeight - 120) return;
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, [playingAllNames, playingName]);
+  }, [playingAllNames, playingName, subView, namesMode]);
 
-  const stopAllNames = () => {
-    playingAllRef.current = false; setPlayingAllNames(false);
-    if (namesAudioRef.current) {
-      namesAudioRef.current.ontimeupdate = null;
-      namesAudioRef.current.onended = null;
-      namesAudioRef.current.pause();
-    }
-    setPlayingName(null);
-  };
-  const playAllNames = () => {
-    if (playingAllRef.current) { stopAllNames(); return; }
-    if (namesAudioRef.current) namesAudioRef.current.pause();
-    // ONE continuous bundled file for all 99 names: no per-clip switching,
-    // so playback can never stutter between names (offline OK).
-    // Highlight + auto-scroll follow NAMES_AUDIO_STARTS timestamps.
-    const a = new Audio('/audio/names99.mp3');
-    a.preload = 'auto';
-    namesAudioRef.current = a;
-    playingAllRef.current = true; setPlayingAllNames(true); setPlayingName(1);
-    let current = 1;
-    a.ontimeupdate = () => {
-      if (!playingAllRef.current) return;
-      const t = a.currentTime;
-      let idx = 0;
-      while (idx < NAMES_AUDIO_STARTS.length - 1 && NAMES_AUDIO_STARTS[idx + 1] <= t) idx++;
-      const num = idx + 1;
-      if (num !== current) { current = num; setPlayingName(num); }
-    };
-    a.onended = () => stopAllNames();
-    a.onerror = () => stopAllNames();
-    a.play().catch(() => stopAllNames());
-  };
+  const playAllNames = () => toggleAllNames(NAMES_AUDIO_STARTS);
 
   const handleDhikrTap = () => {
     const preset = DHIKR_PRESETS[presetIdx];
@@ -1298,6 +1265,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
 
           {qiblaMode === 'compass' ? (
             <div className="rounded-3xl p-4 sm:p-6 border qg-mushaf-surface qg-premium-card qg-qibla-card" style={{ borderColor: 'var(--qg-border-strong)' }}>
+              {compassAccuracy < 2 && (
+                <p className="qgx-calib" role="status">{compassAccuracy < 0
+                  ? (settings.language === 'bn' ? 'এই ফোনে কম্পাস সেন্সর নেই। ম্যাপ থেকে কিবলার দিক দেখুন।' : T("This phone has no compass sensor. Use the map instead."))
+                  : (settings.language === 'bn' ? '∞ কম্পাস ঠিক করতে ফোনটা বাতাসে ইংরেজি 8 এর মতো কয়েকবার ঘোরান। চুম্বক বা লোহা থেকে দূরে রাখুন।' : T("∞ Move the phone in a figure 8 a few times to calibrate. Keep away from magnets and metal."))}</p>
+              )}
               <QiblaCompass heading={deviceHeading} bearing={qiblaBearing} km={kaabaKm} bn={settings.language === 'bn'} />
             </div>
           ) : (
@@ -1315,9 +1287,10 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
       {subView === 'dhikr' && (
         <div className="qg-enter qg-dhikr max-w-3xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-5">
           <div
-            className="md:col-span-7 rounded-3xl p-6 sm:p-8 border flex flex-col items-center justify-center gap-6 qg-mushaf-surface qg-premium-card"
+            className="qgt-card md:col-span-7 rounded-3xl p-5 sm:p-8 border flex flex-col items-center justify-center gap-6 qg-mushaf-surface qg-premium-card"
             style={{ borderColor: 'var(--qg-border-strong)' }}
           >
+            <TasbihBackdrop />
             {/* Preset Selector */}
             <div className="flex flex-wrap justify-center gap-1.5">
               {DHIKR_PRESETS.map((p, i) => (
@@ -1350,6 +1323,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               {settings.language === 'bn' ? 'একটা শেষ হলেই পরেরটা নিজে নিজে আসবে · দরূদ ১০০ বার' : T("Finishing one moves to the next automatically · Durood ×100")}
             </div>
 
+            <div className="qgt-stage">
+              <svg className="qgt-rosette" viewBox="-100 -100 200 200" aria-hidden="true">
+                <g>{[0, 30, 60].map((r) => <rect key={r} x="-66" y="-66" width="132" height="132" rx="6" transform={`rotate(${r})`} />)}</g>
+                <circle r="97" />
+              </svg>
             {/* Interactive Bead-Ring Button */}
             <button
               type="button"
@@ -1438,6 +1416,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                 </div>
               </div>
             </button>
+            </div>
 
             <div className="flex flex-wrap items-center justify-center gap-2">
               {[33, 34, 99, 100].map((t) => (

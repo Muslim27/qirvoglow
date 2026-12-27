@@ -15,6 +15,7 @@ import { preloadAdhan } from './lib/adhanPlayer';
 import { HomeView } from './components/HomeView';
 import { QuranHub } from './components/QuranHub';
 import { QuranReader } from './components/QuranReader';
+import { NavIcon } from './components/NavIcons';
 import { WorshipView } from './components/WorshipView';
 import { LibraryView } from './components/LibraryView';
 import { SettingsView } from './components/SettingsView';
@@ -553,7 +554,7 @@ export default function App() {
               onClick={(e) => e.preventDefault()}
               className={`qg-nav-btn relative flex flex-col items-center justify-center gap-0.5 min-h-[52px] cursor-pointer ${active ? 'qg-nav-btn-active' : ''}`}
             >
-              <img src={item.img} alt="" draggable={false} decoding="async" className={item.id === 'home' ? 'qg-nav-home-icon' : 'qg-nav-icon'} style={{ opacity: active ? 1 : 0.95 }} />
+              <span className="qg-nav-icon qgn-ico"><NavIcon id={item.id} /></span>
               <span className="qg-nav-label truncate max-w-[72px]">{item.label}</span>
             </button>
           );

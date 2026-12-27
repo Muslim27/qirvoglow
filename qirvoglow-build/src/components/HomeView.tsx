@@ -5,6 +5,7 @@ import { getAlarms, nextRing } from '../lib/alarms';
 import { ArrowRight, BookOpen, Flame, Gem, Moon, MoonStar, Sun, Sunrise, Sunset } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { DAILY_AYAHS } from '../data/offlineQuran';
+import { playName } from '../lib/namesPlayer';
 import { GoldRule, PrayerArt } from './QgxArt';
 import { cleanAyahText } from '../lib/quranApi';
 import { translitInScript } from '../lib/translitScript';
@@ -316,7 +317,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <span className="qgx-name-title">{translitInScript(dailyName.transliteration, settings.language)}</span>
           <span className="qgx-name-meaning">{settings.language === 'bn' ? dailyName.meaningBn : dailyName.meaningEn}</span>
           <span className="qgx-day-foot">
-            <button type="button" className="qgx-pill cursor-pointer" onClick={() => { const a = new Audio(`/audio/names/name-${String(dailyName.number).padStart(2, '0')}.mp3`); a.play().catch(() => {}); }}>
+            <button type="button" className="qgx-pill cursor-pointer" onClick={() => playName(dailyName.number)}>
               ▶ {settings.language === 'bn' ? 'শুনুন' : T("Listen")}
             </button>
             <button type="button" className="qgx-go cursor-pointer" onClick={() => onOpenWorship('names')}>

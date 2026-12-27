@@ -4,6 +4,7 @@ import { bnDigits } from '../lib/islamicMath';
 import { T } from '../lib/ui';
 import { ALL_DAYS, alarmName, getAlarms, nextRing } from '../lib/alarms';
 import { QgTimePicker } from './QgTimePicker';
+import { GoldRule, PrayerArt } from './QgxArt';
 
 type Props = { settings: AppSettings; onUpdateSettings: (s: Partial<AppSettings>) => void; streak: number; gems: number };
 
@@ -64,9 +65,10 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
     return (
       <div key={a.id} className={`qg-al-card ${a.enabled ? 'is-on' : ''}`}>
         <div className="qg-al-row">
+          <span className="qga-medal" aria-hidden="true">{a.prayer ? <PrayerArt n={a.prayer} /> : '⏰'}</span>
           <button type="button" className="qg-al-main" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : a.id)}>
             <b>{big}</b>
-            <span>{small} {expanded ? '▴' : '▾'}</span>
+            <span>{small} <i className="qga-caret">{expanded ? '▴' : '▾'}</i></span>
           </button>
           <span className="qg-al-switch">
             <input type="checkbox" className="qg-premium-switch" aria-label={alarmName(a, bn)} checked={a.enabled} onChange={(e) => patch(a.id, { enabled: e.target.checked })} />
@@ -78,7 +80,7 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
             {a.type === 'prayer' ? (
               <>
                 <small>{bn ? 'কখন বাজবে' : T('Ring time')}</small>
-                <div className="qg-al-chips">
+                <div className="qg-al-chips qga-offsets">
                   {OFFSETS.map((o) => (
                     <button key={o} type="button" className={a.offset === o ? 'is-sel' : ''} onClick={() => patch(a.id, { offset: o })}>{o > 0 ? `+${n(o)}` : n(o)}</button>
                   ))}
@@ -102,9 +104,9 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
               })}
             </div>
             <small>{bn ? 'বন্ধ করতে কী করতে হবে' : T('To turn it off')}</small>
-            <div className="qg-al-chips">
-              {([['none', 'কিছু না', 'None'], ['math', 'গণিত', 'math'], ['phrase', 'বাক্য', 'phrase'], ['shake', 'ঝাঁকানো', 'shake']] as const).map(([key, b, en]) => (
-                <button key={key} type="button" className={a.challenge === key ? 'is-sel' : ''} onClick={() => patch(a.id, { challenge: key })}>{bn ? b : T(en)}</button>
+            <div className="qg-al-chips qga-ways">
+              {([['none', 'কিছু না', 'None', '✋'], ['math', 'গণিত', 'math', '➗'], ['phrase', 'বাক্য', 'phrase', '✍️'], ['shake', 'ঝাঁকানো', 'shake', '📳']] as const).map(([key, b, en, ico]) => (
+                <button key={key} type="button" className={a.challenge === key ? 'is-sel' : ''} onClick={() => patch(a.id, { challenge: key })}><em aria-hidden="true">{ico}</em>{bn ? b : T(en)}</button>
               ))}
             </div>
             {a.type === 'custom' && (
@@ -119,6 +121,14 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
   return (
     <div className="qg-al">
       <div className="qg-al-hero">
+        <svg className="qga-clock" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="56" fill="#06281c" stroke="#e6c67c" strokeWidth="4" />
+          <circle cx="60" cy="60" r="49" fill="none" stroke="rgba(246,221,159,.45)" strokeDasharray="1.500 8.760" strokeWidth="5" />
+          <path d="M70 30a12 12 0 1 0 8 20 10 10 0 0 1-8-20z" fill="#f2d89d" />
+          <line x1="60" y1="60" x2="60" y2="34" stroke="#fff6dc" strokeWidth="5" strokeLinecap="round" transform={`rotate(${((soonest ? soonest.at : now).getHours() % 12) * 30 + (soonest ? soonest.at : now).getMinutes() / 2} 60 60)`} />
+          <line x1="60" y1="60" x2="60" y2="22" stroke="#5ef2a5" strokeWidth="3.500" strokeLinecap="round" transform={`rotate(${(soonest ? soonest.at : now).getMinutes() * 6} 60 60)`} />
+          <circle cx="60" cy="60" r="5" fill="#e6c67c" />
+        </svg>
         <small>{soonest ? alarmName(soonest.a, bn) : (bn ? 'অ্যালার্ম' : T('Alarms'))}</small>
         <strong>{soonest ? clock(soonest.at) : '—:—'}</strong>
         <span>
@@ -143,9 +153,11 @@ export function AlarmPage({ settings, onUpdateSettings, streak, gems }: Props) {
         </div>
       )}
 
+      <GoldRule />
       <h3>{bn ? 'নামাজের অ্যালার্ম' : T('Prayer alarms')}</h3>
       {alarms.filter((a) => a.type === 'prayer').map(card)}
 
+      <GoldRule />
       <h3>{bn ? 'আমার অ্যালার্ম' : T('My alarms')}</h3>
       {alarms.filter((a) => a.type === 'custom').map(card)}
       {!alarms.some((a) => a.type === 'custom') && <p className="qg-al-note">{bn ? 'এখনো নিজের কোনো অ্যালার্ম নেই' : T('No custom alarm yet')}</p>}

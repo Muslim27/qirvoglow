@@ -3816,3 +3816,79 @@ html[data-theme] body main.qg-scroll .qg-memo-bar{background:linear-gradient(160
 html[data-theme] body main.qg-scroll .qgx-memo-tip{order:5;width:100%;font-size:12.5px;font-weight:700;color:#eafff3 !important}
 html[data-theme] body .qgx-wp .qgx-wp-ar{font-size:46px !important}
 html[data-theme] body main .qgh-pray-name{font-size:clamp(9.5px,3.1vw,11.5px)}
+
+/* ===== 6.5.0 nav icons, splash scene, names neon, tasbih ===== */
+html body nav.qg-bottom-nav .qg-nav-btn .qgn-ico{display:block;width:38px;height:38px;flex:none}
+html body nav.qg-bottom-nav .qg-nav-btn-active .qgn-ico{width:42px;height:42px;filter:drop-shadow(0 3px 7px rgba(6,95,70,.45))}
+html[data-theme="dark"] body nav.qg-bottom-nav .qg-nav-btn-active .qgn-ico,html[data-theme="amoled"] body nav.qg-bottom-nav .qg-nav-btn-active .qgn-ico{filter:drop-shadow(0 0 8px rgba(94,242,165,.7))}
+html[data-theme="light"] body nav.qg-bottom-nav .qg-nav-btn .qg-nav-label,html[data-theme="daylight"] body nav.qg-bottom-nav .qg-nav-btn .qg-nav-label{background:none !important;box-shadow:none !important}
+
+html[data-theme] body main.qg-scroll button.qg-name-card.qg-name-playing:not(#qg-a){border:2px solid #10c98a !important;outline:2px solid rgba(94,242,165,.55) !important;outline-offset:2px !important;box-shadow:0 0 0 4px rgba(94,242,165,.22),0 0 22px 4px rgba(16,201,138,.75),inset 0 0 22px rgba(94,242,165,.35) !important;animation:qgtNeon 1.1s ease-in-out infinite alternate}
+@keyframes qgtNeon{from{outline-color:rgba(94,242,165,.25)}to{outline-color:rgba(94,242,165,1)}}
+
+html[data-theme] body main.qg-scroll .qgt-card{position:relative;overflow:hidden;border:1.5px solid #c9a04c !important;border-bottom-width:6px !important;border-radius:34px !important}
+html[data-theme] body main.qg-scroll .qgt-card>*:not(.qgt-backdrop){position:relative;z-index:1}
+.qgt-backdrop{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none}
+.qgt-backdrop span{position:absolute;white-space:nowrap;line-height:1.8}
+html[data-theme="light"] .qgt-backdrop,html[data-theme="daylight"] .qgt-backdrop{display:block}
+html[data-theme] body main.qg-scroll .qgt-backdrop span{color:rgba(160,118,34,.17) !important}
+html[data-theme="light"] body main.qg-scroll .qgt-card,html[data-theme="daylight"] body main.qg-scroll .qgt-card{background:linear-gradient(170deg,#fffdf4,#f8efd6 55%,#eef6ee) !important}
+.qgt-stage{display:flex;align-items:center;justify-content:center;width:100%;padding:10px 0;isolation:isolate}
+.qgt-rosette{position:absolute;width:min(336px,100%);aspect-ratio:1;z-index:-1;fill:none;stroke:#c9a04c;stroke-width:1.2;opacity:.75;animation:qgtSpin 60s linear infinite}
+.qgt-rosette rect{fill:rgba(201,160,76,.07)}
+.qgt-rosette circle{stroke-dasharray:1 5;stroke-width:2;stroke-linecap:round}
+@keyframes qgtSpin{to{transform:rotate(360deg)}}
+html[data-theme] body main.qg-scroll .qgt-card button.qg-dhikr-chip,html[data-theme] body main.qg-scroll .qgt-card button.qg-dhikr-target{border:1.5px solid #c9a04c !important;border-bottom-width:4px !important;font-weight:800}
+html[data-theme] body main.qg-scroll .qgt-card button.qg-dhikr-chip.qg-chip-active,html[data-theme] body main.qg-scroll .qgt-card button.qg-dhikr-target.qg-chip-active{background:linear-gradient(180deg,#149a72,#064a34) !important;color:#fff3cf !important}
+
+.qgs-scene{position:absolute;left:0;right:0;bottom:0;pointer-events:none}
+.qgs-scene svg{display:block;width:100%;height:auto;max-height:132px}
+.qgs-glow{position:absolute;left:-10%;right:-10%;bottom:-30px;height:190px;background:radial-gradient(ellipse at 50% 100%,rgba(242,196,104,.45),rgba(16,185,129,.18) 45%,transparent 72%);animation:qgsGlow 2.8s ease-in-out infinite alternate}
+.qgs-far{opacity:.75;animation:qgxRise 1.2s cubic-bezier(.16,1,.3,1) both}
+.qgs-front{animation:qgxRise 1.6s .15s cubic-bezier(.16,1,.3,1) both}
+.qgs-line{fill:url(#qgs-wall);stroke:#e6c67c;stroke-width:1.4;stroke-dasharray:420;animation:qgsDraw 2.4s .4s ease-out both}
+.qgs-door{fill:#f6d788;opacity:0;animation:qgsLight .7s 1s ease-out forwards;filter:drop-shadow(0 0 8px #f6d788)}
+.qgs-win{fill:#ffe6a3;opacity:0;animation:qgsLight .5s ease-out forwards;filter:drop-shadow(0 0 4px #ffd97a)}
+@keyframes qgsDraw{from{stroke-dashoffset:420}to{stroke-dashoffset:0}}
+@keyframes qgsLight{to{opacity:.95}}
+@keyframes qgsGlow{from{opacity:.55}to{opacity:1}}
+.qgs-star{position:absolute;left:50%;top:30%;width:420px;height:420px;margin:-210px 0 0 -210px;fill:none;stroke:rgba(230,198,124,.2);stroke-width:.6;pointer-events:none;animation:qgsStarIn 2s ease-out both,qgtSpin 50s linear infinite}
+@keyframes qgsStarIn{from{opacity:0;scale:.5}}
+.qgs-halo{position:absolute;top:calc(6% - 34px);right:calc(9% - 34px);width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(242,216,157,.35),transparent 65%);animation:qgsGlow 2s ease-in-out infinite alternate;pointer-events:none}
+.qgs-motes{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.qgs-motes i{position:absolute;bottom:60px;width:4px;height:4px;border-radius:50%;background:#ffe6a3;box-shadow:0 0 8px 2px rgba(255,214,120,.8);opacity:0;animation:qgsMote 4s ease-out infinite}
+@keyframes qgsMote{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-46vh);opacity:0}}
+.qgx-shoot{animation-iteration-count:2;animation-duration:2.2s}
+.qgx-progress{bottom:122px}
+.qgx-skip{left:auto;right:auto;left:50%;top:22px;bottom:auto;padding:5px 20px;font-size:12.5px}
+
+/* ===== 6.5.0 alarm page, compass notice ===== */
+.qg-al-hero{position:relative;gap:4px;border:2px solid #d8b268 !important;border-bottom-width:6px !important;border-radius:36px !important}
+.qga-clock{width:118px;height:118px;margin-bottom:8px}
+html[data-theme] body main .qg-al-hero strong{font-size:54px}
+html[data-theme] body main div.qg-al-card{border-radius:28px !important;border:1.5px solid rgba(201,160,76,.8) !important;border-bottom-width:5px !important;background:linear-gradient(165deg,var(--qg-bg-elevated),var(--qg-surface)) !important}
+html[data-theme] body main div.qg-al-card.is-on{border:2.5px solid #0b8a5f !important;border-bottom-width:6px !important;background:linear-gradient(160deg,#e9fbf2,#c9f0dc) !important}
+html[data-theme="dark"] body main div.qg-al-card.is-on,html[data-theme="amoled"] body main div.qg-al-card.is-on{border-color:#34d399 !important;background:linear-gradient(160deg,#146044,#0a3526) !important}
+html[data-theme] body main .qg-al-row{gap:10px;padding:14px 14px 14px 12px}
+html[data-theme] body main .qga-medal{display:flex;align-items:center;justify-content:center;width:52px;height:52px;flex:none;border-radius:50%;overflow:hidden;border:2.5px solid #d8b268;font-size:26px;background:#0b4a35}
+html[data-theme] body main button.qg-al-main{padding:0 2px}
+html[data-theme] body main button.qg-al-main b{font-size:21px}
+html[data-theme] body main button.qg-al-main span{font-size:12px;font-weight:700;line-height:1.4}
+html[data-theme] body main .qga-caret{font-style:normal;color:var(--qg-gold) !important}
+html[data-theme] body main .qg-al-edit{gap:10px;padding:6px 14px 18px;border-top:1px solid rgba(201,160,76,.5)}
+html[data-theme] body main .qg-al-edit small{font-size:13px;font-weight:900;color:var(--qg-gold) !important;display:flex;align-items:center;gap:8px}
+html[data-theme] body main .qg-al-edit small::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d8b268,transparent)}
+html[data-theme] body main .qg-al-chips.qga-offsets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+html[data-theme] body main .qg-al-chips.qga-ways{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+html[data-theme] body main .qg-al-chips button{min-height:46px;border-radius:16px;border:1.5px solid rgba(201,160,76,.75);border-bottom-width:4px;font-size:14px;font-weight:800;text-transform:capitalize}
+html[data-theme] body main .qg-al-chips.qg-al-days button{font-size:11.5px;min-height:44px;border-radius:13px}
+html[data-theme] body main .qg-al-chips button.is-sel{background:linear-gradient(180deg,#149a72,#064a34) !important;border-color:#e6c67c}
+html[data-theme] body main .qg-al-chips em{font-style:normal;margin-inline-end:7px}
+html[data-theme] body main .qg-al h3{text-align:center;font-size:18px}
+html[data-theme] body main .qgx-calib{padding:12px 14px;border-radius:18px;text-align:center;font-size:13.5px;font-weight:800;line-height:1.55;color:#5a3d05 !important;background:#fff0bd;border:1.5px solid #c99a3c}
+
+.qgs-root{padding-bottom:40px}
+.qgs-scene svg{max-height:110px}
+.qgx-progress{bottom:116px}
+html body nav.qg-bottom-nav .qg-nav-btn-active .qgn-ico{width:38px;height:38px}
+html[data-theme] body main .qg-al-chips.qg-al-days button{font-size:clamp(9px,2.7vw,11.5px);letter-spacing:-.02em}

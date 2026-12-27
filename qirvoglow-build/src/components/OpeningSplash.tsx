@@ -1,3 +1,4 @@
+import { SplashMosque, SplashSky } from './SplashScene';
 import React, { useEffect, useRef, useState } from 'react';
 
 interface OpeningSplashProps {
@@ -181,7 +182,7 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
   return (
     <div
       role="dialog" aria-label="QirvoGlow"
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden cursor-pointer select-none transition-opacity duration-300"
+      className="qgs-root fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden cursor-pointer select-none transition-opacity duration-300"
       style={{
         background: 'radial-gradient(ellipse at 50% 48%, #0a2d22 0%, #041410 56%, #020806 100%)',
         opacity: phase === 'leaving' ? 0 : 1,
@@ -197,12 +198,8 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
       </div>
       <svg className="qgx-moon" viewBox="0 0 60 60" aria-hidden="true"><path d="M38 6a25 25 0 1 0 16 40A21 21 0 0 1 38 6z" fill="#f2d89d" /><path d="M48 16l2.2 5 5.300.6-4 3.600 1.100 5.300-4.600-2.700-4.700 2.700 1.200-5.300-4-3.600 5.300-.6z" fill="#fff3cf" /></svg>
       <div className="qgx-frame" aria-hidden="true" />
-      <svg className="qgx-skyline" viewBox="0 0 360 80" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <path d="M0 80V66H12V30Q12 24 17 16Q22 24 22 30V66H34V54Q34 42 56 32Q78 42 78 54V62H92V52Q92 38 116 28L122 24V66H132V44Q132 24 164 14Q176 19 180 14Q184 19 196 14Q228 24 228 44V66H238V24L244 28Q268 38 268 52V62H282V54Q282 42 304 32Q326 42 326 54V66H338V30Q338 24 343 16Q348 24 348 30V66H360V80Z" fill="#06231a" stroke="rgba(216,178,104,.7)" strokeWidth="1.2" />
-        {[56, 106, 164, 180, 196, 254, 304].map((x) => (
-          <path key={x} d={`M${x - 4} 76V66q0-5 4-8 4 3 4 8v10z`} fill="#f2d89d" opacity=".85" />
-        ))}
-      </svg>
+      <SplashSky />
+      <SplashMosque />
       {['qgx-lamp-a', 'qgx-lamp-b'].map((c) => (
         <svg key={c} className={`qgx-lamp ${c}`} viewBox="0 0 30 90" aria-hidden="true">
           <path d="M15 0V40" stroke="#d8b268" strokeWidth="1" />
@@ -308,7 +305,7 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
         </div>
       </div>
 
-      <h1 className="mt-6 font-display text-4xl sm:text-5xl font-semibold tracking-wider flex items-center" aria-label="QirvoGlow">
+      <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-wider flex items-center" aria-label="QirvoGlow">
         {LETTERS.map((ch, i) => (
           <span
             key={i} className="inline-block"
@@ -334,7 +331,7 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
         {tagline}
       </p>
       <span className="qgx-splash-rule" aria-hidden="true" style={{ opacity: radiant ? 1 : 0 }}><i />✦<i /></span>
-      <p dir="rtl" lang="ar" className="mt-2 px-6 text-center text-[28px] leading-[1.9] transition-all duration-700"
+      <p dir="rtl" lang="ar" className="mt-0 px-6 text-center text-[25px] leading-[1.7] transition-all duration-700"
         style={{ opacity: radiant ? 1 : 0, fontFamily: "'Scheherazade New','Amiri Quran',serif" }}>
         {['ٱقْرَأْ','بِٱسْمِ','رَبِّكَ','ٱلَّذِى','خَلَقَ','﴿١﴾','خَلَقَ','ٱلْإِنسَٰنَ','مِنْ','عَلَقٍ','﴿٢﴾'].map((w, i) => {
           const wi = i < 5 ? i : i === 5 ? -2 : i === 10 ? -3 : i - 1;
