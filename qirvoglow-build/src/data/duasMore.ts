@@ -190,7 +190,7 @@ export const MORE_DUAS: DuaItem[] = [
   "transliteration": "Astaghfirullaha wa atubu ilayh.",
   "translationEn": "I seek Allah’s forgiveness and turn to Him in repentance.",
   "translationBn": "আমি আল্লাহর কাছে ক্ষমা চাই এবং তাঁর দিকে ফিরে আসি।",
-  "source": "Sahih al-Bukhari 6307",
+  "source": "Sahih Muslim 2702",
   "count": 100
  },
  {

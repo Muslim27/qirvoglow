@@ -100,12 +100,17 @@ export const AllDuas: React.FC<Props> = ({ language, favorites, onToggleFavorite
     } catch { /* ignore */ }
   };
 
+  const timesLabel = (d: DuaItem) => (d.category === 'quran' && d.count <= 1 ? '' : bn ? `${num(d.count)} বার পড়ুন` : d.count === 1 ? T('Read once') : T('Read {0} times', d.count));
+
   const duaRows = (list: DuaItem[]) => (
     <div className="space-y-3">
       {list.map((d, i) => (
         <button key={d.id} type="button" data-dua={d.id} onClick={() => openDua(d.id)} className="qg-lib-card w-full rounded-2xl border p-4 text-left flex items-center gap-3 cursor-pointer" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
           <QGAyahOrnament number={i + 1} className="w-10 h-10" />
-          <span className="flex-1 min-w-0 font-bold text-base leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</span>
+          <span className="flex-1 min-w-0">
+            <span className="block font-bold text-base leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</span>
+            {timesLabel(d) && <span className="qgx-times">{timesLabel(d)}</span>}
+          </span>
           <ChevronRight className="w-5 h-5 shrink-0 rtl:rotate-180" style={{ color: 'var(--qg-gold)' }} />
         </button>
       ))}
@@ -145,16 +150,17 @@ export const AllDuas: React.FC<Props> = ({ language, favorites, onToggleFavorite
             <ArrowLeft className="w-5 h-5 rtl:rotate-180" />
           </button>
           <div className="flex-1 min-w-0">
-            <div className="text-xs" style={{ color: 'var(--qg-text-muted)' }}>{heading}{i >= 0 ? ` · ${num(i + 1)}/${num(list.length)}` : ''}</div>
+            <div className="text-xs" style={{ color: 'var(--qg-text-muted)' }}><bdi>{heading}</bdi>{i >= 0 ? ` · ${num(i + 1)}/${num(list.length)}` : ''}</div>
             <h2 className="text-xl font-bold leading-snug" style={{ color: 'var(--qg-text)' }}>{duaTitle(d, language)}</h2>
           </div>
         </div>
         <article className="qg-lib-card rounded-3xl border p-4 space-y-4" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
+          {timesLabel(d) && <div className="qgx-times-big">🔁 {timesLabel(d)}</div>}
           {arabicBlock(d)}
           <p className="text-[15px] italic leading-relaxed" style={{ color: 'var(--qg-gold)' }}>{translitInScript(d.transliteration, language)}</p>
           <p className="text-base leading-relaxed" style={{ color: 'var(--qg-text)' }}>{duaTranslation(d, language)}</p>
           <div className="flex items-center justify-between gap-2">
-            <span className="qg-lib-source">{source}{d.count > 1 ? ` · ${num(d.count)}×` : ''}</span>
+            <span className="qg-lib-source">{source}</span>
             <span className="flex gap-2 shrink-0">
               <button type="button" aria-label={duaUi('favorite', language)} onClick={() => onToggleFavorite(d.id)} className="qg-lib-iconbtn cursor-pointer" style={{ color: fav ? 'var(--qg-gold)' : 'var(--qg-text-subtle)' }}>
                 <Heart className="w-4 h-4" fill={fav ? 'currentColor' : 'none'} />

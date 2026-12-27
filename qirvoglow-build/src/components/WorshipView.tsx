@@ -9,6 +9,7 @@ import { QgSelect } from './QgSelect';
 import { PrayerSummaryCard } from './PrayerSummaryCard';
 import { QgTimePicker } from './QgTimePicker';
 import { QuizFireworks } from './QuizFireworks';
+import { QuizTimer, VoiceFemaleIcon, VoiceMaleIcon } from './QgxArt';
 import { customJamaatCsv, rawCustomJamaatMinutes, jamaatModeOf, effectiveLockOffsets, jamaatHoursFor, lockDefaultsFor, lockOffsetsCsvFor, detectCountryCode } from '../lib/lockOffsets';
 export const lockOffsetsCsv = lockOffsetsCsvFor;
 
@@ -356,6 +357,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const [quizBurst, setQuizBurst] = useState(0);
   const [quizWrongBurst, setQuizWrongBurst] = useState(0);
   const [quizRound, setQuizRound] = useState(0);
+  const quizMissedRef = React.useRef(0);
   const quizTimerRef = React.useRef(0);
 
   // Tick only where a per-second clock/countdown is actually visible.
@@ -445,6 +447,39 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     );
   };
 
+
+  const answerQuiz = (picked: number) => {
+    if (quizPicked !== null) return;
+    const bn = settings.language === 'bn';
+    const name = NAMES_OF_ALLAH[quizIdx];
+    const isCorrect = picked === name.number;
+    const nextStreak = isCorrect ? quizStreak + 1 : 0;
+    setQuizPicked(picked);
+    setQuizStreak(nextStreak);
+    if (isCorrect) { setQuizPoints((v) => v + 10 + Math.min(quizStreak, 5) * 2); setQuizCorrectCount((v) => v + 1); }
+    else setQuizWrongCount((v) => v + 1);
+    playQuizResult(isCorrect);
+    if (isCorrect) setQuizBurst((v) => v + 1); else setQuizWrongBurst((v) => v + 1);
+    onRecordQuizResult(isCorrect, nextStreak);
+    setQuizFeedback({
+      correct: isCorrect,
+      message: isCorrect
+        ? (bn ? `মাশাআল্লাহ! সঠিক — ${name.meaningBn} (+২ জেমস)` : T("MashaAllah! Correct — {0} (+2 Gems)", name.meaningEn))
+        : picked === -1
+          ? (bn ? `সময় শেষ! সঠিক অর্থ: ${name.meaningBn}` : T("Time's up — meaning: {0}", name.meaningEn))
+          : (bn ? `হয়নি — সঠিক অর্থ: ${name.meaningBn}` : T("Not quite — meaning: {0}", name.meaningEn)),
+    });
+    quizTimerRef.current = window.setTimeout(() => {
+      setQuizFeedback(null);
+      setQuizPicked(null);
+      setQuizIdx((prev) => {
+        let next = Math.floor(Math.random() * 99);
+        if (next === prev) next = (next + 1) % 99;
+        return next;
+      });
+      setQuizRound((v) => v + 1);
+    }, isCorrect ? 2700 : 2000);
+  };
 
   const playNameAudio = (n: (typeof NAMES_OF_ALLAH)[number]) => {
     if (playingAllRef.current) stopAllNames();
@@ -1513,56 +1548,30 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
       {subView === 'names' && (
         <div className="qg-enter qg-names space-y-5">
           {/* Name of the Day Banner */}
-          <div
-            className="rounded-3xl p-6 border flex flex-col sm:flex-row sm:items-center justify-between gap-4 qg-mushaf-surface qg-premium-card qg-names-hero"
-            style={{ borderColor: 'var(--qg-border-strong)' }}
-          >
-            <div className="space-y-1">
-              <div className="flex items-center gap-3">
-                <img decoding="async" src="/icons/names99.png" alt="" aria-hidden="true" width={56} height={56} className="w-14 h-14 object-contain shrink-0" style={{ filter: 'drop-shadow(0 4px 10px rgba(4,60,40,0.3))' }} />
-                <span className="text-xs font-medium" style={{ color: 'var(--qg-glow)' }}>
-                  {strings.nameOfTheDay} · #{settings.language === 'bn' ? bnDigits(NAMES_OF_ALLAH[dailyNameIdx].number) : NAMES_OF_ALLAH[dailyNameIdx].number}
-                </span>
-              </div>
-              <div className="flex items-baseline gap-4 flex-wrap">
-                <span className="font-quran-uthmani text-4xl" style={{ color: 'var(--qg-gold-bright)' }}>
-                  {NAMES_OF_ALLAH[dailyNameIdx].arabic}
-                </span>
-                <span className="text-lg font-semibold" style={{ color: 'var(--qg-text)' }}>
-                  {translitInScript(NAMES_OF_ALLAH[dailyNameIdx].transliteration, settings.language)} —{' '}
-                  {settings.language === 'bn'
-                    ? NAMES_OF_ALLAH[dailyNameIdx].meaningBn
-                    : NAMES_OF_ALLAH[dailyNameIdx].meaningEn}
-                </span>
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2 w-full sm:w-auto shrink-0">
+          <div className="rounded-3xl border qg-mushaf-surface qgx-name-hero">
+            <span className="qgx-chip">
+              <img decoding="async" src="/icons/names99.png" alt="" aria-hidden="true" width={26} height={26} />
+              {settings.language === 'bn' ? `আজকের আল্লাহর নাম · #${bnDigits(NAMES_OF_ALLAH[dailyNameIdx].number)}` : `${strings.nameOfTheDay} · #${NAMES_OF_ALLAH[dailyNameIdx].number}`}
+            </span>
+            <span className="qgx-name-arabic font-quran-uthmani">{NAMES_OF_ALLAH[dailyNameIdx].arabic}</span>
+            <span className="qgx-name-title">{translitInScript(NAMES_OF_ALLAH[dailyNameIdx].transliteration, settings.language)}</span>
+            <span className="qgx-name-meaning">{settings.language === 'bn' ? NAMES_OF_ALLAH[dailyNameIdx].meaningBn : NAMES_OF_ALLAH[dailyNameIdx].meaningEn}</span>
+            <div className="qgx-name-actions">
               <button
                 type="button"
-                onClick={() => speakArabic(NAMES_OF_ALLAH[dailyNameIdx].arabic, 0.8, (settings as any).ttsVoice === 'female')}
-                className="qg-names-listen"
+                onClick={() => playNameAudio(NAMES_OF_ALLAH[dailyNameIdx])}
+                className="qgx-btn qgx-listen"
               >
-                <span className="qg-eq" aria-hidden="true">{[5,8,11,14,9].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
-                <span className="qg-names-disc"><Play className="w-3.5 h-3.5 ml-0.5" fill="currentColor" strokeWidth={0} /></span>
-                <span className="qg-names-label">{settings.language === 'bn' ? 'শুনুন' : T("Listen")}</span>
+                <span className="qgx-btn-ico">{playingName === NAMES_OF_ALLAH[dailyNameIdx].number && !playingAllNames ? <Pause className="w-4 h-4" fill="currentColor" strokeWidth={0} /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" strokeWidth={0} />}</span>
+                <span>{settings.language === 'bn' ? 'শুনুন' : T("Listen")}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setNamesMode((m) => (m === 'browse' ? 'quiz' : 'browse'))}
-                className="qg-names-listen qg-names-quiz"
-              >
-                <span className="qg-eq" aria-hidden="true">{[6,10,13,8].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
-                <span className="qg-names-disc qg-names-disc-gold"><Trophy className="w-3.5 h-3.5" /></span>
-                <span className="qg-names-label">{namesMode === 'browse' ? strings.quizMode : settings.language === 'bn' ? '৯৯ নাম দেখুন' : T("Browse 99")}</span>
+              <button type="button" onClick={() => setNamesMode((m) => (m === 'browse' ? 'quiz' : 'browse'))} className="qgx-btn qgx-quiz">
+                <span className="qgx-btn-ico"><Trophy className="w-4 h-4" /></span>
+                <span>{namesMode === 'browse' ? strings.quizMode : settings.language === 'bn' ? '৯৯ নাম দেখুন' : T("Browse 99")}</span>
               </button>
-              <button
-                type="button"
-                onClick={playAllNames}
-                className={`qg-names-listen qg-names-all ${playingAllNames ? 'qg-names-playing' : ''}`}
-              >
-                <span className="qg-eq" aria-hidden="true">{[5,8,11,14,9].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
-                <span className="qg-names-disc">{playingAllNames ? <Pause className="w-3.5 h-3.5" fill="currentColor" strokeWidth={0} /> : <Play className="w-3.5 h-3.5 ml-0.5" fill="currentColor" strokeWidth={0} />}</span>
-                <span className="qg-names-label">{playingAllNames ? (settings.language === 'bn' ? 'বন্ধ করুন' : T("Stop")) : (settings.language === 'bn' ? '৯৯ নাম সব শুনুন' : T("Listen All 99"))}</span>
+              <button type="button" onClick={playAllNames} className="qgx-btn qgx-all">
+                <span className="qgx-btn-ico">{playingAllNames ? <Pause className="w-4 h-4" fill="currentColor" strokeWidth={0} /> : <Play className="w-4 h-4 ml-0.5" fill="currentColor" strokeWidth={0} />}</span>
+                <span>{playingAllNames ? (settings.language === 'bn' ? 'বন্ধ করুন' : T("Stop")) : (settings.language === 'bn' ? '৯৯ নাম সব শুনুন' : T("Listen All 99"))}</span>
               </button>
             </div>
           </div>
@@ -1590,11 +1599,19 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
               <button type="button" className="qg-quiz-restart" onClick={() => {
                 window.clearTimeout(quizTimerRef.current);
                 setQuizPoints(0); setQuizCorrectCount(0); setQuizWrongCount(0); setQuizStreak(0);
-                setQuizBurst(0); setQuizWrongBurst(0); setQuizPicked(null); setQuizFeedback(null);
+                setQuizBurst(0); setQuizWrongBurst(0); setQuizPicked(null); setQuizFeedback(null); quizMissedRef.current = 0;
                 setQuizIdx((prev) => (prev + 1 + Math.floor(Math.random() * 98)) % 99);
                 setQuizRound((v) => v + 1);
               }}><span className="qg-quiz-restart-ico" aria-hidden="true"><RotateCcw size={16} strokeWidth={3} /></span>{settings.language === 'bn' ? 'শুরু থেকে আবার' : T("Restart quiz")}</button>
               <div key={quizRound} className="qg-quiz-next space-y-6">
+              <QuizTimer
+                stopped={quizPicked !== null}
+                hold={quizMissedRef.current >= 3}
+                bn={settings.language === 'bn'}
+                resumeLabel={settings.language === 'bn' ? 'চালিয়ে যান' : T("Continue")}
+                onTimeout={() => { quizMissedRef.current += 1; answerQuiz(-1); }}
+                onResume={() => { quizMissedRef.current = 0; setQuizRound((v) => v + 1); }}
+              />
               <div>
                 <div className="font-quran-uthmani text-5xl" style={{ color: 'var(--qg-gold-bright)' }}>
                   {NAMES_OF_ALLAH[quizIdx].arabic}
@@ -1618,34 +1635,7 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
                     key={opt.number}
                     type="button"
                     disabled={revealed}
-                    onClick={() => {
-                      if (quizPicked !== null) return;
-                      const isCorrect = isCorrectOpt;
-                      const nextStreak = isCorrect ? quizStreak + 1 : 0;
-                      setQuizPicked(opt.number);
-                      setQuizStreak(nextStreak);
-                      if (isCorrect) { setQuizPoints((v) => v + 10 + Math.min(quizStreak, 5) * 2); setQuizCorrectCount((v) => v + 1); }
-                      else setQuizWrongCount((v) => v + 1);
-                      playQuizResult(isCorrect);
-                      if (isCorrect) setQuizBurst((v) => v + 1); else setQuizWrongBurst((v) => v + 1);
-                      onRecordQuizResult(isCorrect, nextStreak);
-                      setQuizFeedback({
-                        correct: isCorrect,
-                        message: isCorrect
-                          ? (settings.language === 'bn' ? `মাশাআল্লাহ! সঠিক — ${NAMES_OF_ALLAH[quizIdx].meaningBn} (+২ জেমস)` : T("MashaAllah! Correct — {0} (+2 Gems)", NAMES_OF_ALLAH[quizIdx].meaningEn))
-                          : (settings.language === 'bn' ? `হয়নি — সঠিক অর্থ: ${NAMES_OF_ALLAH[quizIdx].meaningBn}` : T("Not quite — meaning: {0}", NAMES_OF_ALLAH[quizIdx].meaningEn)),
-                      });
-                      quizTimerRef.current = window.setTimeout(() => {
-                        setQuizFeedback(null);
-                        setQuizPicked(null);
-                        setQuizIdx((prev) => {
-                          let next = Math.floor(Math.random() * 99);
-                          if (next === prev) next = (next + 1) % 99;
-                          return next;
-                        });
-                        setQuizRound((v) => v + 1);
-                      }, isCorrect ? 2700 : 2000);
-                    }}
+                    onClick={() => { quizMissedRef.current = 0; answerQuiz(opt.number); }}
                     className={`min-h-[52px] px-4 rounded-2xl border-2 text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-2 ${showRed ? 'qg-quiz-shake' : showGreen ? 'qg-quiz-pop' : ''}`}
                     style={{
                       background: showGreen ? 'linear-gradient(135deg,#10b981,#047857)' : showRed ? 'linear-gradient(135deg,#ef4444,#b91c1c)' : 'var(--qg-surface)',
@@ -1685,19 +1675,20 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             <>
               <div className="qg-voice-row flex items-center gap-2.5 flex-wrap">
                 <span className="qg-voice-label text-xs font-bold" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? 'কণ্ঠ:' : T("Voice:")}</span>
-                {([['male', settings.language === 'bn' ? 'পুরুষ' : T("Male"), '👨'], ['female', settings.language === 'bn' ? 'মহিলা' : T("Female"), '👩']] as const).map(([id,label,icon]) => {
+                <div className="qgx-voices">
+                {([['male', settings.language === 'bn' ? 'পুরুষ' : T("Male"), VoiceMaleIcon], ['female', settings.language === 'bn' ? 'মহিলা' : T("Female"), VoiceFemaleIcon]] as const).map(([id, label, Icon]) => {
                   const active = ((settings as any).ttsVoice || 'male') === id;
                   return (
                   <button key={id} type="button" aria-pressed={active}
-                    onClick={() => { onUpdateSettings({ ttsVoice: id } as any); speakArabic(NAMES_OF_ALLAH[dailyNameIdx].arabic, 0.8, id === 'female'); }}
-                    className={`qg-voice-pill ${active ? 'qg-voice-active' : ''}`}>
-                    <span className="qg-voice-disc">{icon}</span>
-                    <span>{label}</span>
-                    <span className="qg-eq qg-eq-sm" aria-hidden="true">{[6,10,14,9].map((h,i)=>(<span key={i} className="qg-eq-bar" style={{height:h,animationDelay:`${i*0.11}s`}} />))}</span>
-                    {active && <span className="qg-voice-check">✓</span>}
+                    onClick={() => { onUpdateSettings({ ttsVoice: id } as any); if (id === 'male') playNameAudio(NAMES_OF_ALLAH[dailyNameIdx]); else speakArabic(NAMES_OF_ALLAH[dailyNameIdx].arabic, 0.8, true); }}
+                    className={`qgx-voice${active ? ' qgx-voice-on' : ''}`}>
+                    <span className="qgx-voice-art"><Icon /></span>
+                    <span className="qgx-voice-name">{label}</span>
+                    {active && <span className="qgx-voice-tick">✓</span>}
                   </button>
                   );
                 })}
+                </div>
                 <span className="text-[11px]" style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'টিপ দিলেই ওই কণ্ঠে শোনাবে' : T("Tap to hear that voice")}</span>
               </div>
               <div className="relative max-w-sm">

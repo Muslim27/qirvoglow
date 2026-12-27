@@ -1,12 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { T } from '../lib/ui';
 import { preloadOfflineBundle } from '../lib/quranApi';
-import { Bookmark, BookOpen, FileText, Search, Trash2 } from 'lucide-react';
+import { Bookmark, BookOpen, FileText, Layers, Search, StickyNote, Trash2 } from 'lucide-react';
 import type { TranslationStrings } from '../data/i18n';
 import { JUZ_START_SURAHS, SURAHS, surahDisplayName, surahMatchesSearch, surahMeaning, revelationLabel, ayahCountLabel } from '../data/surahs';
 import { bnDigits } from '../lib/islamicMath';
 import type { AyahNote, Bookmark as BookmarkItem, LastRead } from '../types';
-import { QGAyahOrnament } from './Icons';
 
 interface QuranHubProps {
   strings: TranslationStrings;
@@ -70,7 +69,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
         <button
           type="button"
           onClick={() => onOpenSurah(lastRead.surah, lastRead.ayah)}
-          className="w-full text-left rounded-3xl p-5 sm:p-6 border flex items-center justify-between gap-4 transition-colors qg-mushaf-surface cursor-pointer group"
+          className="qgx-resume w-full text-left rounded-3xl p-5 sm:p-6 border flex items-center justify-between gap-4 transition-colors qg-mushaf-surface cursor-pointer group"
           style={{ borderColor: 'var(--qg-border-strong)' }}
         >
           <div className="space-y-1 min-w-0">
@@ -89,8 +88,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
               {lastRead.surahArabic}
             </span>
             <span
-              className="w-11 h-11 rounded-2xl flex items-center justify-center transition-transform group-hover:translate-x-0.5"
-              style={{ backgroundColor: 'var(--qg-gold)', color: '#041410' }}
+              className="qgx-resume-btn"
             >
               <BookOpen className="w-5 h-5" />
             </span>
@@ -101,15 +99,15 @@ export const QuranHub: React.FC<QuranHubProps> = ({
       {/* Search + Segmented Tabs */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div
-          className="qg-tabbar flex items-center gap-1 p-1 rounded-xl border overflow-x-auto"
+          className="qg-tabbar qgx-qtabs flex items-center gap-1 p-1 rounded-xl border"
           style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
         >
           {(
             [
-              { id: 'surahs', label: `${strings.surahs} (${language === 'bn' ? bnDigits(114) : 114})` },
-              { id: 'juz', label: `${strings.juz} (${language === 'bn' ? bnDigits(30) : 30})` },
-              { id: 'bookmarks', label: `${strings.bookmarks} (${language === 'bn' ? bnDigits(bookmarks.length) : bookmarks.length})` },
-              { id: 'notes', label: `${strings.notes} (${language === 'bn' ? bnDigits(notes.length) : notes.length})` },
+              { id: 'surahs', icon: BookOpen, label: `${strings.surahs} (${language === 'bn' ? bnDigits(114) : 114})` },
+              { id: 'juz', icon: Layers, label: `${strings.juz} (${language === 'bn' ? bnDigits(30) : 30})` },
+              { id: 'bookmarks', icon: Bookmark, label: `${strings.bookmarks} (${language === 'bn' ? bnDigits(bookmarks.length) : bookmarks.length})` },
+              { id: 'notes', icon: StickyNote, label: `${strings.notes} (${language === 'bn' ? bnDigits(notes.length) : notes.length})` },
             ] as const
           ).map((item) => (
             <button
@@ -122,7 +120,8 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 color: tab === item.id ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
               }}
             >
-              {item.label}
+              <item.icon className="qgx-qtab-ico" aria-hidden="true" />
+              <span>{item.label}</span>
             </button>
           ))}
         </div>
@@ -149,8 +148,8 @@ export const QuranHub: React.FC<QuranHubProps> = ({
 
       {/* Offline Core Surahs Hint */}
       {tab === 'surahs' && !query && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs" style={{ color: 'var(--qg-text-muted)' }}>
-          <span>{language === 'bn' ? 'অফলাইন সূরা প্রস্তুত:' : T("Offline core ready:")}</span>
+        <div className="qgx-offline flex flex-wrap items-center gap-2 text-xs" style={{ color: 'var(--qg-text-muted)' }}>
+          <span className="w-full">{language === 'bn' ? 'অফলাইন সূরা প্রস্তুত:' : T("Offline core ready:")}</span>
           {[1, 103, 108, 112, 113, 114].map((num) => {
             const s = SURAHS[num - 1];
             return (
@@ -158,8 +157,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 key={num}
                 type="button"
                 onClick={() => onOpenSurah(num)}
-                className="underline decoration-[#d8b268]/40 underline-offset-4 hover:text-[#5ef2a5] cursor-pointer"
-                style={{ color: 'var(--qg-gold)' }}
+                className="qgx-pill cursor-pointer"
               >
                 {surahDisplayName(s.number, language)}
               </button>
@@ -178,11 +176,11 @@ export const QuranHub: React.FC<QuranHubProps> = ({
               type="button"
               onPointerDown={() => preloadOfflineBundle()}
               onClick={() => onOpenSurah(s.number)}
-              className="qg-cv-row rounded-2xl p-4 border text-left flex items-center justify-between gap-3 cursor-pointer"
+              className="qg-cv-row qgx-row rounded-2xl p-4 border text-left flex items-center justify-between gap-3 cursor-pointer"
               style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
             >
               <div className="flex items-center gap-3.5 min-w-0">
-                <QGAyahOrnament number={s.number} className="w-10 h-10" />
+                <span className="qgx-num">{language === 'bn' ? bnDigits(s.number) : s.number}</span>
                 <div className="min-w-0">
                   <div className="font-semibold text-sm truncate" style={{ color: 'var(--qg-text)' }}>
                     {surahDisplayName(s.number, language)}
@@ -196,7 +194,7 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 <div className="font-quran-uthmani text-2xl leading-none" style={{ color: 'var(--qg-gold)' }}>
                   {s.nameArabic}
                 </div>
-                <div className="text-[11px] mt-1" style={{ color: 'var(--qg-text-subtle)' }}>
+                <div className="qgx-place">
                   {revelationLabel(s.revelation, language)}
                 </div>
               </div>
@@ -219,11 +217,11 @@ export const QuranHub: React.FC<QuranHubProps> = ({
                 key={j.juz}
                 type="button"
                 onClick={() => onOpenSurah(j.surah, j.ayah)}
-                className="qg-cv-row rounded-2xl p-4 border text-left flex items-center justify-between gap-3 cursor-pointer"
+                className="qg-cv-row qgx-row rounded-2xl p-4 border text-left flex items-center justify-between gap-3 cursor-pointer"
                 style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <QGAyahOrnament number={j.juz} className="w-10 h-10" />
+                  <span className="qgx-num">{language === 'bn' ? bnDigits(j.juz) : j.juz}</span>
                   <div className="min-w-0">
                     <div className="font-semibold text-sm truncate" style={{ color: 'var(--qg-text)' }}>
                       {language === 'bn' ? `পারা ${bnDigits(j.juz)}` : T("Juz {0}", j.juz)} · {j.label}

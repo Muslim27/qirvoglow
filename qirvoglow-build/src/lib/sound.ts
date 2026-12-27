@@ -268,23 +268,28 @@ export function playQuizResult(correct: boolean) {
     tone(freq * 2, at, vol * 0.12, dur * 0.6);
   };
   if (correct) {
-    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => mallet(f, now + i * 0.075, 0.34, i === 4 ? 0.9 : 0.4));
-    [523.25, 659.25, 783.99].forEach((f) => tone(f, now + 0.42, 0.11, 1.3, 'triangle'));
-    [1568, 2093, 2637, 3136].forEach((f, i) => tone(f, now + 0.55 + i * 0.09, 0.07, 0.45));
-    // applause: many tiny noise claps
-    const clap = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.05), ctx.sampleRate);
-    const data = clap.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
-    for (let i = 0; i < 46; i++) {
-      const at = now + 0.35 + (i / 46) * 1.5 + Math.random() * 0.05;
-      const src = ctx.createBufferSource(); src.buffer = clap;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1800; bp.Q.value = 0.9;
-      const g = ctx.createGain(); g.gain.value = 0.3 * (1 - (i / 46) * 0.8);
-      src.connect(bp); bp.connect(g); g.connect(out);
-      src.start(at);
-    }
-    [0.26, 0.5].forEach((d) => tone(150, now + d, 0.3, 0.3, 'sine', 45));
-    triggerHaptic([20, 40, 20, 40, 30]);
+    // Soft celesta bells with a gentle echo: no claps, thumps or noise.
+    const echo = ctx.createDelay(); echo.delayTime.value = 0.17;
+    const fb = ctx.createGain(); fb.gain.value = 0.28;
+    const wet = ctx.createGain(); wet.gain.value = 0.35;
+    echo.connect(fb); fb.connect(echo); echo.connect(wet); wet.connect(out);
+    const bell = (freq: number, at: number, vol: number, dur: number) => {
+      [[1, 1], [2, 0.28], [3, 0.08]].forEach(([mult, amp]) => {
+        const o = ctx.createOscillator(); const g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = freq * mult;
+        g.gain.setValueAtTime(0.0001, at);
+        g.gain.linearRampToValueAtTime(vol * amp, at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, at + dur / mult);
+        o.connect(g); g.connect(out); g.connect(echo);
+        o.start(at); o.stop(at + dur + 0.05);
+      });
+    };
+    bell(783.99, now, 0.3, 0.7);
+    bell(987.77, now + 0.11, 0.3, 0.7);
+    bell(1174.66, now + 0.22, 0.3, 0.8);
+    bell(1567.98, now + 0.36, 0.34, 1.5);
+    bell(783.99, now + 0.36, 0.14, 1.5);
+    triggerHaptic([18, 50, 28]);
   } else {
     mallet(329.63, now, 0.34, 0.3);
     mallet(246.94, now + 0.2, 0.36, 0.6);

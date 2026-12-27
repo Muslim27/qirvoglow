@@ -188,6 +188,21 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
       }}
     >
 
+      {/* 6.4.8: night sky, crescent, mosque skyline, golden frame, progress */}
+      <div className="qgx-sky" aria-hidden="true">
+        {Array.from({ length: 34 }).map((_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, top: `${(i * 53) % 62}%`, width: 1.5 + (i % 3), height: 1.5 + (i % 3), animationDelay: `${(i % 9) * 0.27}s` }} />
+        ))}
+        <b className="qgx-shoot" />
+      </div>
+      <svg className="qgx-moon" viewBox="0 0 60 60" aria-hidden="true"><path d="M38 6a25 25 0 1 0 16 40A21 21 0 0 1 38 6z" fill="#f2d89d" /><path d="M48 16l2.2 5 5.300.6-4 3.600 1.100 5.300-4.600-2.700-4.700 2.700 1.200-5.300-4-3.600 5.300-.6z" fill="#fff3cf" /></svg>
+      <div className="qgx-frame" aria-hidden="true" />
+      <svg className="qgx-skyline" viewBox="0 0 360 90" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M0 90V70h14V34l5-10 5 10v36h16V62c0-12 14-18 22-24 8 6 22 12 22 24v8h22V55c0-20 26-30 44-44l4-9 4 9c18 14 44 24 44 44v15h22v-8c0-12 14-18 22-24 8 6 22 12 22 24v8h16V34l5-10 5 10v36h14v20z" fill="#06231a" stroke="rgba(216,178,104,.55)" strokeWidth="1" />
+      </svg>
+      {radiant && <span className="qgx-burst" aria-hidden="true" />}
+      <span className="qgx-progress" aria-hidden="true"><span style={{ width: `${Math.max(6, ((wordIdx + 1) / 9) * 100)}%` }} /></span>
+
       <div className="relative flex items-center justify-center" style={{ width: 360, height: 320, perspective: 1000 }}>
         <div
           className="absolute bottom-14 w-60 h-52 pointer-events-none transition-all duration-700 ease-out"

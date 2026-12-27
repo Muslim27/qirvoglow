@@ -315,48 +315,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </button>
       </section>
 
-      {/* Quiet Widget Strip: Daily Ayah + Name of the Day */}
+      {/* Daily Ayah + Name of the Day */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <button
-          type="button"
-          onClick={() => onOpenSurah(dailyAyah.surah, dailyAyah.ayah)}
-          className="lg:col-span-8 rounded-3xl p-6 border text-left space-y-3 transition-colors hover:border-[#d8b268]/40 cursor-pointer"
-          style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span style={{ color: 'var(--qg-gold)' }}>{strings.dailyAyah}</span>
-            <span className="font-mono-num" style={{ color: 'var(--qg-text-subtle)' }}>{dailyAyah.ref}</span>
-          </div>
-          <p className="font-quran-uthmani text-2xl sm:text-3xl leading-[1.9] text-right" dir="rtl" style={{ color: 'var(--qg-text)' }}>
-            {cleanAyahText(dailyAyah.arabic)}
-          </p>
-          <p className={`text-sm ${settings.language === 'bn' ? 'font-bengali' : ''}`} style={{ color: 'var(--qg-text-muted)' }}>
-            “{settings.language === 'bn' ? dailyAyah.bn : dailyAyah.en}”
-          </p>
+        <button type="button" onClick={() => onOpenSurah(dailyAyah.surah, dailyAyah.ayah)} className="qgx-day lg:col-span-8 rounded-3xl border cursor-pointer">
+          <span className="qgx-chip"><BookOpen className="w-4 h-4" />{settings.language === 'bn' ? 'আজকের কুরআনের আয়াত' : strings.dailyAyah}</span>
+          <span className="qgx-ayah font-quran-uthmani" dir="rtl">{cleanAyahText(dailyAyah.arabic)}</span>
+          <span className="qgx-meaning">“{settings.language === 'bn' ? dailyAyah.bn : dailyAyah.en}”</span>
+          <span className="qgx-day-foot">
+            <span className="qgx-ref">
+              {settings.language === 'bn'
+                ? `সূরা ${surahDisplayName(dailyAyah.surah, 'bn')} · আয়াত ${bnDigits(dailyAyah.ayah)}`
+                : `${surahDisplayName(dailyAyah.surah, settings.language)} · ${dailyAyah.surah}:${dailyAyah.ayah}`}
+            </span>
+            <span className="qgx-go">{settings.language === 'bn' ? 'পড়ুন' : T("Read")} <ArrowRight className="w-4 h-4" /></span>
+          </span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onOpenWorship('names')}
-          className="lg:col-span-4 rounded-3xl p-6 border text-left flex flex-col justify-between transition-colors hover:border-[#5ef2a5]/35 cursor-pointer"
-          style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span style={{ color: 'var(--qg-glow)' }}>{strings.nameOfTheDay}</span>
-            <span className="font-mono-num" style={{ color: 'var(--qg-text-subtle)' }}>#{dailyName.number}</span>
-          </div>
-          <div className="my-4">
-            <div className="font-quran-uthmani text-4xl" style={{ color: 'var(--qg-gold-bright)' }}>
-              {cleanAyahText(dailyName.arabic)}
-            </div>
-            <div className="mt-1 font-semibold text-base" style={{ color: 'var(--qg-text)' }}>
-              {translitInScript(dailyName.transliteration, settings.language)}
-            </div>
-            <div className="text-xs mt-0.5" style={{ color: 'var(--qg-text-muted)' }}>
-              {settings.language === 'bn' ? dailyName.meaningBn : dailyName.meaningEn}
-            </div>
-          </div>
-        </button>
+        <div className="qgx-day lg:col-span-4 rounded-3xl border">
+          <span className="qgx-chip"><img decoding="async" src="/icons/names99.png" alt="" width={22} height={22} />{settings.language === 'bn' ? 'আজকের আল্লাহর নাম' : strings.nameOfTheDay}</span>
+          <span className="qgx-name-arabic font-quran-uthmani">{cleanAyahText(dailyName.arabic)}</span>
+          <span className="qgx-name-title">{translitInScript(dailyName.transliteration, settings.language)}</span>
+          <span className="qgx-name-meaning">{settings.language === 'bn' ? dailyName.meaningBn : dailyName.meaningEn}</span>
+          <span className="qgx-day-foot">
+            <button type="button" className="qgx-pill cursor-pointer" onClick={() => { const a = new Audio(`/audio/names/name-${String(dailyName.number).padStart(2, '0')}.mp3`); a.play().catch(() => {}); }}>
+              ▶ {settings.language === 'bn' ? 'শুনুন' : T("Listen")}
+            </button>
+            <button type="button" className="qgx-go cursor-pointer" onClick={() => onOpenWorship('names')}>
+              {settings.language === 'bn' ? '৯৯ নাম' : T("99 Names")} <ArrowRight className="w-4 h-4" />
+            </button>
+          </span>
+        </div>
       </section>
 
       {/* Calm Feature Tiles with Custom Geometric Icons */}
@@ -393,10 +381,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 key={tile.label}
                 type="button"
                 onClick={tile.action}
-                className="qg-cv-tile qg-worship-tile rounded-2xl p-4 sm:p-5 border text-left space-y-3 cursor-pointer group"
+                className="qg-cv-tile qg-worship-tile qgx-tile rounded-2xl p-4 border cursor-pointer group"
                 style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}
               >
-                <img
+                <span className="qgx-medal"><img
                   src={(tile as any).img}
                   alt=""
                   width={48}
@@ -405,12 +393,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   style={{ filter: 'drop-shadow(0 4px 10px rgba(4,60,40,0.25))' }}
                   loading="lazy"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-                />
-                <div>
-                  <div className="text-sm font-semibold truncate" style={{ color: 'var(--qg-text)' }}>
+                /></span>
+                <div className="qgx-tile-text">
+                  <div className="text-sm font-semibold" style={{ color: 'var(--qg-text)' }}>
                     {tile.label}
                   </div>
-                  <div className="text-xs mt-0.5 truncate" style={{ color: 'var(--qg-text-muted)' }}>
+                  <div className="text-xs mt-0.5" style={{ color: 'var(--qg-text-muted)' }}>
                     {tile.sub}
                   </div>
                 </div>
