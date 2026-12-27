@@ -12,6 +12,7 @@ type Props = { settings: AppSettings; onUpdateSettings: (s: Partial<AppSettings>
 export function AlarmPage({ settings, onUpdateSettings }: Props) {
   const bn = settings.language === 'bn';
   const [open, setOpen] = useState<string | null>(null);
+  const [clamped, setClamped] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
   const [perms, setPerms] = useState('');
   const bridge = (window as any).QirvoBridge;
@@ -30,9 +31,14 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
   const locale = bn ? 'bn-BD' : settings.language;
   const clock = (d: Date) => d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', hour12: !settings.use24Hour });
   const dayName = (d: number) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(2023, 0, 1 + d));
+  const span = (m: number) => {
+    const h = Math.floor(m / 60); const r = m % 60;
+    if (bn) return [h ? `${n(h)} ঘণ্টা` : '', r ? `${n(r)} মিনিট` : ''].filter(Boolean).join(' ');
+    return [h ? T('{0} h', h) : '', r ? T('{0} min', r) : ''].filter(Boolean).join(' ');
+  };
   const offsetText = (o: number) => o === 0
     ? (bn ? 'ওয়াক্তের সময়ে' : T('At prayer time'))
-    : o < 0 ? (bn ? `${n(-o)} মিনিট আগে` : T('{0} min before', -o)) : (bn ? `${n(o)} মিনিট পরে` : T('{0} min after', o));
+    : o < 0 ? (bn ? `${span(-o)} আগে` : T('{0} before', span(-o))) : (bn ? `${span(o)} পরে` : T('{0} after', span(o)));
 
   const soonest = alarms
     .filter((a) => a.enabled)
@@ -62,9 +68,25 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
       ? (at ? clock(at) : clock(nextRing({ ...a, enabled: true, days: ALL_DAYS }, settings, now) || now))
       : clock(new Date(2023, 0, 1, ...(a.time.split(':').map(Number) as [number, number])));
     const every = a.days.length === 7;
+    // Picking a clock time for a prayer alarm is stored as minutes from the
+    // prayer, so it keeps following the prayer as the days change.
+    const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    const prayerAt = a.type === 'prayer' ? nextRing({ ...a, offset: 0, enabled: true, days: ALL_DAYS }, settings, now) : null;
+    const value = a.type === 'prayer' ? hm(prayerAt ? new Date(prayerAt.getTime() + a.offset * 60000) : now) : a.time;
+    const pickTime = (t: string) => {
+      if (a.type !== 'prayer' || !prayerAt) { patch(a.id, { time: t, enabled: true }); return; }
+      const [h, m] = t.split(':').map(Number);
+      let diff = h * 60 + m - (prayerAt.getHours() * 60 + prayerAt.getMinutes());
+      diff = ((diff % 1440) + 2160) % 1440 - 720;
+      const offset = Math.max(-180, Math.min(180, diff));
+      setClamped(offset !== diff ? a.id : null);
+      patch(a.id, { offset, enabled: true });
+    };
+    const picker = (cls: string) => (
+      <QgTimePicker value={value} onChange={pickTime} bn={bn} className={cls} display={bn ? bnDigits(time) : time}
+        label={`${name} · ${bn ? 'অ্যালার্মের সময়' : T('Alarm')}`} />
+    );
     const note = `${a.type === 'prayer' ? offsetText(a.offset) : every ? (bn ? 'প্রতিদিন' : T('Every day')) : a.days.map(dayName).join(' ')}`;
-    const sign = a.offset === 0 ? 0 : a.offset < 0 ? -1 : 1;
-    const minutes = Math.abs(a.offset);
     const ways = [
       ['none', '✋', bn ? 'সহজ' : T('Simple'), bn ? 'বোতামে টিপ দিলেই বন্ধ' : T('One tap turns it off')],
       ['math', '➗', bn ? 'অঙ্ক' : T('Sum'), bn ? 'ছোট অঙ্ক মিলিয়ে বন্ধ' : T('Solve a small sum')],
@@ -77,7 +99,7 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
           <span className="qga-medal" aria-hidden="true">{a.prayer ? <PrayerArt n={a.prayer} /> : '⏰'}</span>
           <div className="qga-info">
             <span className="qga-name">{name}</span>
-            <span className="qga-time">{time}</span>
+            {picker('qga-time-btn')}
             <span className="qga-note">{note}</span>
           </div>
           <span className="qg-al-switch">
@@ -92,24 +114,19 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
           <div className="qg-al-edit">
             {a.type === 'prayer' ? (
               <>
-                <small>{bn ? '১. কখন বাজবে?' : T('1. When should it ring?')}</small>
-                <div className="qg-al-chips qga-three">
-                  {([[-1, bn ? 'আগে' : T('Before')], [0, bn ? 'ঠিক সময়ে' : T('On time')], [1, bn ? 'পরে' : T('After')]] as [number, string][]).map(([v, label]) => (
-                    <button key={v} type="button" className={sign === v ? 'is-sel' : ''} onClick={() => patch(a.id, { offset: v * (minutes || 10) })}>{label}</button>
-                  ))}
-                </div>
-                {sign !== 0 && (
-                  <div className="qga-step">
-                    <button type="button" aria-label="-5" onClick={() => patch(a.id, { offset: sign * Math.max(5, minutes - 5) })}>−</button>
-                    <b>{bn ? `${n(minutes)} মিনিট` : T('{0} min', minutes)}</b>
-                    <button type="button" aria-label="+5" onClick={() => patch(a.id, { offset: sign * Math.min(90, minutes + 5) })}>+</button>
-                  </div>
+                <small>{bn ? '১. কয়টায় বাজবে?' : T('1. What time?')}</small>
+                {picker('qga-big-time')}
+                <p className="qga-help">{clamped === a.id
+                  ? (bn ? 'ওয়াক্তের সর্বোচ্চ ৩ ঘণ্টা আগে বা পরে রাখা যায়।' : T('It can be at most 3 hours before or after the prayer.'))
+                  : `${offsetText(a.offset)} · ${bn ? 'সময়ে টিপ দিয়ে বদলান' : T('Tap the time to change it')}`}</p>
+                {a.offset !== 0 && (
+                  <button type="button" className="qga-reset" onClick={() => { setClamped(null); patch(a.id, { offset: 0 }); }}>↺ {bn ? 'ওয়াক্তের সময়ে ফিরিয়ে দিন' : T('Back to prayer time')}</button>
                 )}
               </>
             ) : (
               <>
                 <small>{bn ? '১. কয়টায় বাজবে?' : T('1. What time?')}</small>
-                <QgTimePicker value={a.time} onChange={(t) => patch(a.id, { time: t, enabled: true })} bn={bn} label={bn ? 'অ্যালার্মের সময়' : T('Alarm')} />
+                {picker('qga-big-time')}
                 <input className="qg-al-input" value={a.label} maxLength={40} onChange={(e) => patch(a.id, { label: e.target.value })} placeholder={bn ? 'নাম দিন (ইচ্ছা হলে)' : T('Name (optional)')} />
               </>
             )}

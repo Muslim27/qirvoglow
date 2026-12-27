@@ -94,12 +94,22 @@ export const QgTimePicker: React.FC<Props> = ({ value, onChange, bn, label, clas
         createPortal(
           <div className="qg-tp-backdrop" onClick={() => setOpen(false)}>
             <div className="qg-tp-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={label}>
-              <div className="qg-set-ornament" aria-hidden="true">❖&nbsp;&nbsp;☾&nbsp;&nbsp;❖</div>
+              <div className="qgp-crest" aria-hidden="true">
+                <i />
+                <svg viewBox="0 0 64 64" width="54" height="54">
+                  <circle cx="32" cy="32" r="30" fill="#06281c" stroke="#e6c67c" strokeWidth="3" />
+                  <circle cx="32" cy="32" r="25" fill="none" stroke="rgba(246,221,159,.5)" strokeDasharray="1.500 5.040" strokeWidth="3.500" />
+                  <path d="M32 17v15l10 7" fill="none" stroke="#5ef2a5" strokeWidth="3.500" strokeLinecap="round" />
+                  <circle cx="32" cy="32" r="3.500" fill="#f2d89d" />
+                </svg>
+                <i />
+              </div>
               <div className="qg-tp-title">{label || (bn ? 'সময় বেছে নিন' : T("Choose Time"))}</div>
               <div className="qg-tp-preview font-mono-num">
                 {num(hour)} : {num(minute)} <span>{ampm}</span>
               </div>
               <div className="qg-tp-wheels">
+                <span className="qgp-band" aria-hidden="true" />
                 {col(hourRef, Array.from({ length: 12 }, (_, i) => i + 1), hour, setHour)}
                 <div className="qg-tp-colon">:</div>
                 {col(minRef, Array.from({ length: 60 }, (_, i) => i), minute, setMinute)}

@@ -41,8 +41,9 @@ async function run(name, theme, language, width = 360) {
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /অ্যালার্ম|Alarm/ }).first().click(); await page.waitForTimeout(900);
   await scroll(0); await shot('alarm');
   await page.locator('button.qga-more').first().click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-open');
-  await page.locator('.qg-al-card .qga-three button').nth(0).click(); await page.locator('.qg-al-card .qga-step button').nth(1).click(); await page.waitForTimeout(300); await into('.qga-three'); await shot('alarm-step');
-  await into('.qga-ways'); await shot('alarm-ways');
+  await page.locator('.qg-al-card .qga-big-time').first().click(); await page.waitForTimeout(500); await shot('picker');
+  await page.locator('.qg-tp-wheels .qg-tp-col').nth(1).locator('button').nth(30).click(); await page.waitForTimeout(500);
+  await page.locator('.qg-tp-save').click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-after');
   probeAlarm = await page.locator('.qg-al-card .qga-note').first().innerText();
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /কিবলা|Qibla/ }).first().click(); await page.waitForTimeout(1200);
   await page.evaluate(() => window.__qgCompassState && window.__qgCompassState(1));
