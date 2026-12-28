@@ -17,6 +17,7 @@ export function QiblaCompass({ heading, bearing, km, bn }: Props) {
 
   return (
     <div className={`qg-qcompass ${facing ? 'is-facing' : ''}`}>
+      <div className="qgq-calli" aria-hidden="true" lang="ar" dir="rtl">فَوَلِّ وَجْهَكَ شَطْرَ الْمَسْجِدِ الْحَرَامِ</div>
       <div className="qg-qcompass-read">
         <strong>{n(Math.round(bearing))}°</strong>
         <span>{bn ? 'কিবলা' : T('Qibla')} · {bn ? `কাবা ${n(km.toLocaleString())} কিমি` : T('{0} km to the Kaaba', km.toLocaleString())}</span>
@@ -24,45 +25,56 @@ export function QiblaCompass({ heading, bearing, km, bn }: Props) {
       <svg viewBox="0 0 320 320" className="qg-qcompass-svg" aria-hidden="true">
         <defs>
           <linearGradient id="qcGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#fbeab4" /><stop offset="35%" stopColor="#c99a3c" /><stop offset="55%" stopColor="#f6dc93" /><stop offset="100%" stopColor="#8a6420" />
+            <stop offset="0%" stopColor="#fff2c4" /><stop offset="30%" stopColor="#c99a3c" /><stop offset="52%" stopColor="#fbe6a8" /><stop offset="100%" stopColor="#7d581a" />
           </linearGradient>
-          <radialGradient id="qcFace" cx="50%" cy="38%" r="68%">
-            <stop offset="0%" stopColor="#14694a" /><stop offset="65%" stopColor="#0a3b2a" /><stop offset="100%" stopColor="#041d15" />
+          <radialGradient id="qcFace" cx="50%" cy="40%" r="65%">
+            <stop offset="0%" stopColor="#2c417c" /><stop offset="62%" stopColor="#121c42" /><stop offset="100%" stopColor="#080d22" />
           </radialGradient>
           <linearGradient id="qcNeedle" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="50%" stopColor="#7dffb8" /><stop offset="50%" stopColor="#1fb873" />
+            <stop offset="50%" stopColor="#fff1bd" /><stop offset="50%" stopColor="#c8942f" />
           </linearGradient>
         </defs>
-        <circle cx="160" cy="160" r="156" fill="url(#qcGold)" />
-        <circle cx="160" cy="160" r="146" fill="#06261b" />
-        <circle cx="160" cy="160" r="140" fill="url(#qcFace)" stroke="url(#qcGold)" strokeWidth="1.5" />
+        <circle cx="160" cy="160" r="158" fill="url(#qcGold)" />
+        <circle cx="160" cy="160" r="149" fill="#0a102b" />
+        {Array.from({ length: 48 }, (_, i) => (
+          <circle key={i} cx="160" cy="6.500" r="1.800" fill="#fff6d8" opacity=".85" transform={`rotate(${i * 7.5} 160 160)`} />
+        ))}
+        <circle cx="160" cy="160" r="142" fill="url(#qcFace)" stroke="url(#qcGold)" strokeWidth="2.500" />
         <g className="qg-qcompass-dial" style={{ transform: `rotate(${dialRef.current}deg)` }}>
           {Array.from({ length: 72 }, (_, i) => (
-            <line key={i} x1="160" y1="26" x2="160" y2={i % 6 === 0 ? 40 : 33} stroke={i % 6 === 0 ? '#f6dc93' : 'rgba(255,255,255,.35)'} strokeWidth={i % 6 === 0 ? 2.2 : 1} transform={`rotate(${i * 5} 160 160)`} />
+            <line key={i} x1="160" y1="24" x2="160" y2={i % 6 === 0 ? 37 : 30} stroke={i % 6 === 0 ? '#f6dc93' : 'rgba(214,224,255,.4)'} strokeWidth={i % 6 === 0 ? 2.4 : 1} transform={`rotate(${i * 5} 160 160)`} />
           ))}
           {[30, 60, 120, 150, 210, 240, 300, 330].map((d) => (
-            <text key={d} x="160" y="56" textAnchor="middle" fill="rgba(255,255,255,.65)" fontSize="11" fontWeight="600" transform={`rotate(${d} 160 160)`}>{n(d)}</text>
+            <text key={d} x="160" y="52" textAnchor="middle" fill="rgba(214,224,255,.7)" fontSize="10.500" fontWeight="700" transform={`rotate(${d} 160 160)`}>{n(d)}</text>
           ))}
           {cardinals.map((c, i) => (
-            <text key={i} x="160" y="62" textAnchor="middle" fill={i === 0 ? '#ff6b6b' : '#fff6dc'} fontSize="21" fontWeight="800" transform={`rotate(${i * 90} 160 160)`}>{c}</text>
+            <text key={i} x="160" y="58" textAnchor="middle" fill={i === 0 ? '#ff7b7b' : '#fff3cf'} fontSize="20" fontWeight="800" transform={`rotate(${i * 90} 160 160)`}>{c}</text>
           ))}
-          <circle cx="160" cy="160" r="86" fill="none" stroke="rgba(246,220,147,.22)" />
-          <path d="M160 82 L170 160 L160 238 L150 160 Z M82 160 L160 151 L238 160 L160 169 Z" fill="rgba(246,220,147,.10)" stroke="rgba(246,220,147,.30)" />
+          {/* eight-pointed rosette */}
+          {[0, 45].map((d) => (
+            <rect key={d} x="104" y="104" width="112" height="112" fill="rgba(246,220,147,.05)" stroke="rgba(246,220,147,.38)" transform={`rotate(${d} 160 160)`} />
+          ))}
+          <circle cx="160" cy="160" r="90" fill="none" stroke="rgba(246,220,147,.3)" strokeDasharray="2 6" />
+          <circle cx="160" cy="160" r="46" fill="none" stroke="rgba(246,220,147,.3)" />
           <g transform={`rotate(${bearing} 160 160)`}>
-            <path d="M160 74 L174 160 L160 150 L146 160 Z" fill="url(#qcNeedle)" />
-            <path d="M160 222 L168 160 L160 168 L152 160 Z" fill="rgba(255,255,255,.28)" />
-            <g transform="translate(160 66)">
-              <circle r="22" fill="#052118" stroke="url(#qcGold)" strokeWidth="2.5" />
-              <rect x="-11" y="-10" width="22" height="21" rx="2" fill="#0a0a0a" stroke="#d8b268" strokeWidth="1.2" />
-              <rect x="-11" y="-4" width="22" height="4" fill="#e8c877" />
-              <rect x="1" y="3" width="5" height="8" fill="#c99a3c" />
+            <path d="M160 106 L175 162 L160 152 L145 162 Z" fill="url(#qcNeedle)" stroke="#5a3d08" strokeWidth="1" />
+            <path d="M160 218 L168 158 L160 166 L152 158 Z" fill="rgba(214,224,255,.3)" />
+            {/* the Kaaba, at the rim in the Qibla direction */}
+            <g transform="translate(160 76)">
+              <circle r="30" fill="#f6dc93" opacity=".16" className="qgq-halo" />
+              <circle r="25" fill="#0a102b" stroke="url(#qcGold)" strokeWidth="3" />
+              <path d="M0 -15 L14 -8 L0 -1 L-14 -8 Z" fill="#3a3a40" />
+              <path d="M-14 -8 L0 -1 V16 L-14 9 Z" fill="#111114" />
+              <path d="M14 -8 L0 -1 V16 L14 9 Z" fill="#232329" />
+              <path d="M-14 -4 L0 3 L14 -4 V0 L0 7 L-14 0 Z" fill="#eecb75" />
+              <path d="M4 9.500 L9 7 V11.500 L4 14 Z" fill="#d8ac4c" />
             </g>
           </g>
         </g>
-        <circle cx="160" cy="160" r="13" fill="url(#qcGold)" />
-        <circle cx="160" cy="160" r="5" fill="#052118" />
+        <circle cx="160" cy="160" r="15" fill="url(#qcGold)" />
+        <circle cx="160" cy="160" r="6" fill="#0a102b" />
         {/* fixed marker: the top of the phone */}
-        <path d="M160 26 L149 4 L171 4 Z" fill={facing ? '#7dffb8' : '#ffffff'} stroke="#052118" strokeWidth="2" />
+        <path d="M160 30 L146 2 L174 2 Z" fill={facing ? '#7dffb8' : '#ffffff'} stroke="#0a102b" strokeWidth="2.500" />
       </svg>
       <div className="qg-qcompass-turn">
         {facing
@@ -71,7 +83,7 @@ export function QiblaCompass({ heading, bearing, km, bn }: Props) {
             ? (bn ? `ডানে ঘুরুন ${n(Math.round(diff))}°` : T('Turn right {0}°', Math.round(diff))) + ' ↻'
             : '↺ ' + (bn ? `বামে ঘুরুন ${n(Math.round(-diff))}°` : T('Turn left {0}°', Math.round(-diff)))}
       </div>
-      <p className="qg-qcompass-hint">{bn ? 'ফোন সমতল ধরে ধীরে ঘোরান — সবুজ কাঁটা উপরে এলেই কিবলা।' : T('Hold the phone flat and turn slowly — the green needle points to the Qibla.')}</p>
+      <p className="qg-qcompass-hint">{bn ? 'কাবার ছবিটা যেদিকে, সেদিকেই কিবলা। ছবিটা ওপরের সাদা তীরে এলে আপনি কিবলামুখী।' : T('The Kaaba shows the Qibla direction. When it reaches the white arrow, you are facing the Qibla.')}</p>
     </div>
   );
 }

@@ -27,6 +27,7 @@ import { pickThemePatch } from '../lib/themeToggle';
 import { QgSelect } from './QgSelect';
 import { QgTimePicker } from './QgTimePicker';
 import { SetIcon } from './SetIcons';
+import { Signature } from './Signature';
 
 /* Settings-page strings in all 11 languages (en/bn wording unchanged from before). */
 interface SetStrings {
@@ -437,10 +438,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* ── Footer ───────────────────────────────────────────── */}
       <div className="qg-set-footer">
-        <div className="qg-set-ornament" aria-hidden="true">❖&nbsp;&nbsp;☾&nbsp;&nbsp;❖</div>
-        <p>
-{L.footer}
-        </p>
+        <div className="qgf-bism" lang="ar" dir="rtl" aria-hidden="true">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div className="qgf-name">Qirvo<b>Glow</b></div>
+        <div className="qgf-tag">{L.footer.split(' · ')[0].replace('QirvoGlow — ', '')}</div>
+        <div className="qgf-rule" aria-hidden="true"><i />✦<i /></div>
+        <dl className="qgf-src">
+          <dt>{settings.language === 'bn' ? 'কুরআনের পাঠ ও অনুবাদ' : T('Quran text & translations')}</dt>
+          <dd><span>Quran.com</span><span>Tanzil</span><span>AlQuran Cloud</span></dd>
+          <dt>{settings.language === 'bn' ? 'তিলাওয়াত' : T('Recitations')}</dt>
+          <dd><span>EveryAyah</span></dd>
+        </dl>
+        <div className="qgf-dev" dir="ltr"><small>Developed with <b aria-label="love">♥</b> by</small><Signature /></div>
       </div>
 
       {showIOSGuide && (

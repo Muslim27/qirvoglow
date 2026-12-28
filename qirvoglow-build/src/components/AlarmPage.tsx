@@ -18,11 +18,24 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
   const bridge = (window as any).QirvoBridge;
 
   useEffect(() => {
-    const tick = () => { setNow(new Date()); setPerms(bridge?.getAlarmPermissions?.() || ''); };
+    const tick = () => { setNow(new Date()); setPerms(bridge?.getAlarmPermissions?.() || ''); setPicked(bridge?.consumePickedSound?.() || ''); };
     tick();
     const id = window.setInterval(tick, 5000);
-    return () => window.clearInterval(id);
+    (window as any).__qgSoundPicked = tick;
+    return () => { window.clearInterval(id); delete (window as any).__qgSoundPicked; };
   }, []);
+
+  // A sound chosen in the phone's picker comes back here as JSON {id, sound, name}.
+  const [picked, setPicked] = useState('');
+  useEffect(() => {
+    if (!picked) return;
+    try {
+      const p = JSON.parse(picked);
+      patch(p.id, { sound: p.sound, soundName: p.name, enabled: true });
+      setOpen(p.id);
+    } catch {}
+    setPicked('');
+  }, [picked]);
 
   const alarms = getAlarms(settings);
   const save = (list: AlarmItem[]) => onUpdateSettings({ alarms: list });
@@ -58,6 +71,7 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
     notif: bn ? 'নোটিফিকেশন' : T('Notifications'),
     exact: bn ? 'সঠিক সময়ের অ্যালার্ম' : T('Exact alarms'),
     full: bn ? 'ফুল-স্ক্রিন অ্যালার্ম' : T('Full-screen alarm'),
+    overlay: bn ? 'ফোন চালু থাকলেও পুরো পেজ খোলা' : T('Open full page while phone is in use'),
   };
 
   const card = (a: AlarmItem) => {
@@ -82,9 +96,9 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
       setClamped(offset !== diff ? a.id : null);
       patch(a.id, { offset, enabled: true });
     };
-    const picker = (cls: string) => (
-      <QgTimePicker value={value} onChange={pickTime} bn={bn} className={cls} display={bn ? bnDigits(time) : time}
-        label={`${name} · ${bn ? 'অ্যালার্মের সময়' : T('Alarm')}`} />
+    const picker = (
+      <QgTimePicker value={value} onChange={pickTime} bn={bn} className="qga-time-btn" display={bn ? bnDigits(time) : time}
+        label={`${name} · ${bn ? 'অ্যালার্মের সময়' : T('Alarm')}`} hint={bn ? '✎ সময় বদলান' : T('✎ Change time')} />
     );
     const note = `${a.type === 'prayer' ? offsetText(a.offset) : every ? (bn ? 'প্রতিদিন' : T('Every day')) : a.days.map(dayName).join(' ')}`;
     const ways = [
@@ -99,7 +113,6 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
           <span className="qga-medal" aria-hidden="true">{a.prayer ? <PrayerArt n={a.prayer} /> : '⏰'}</span>
           <div className="qga-info">
             <span className="qga-name">{name}</span>
-            {picker('qga-time-btn')}
             <span className="qga-note">{note}</span>
           </div>
           <span className="qg-al-switch">
@@ -107,30 +120,22 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
             <span className="qg-al-state" aria-hidden="true">{a.enabled ? (bn ? '✓ চালু' : T('On')) : (bn ? 'বন্ধ' : T('Off'))}</span>
           </span>
         </div>
+        <div className="qga-timebox">
+          {picker}
+          {a.type === 'prayer' && a.offset !== 0 && (
+            <button type="button" className="qga-reset" onClick={() => { setClamped(null); patch(a.id, { offset: 0 }); }}>↺ {bn ? 'ওয়াক্তের সময়ে ফিরিয়ে দিন' : T('Back to prayer time')}</button>
+          )}
+          {clamped === a.id && <p className="qga-help">{bn ? 'ওয়াক্তের সর্বোচ্চ ৩ ঘণ্টা আগে বা পরে রাখা যায়।' : T('It can be at most 3 hours before or after the prayer.')}</p>}
+        </div>
         <button type="button" className="qga-more" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : a.id)}>
-          {expanded ? (bn ? '✓ হয়ে গেছে' : T('Done')) : (bn ? '✎ সময় ও নিয়ম বদলান' : T('Change time and options'))}
+          {expanded ? (bn ? '✓ হয়ে গেছে' : T('Done')) : (bn ? '⚙ দিন, সাউন্ড ও বন্ধের নিয়ম' : T('Days, sound and how to stop'))}
         </button>
         {expanded && (
           <div className="qg-al-edit">
-            {a.type === 'prayer' ? (
-              <>
-                <small>{bn ? '১. কয়টায় বাজবে?' : T('1. What time?')}</small>
-                {picker('qga-big-time')}
-                <p className="qga-help">{clamped === a.id
-                  ? (bn ? 'ওয়াক্তের সর্বোচ্চ ৩ ঘণ্টা আগে বা পরে রাখা যায়।' : T('It can be at most 3 hours before or after the prayer.'))
-                  : `${offsetText(a.offset)} · ${bn ? 'সময়ে টিপ দিয়ে বদলান' : T('Tap the time to change it')}`}</p>
-                {a.offset !== 0 && (
-                  <button type="button" className="qga-reset" onClick={() => { setClamped(null); patch(a.id, { offset: 0 }); }}>↺ {bn ? 'ওয়াক্তের সময়ে ফিরিয়ে দিন' : T('Back to prayer time')}</button>
-                )}
-              </>
-            ) : (
-              <>
-                <small>{bn ? '১. কয়টায় বাজবে?' : T('1. What time?')}</small>
-                {picker('qga-big-time')}
-                <input className="qg-al-input" value={a.label} maxLength={40} onChange={(e) => patch(a.id, { label: e.target.value })} placeholder={bn ? 'নাম দিন (ইচ্ছা হলে)' : T('Name (optional)')} />
-              </>
+            {a.type === 'custom' && (
+              <input className="qg-al-input" value={a.label} maxLength={40} onChange={(e) => patch(a.id, { label: e.target.value })} placeholder={bn ? 'নাম দিন (ইচ্ছা হলে)' : T('Name (optional)')} />
             )}
-            <small>{bn ? '২. কোন কোন দিন?' : T('2. Which days?')}</small>
+            <small>{bn ? '১. কোন কোন দিন?' : T('1. Which days?')}</small>
             {every && <p className="qga-help">{bn ? 'এখন প্রতিদিন বাজবে। কোনো দিন বাদ দিতে চাইলে সেটায় টিপ দিন।' : T('Rings every day. Tap a day to leave it out.')}</p>}
             <div className="qg-al-chips qg-al-days">
               {ALL_DAYS.map((d) => {
@@ -139,6 +144,16 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
                   <button key={d} type="button" aria-pressed={sel} className={sel ? 'is-sel' : ''} onClick={() => { const days = sel ? a.days.filter((x) => x !== d) : [...a.days, d].sort(); if (days.length) patch(a.id, { days }); }}>{dayName(d)}</button>
                 );
               })}
+            </div>
+            <small>{bn ? '২. কোন সাউন্ড বাজবে?' : T('2. Which sound?')}</small>
+            <div className="qga-sound">
+              <p>🎵 <b>{a.sound ? a.soundName || (bn ? 'নিজের সাউন্ড' : T('My sound')) : (bn ? 'ফোনের সাধারণ অ্যালার্ম' : T('Default alarm tone'))}</b></p>
+              <div>
+                <button type="button" onClick={() => bridge?.pickAlarmSound?.(a.id, 'tone')}>🔔 {bn ? 'ফোনের টোন' : T('Phone tones')}</button>
+                <button type="button" onClick={() => bridge?.pickAlarmSound?.(a.id, 'file')}>📁 {bn ? 'নিজের অডিও' : T('My audio file')}</button>
+              </div>
+              {a.sound && <button type="button" className="qga-reset" onClick={() => patch(a.id, { sound: '', soundName: '' })}>↺ {bn ? 'সাধারণ অ্যালার্মে ফিরুন' : T('Use default tone')}</button>}
+              <button type="button" className="qga-listen" onClick={() => bridge?.testAlarmFor?.(a.id)}>▶ {bn ? 'বাজিয়ে দেখুন (৫ সেকেন্ড পরে)' : T('Try it (in 5 seconds)')}</button>
             </div>
             <small>{bn ? '৩. অ্যালার্ম কীভাবে বন্ধ করবেন?' : T('3. How do you turn it off?')}</small>
             <div className="qg-al-chips qga-ways">
@@ -162,7 +177,7 @@ export function AlarmPage({ settings, onUpdateSettings }: Props) {
     <div className="qg-al">
       <div className="qg-al-hero">
         <svg className="qga-clock" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="56" fill="#06281c" stroke="#e6c67c" strokeWidth="4" />
+          <circle cx="60" cy="60" r="56" fill="#0a102b" stroke="#e6c67c" strokeWidth="4" />
           <circle cx="60" cy="60" r="49" fill="none" stroke="rgba(246,221,159,.45)" strokeDasharray="1.500 8.760" strokeWidth="5" />
           <path d="M70 30a12 12 0 1 0 8 20 10 10 0 0 1-8-20z" fill="#f2d89d" />
           <line x1="60" y1="60" x2="60" y2="34" stroke="#fff6dc" strokeWidth="5" strokeLinecap="round" transform={`rotate(${((soonest ? soonest.at : now).getHours() % 12) * 30 + (soonest ? soonest.at : now).getMinutes() / 2} 60 60)`} />

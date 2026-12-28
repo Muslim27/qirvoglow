@@ -17,7 +17,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.Vibrator;
-import android.provider.Settings;
 import org.json.JSONObject;
 
 /** Rings (alarm volume) and vibrates until the alarm screen dismisses it. */
@@ -36,7 +35,10 @@ public class AlarmRingService extends Service {
         if (id == null) { stopSelf(); return START_NOT_STICKY; }
         JSONObject alarm = QirvoAlarm.find(this, id);
         JSONObject text = QirvoAlarm.config(this).optJSONObject("text");
-        String title = alarm.optString("label", text == null ? "Alarm" : text.optString("alarm", "Alarm"));
+        String title = alarm.optString("ringTitle",
+                alarm.optString("label", text == null ? "Alarm" : text.optString("alarm", "Alarm")));
+        String body = alarm.optString("ringBody", text == null ? "" : text.optString("wake"));
+        String arabic = alarm.optString("arabic", "\u0628\u0650\u0633\u0652\u0645\u0650 \u0627\u0644\u0644\u0651\u064E\u0647\u0650");
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -51,9 +53,18 @@ public class AlarmRingService extends Service {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
+        // Premium card inside the notification (layouts are looked up by name: no R class here).
+        try {
+            android.widget.RemoteViews small = card("alarm_note_small", title, body, null, null);
+            android.widget.RemoteViews big = card("alarm_note_big", title, body, arabic,
+                    text == null ? "Tap to stop" : text.optString("open", "Tap to stop"));
+            b.setCustomContentView(small).setCustomHeadsUpContentView(big).setCustomBigContentView(big)
+                    .setStyle(new Notification.DecoratedCustomViewStyle())
+                    .setColor(0xFFD8B268);
+        } catch (Exception ignored) {}
         Notification note = b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle(title)
-                .setContentText(text == null ? "" : text.optString("wake"))
+                .setContentText(body)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setOngoing(true)
@@ -71,6 +82,23 @@ public class AlarmRingService extends Service {
         try {
             Uri tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
             if (tone == null) tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            String chosen = alarm.optString("sound");
+            if (chosen.isEmpty() || !play(Uri.parse(chosen))) play(tone);
+        } catch (Exception ignored) {}
+        try {
+            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+            v.vibrate(new long[]{0, 800, 700}, 0);
+        } catch (Exception ignored) {}
+        // Open the full alarm page even while the phone is in use. Android allows this while the
+        // app is on screen or has "display over other apps"; otherwise the notification remains.
+        try { startActivity(screen); } catch (Exception ignored) {}
+        handler.removeCallbacksAndMessages(null);
+        handler.postDelayed(this::stopSelf, 10 * 60000L);
+        return START_NOT_STICKY;
+    }
+
+    private boolean play(Uri tone) {
+        try {
             player = new MediaPlayer();
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
@@ -79,18 +107,22 @@ public class AlarmRingService extends Service {
             player.setLooping(true);
             player.prepare();
             player.start();
-        } catch (Exception ignored) {}
-        try {
-            Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE);
-            v.vibrate(new long[]{0, 800, 700}, 0);
-        } catch (Exception ignored) {}
-        // With overlay permission the alarm screen may open even while the phone is in use.
-        if (Settings.canDrawOverlays(this)) {
-            try { startActivity(screen); } catch (Exception ignored) {}
+            return true;
+        } catch (Exception e) {
+            if (player != null) { player.release(); player = null; }
+            return false;
         }
-        handler.removeCallbacksAndMessages(null);
-        handler.postDelayed(this::stopSelf, 10 * 60000L);
-        return START_NOT_STICKY;
+    }
+
+    private android.widget.RemoteViews card(String layout, String title, String body, String arabic, String open) {
+        String pkg = getPackageName();
+        android.widget.RemoteViews v = new android.widget.RemoteViews(pkg,
+                getResources().getIdentifier(layout, "layout", pkg));
+        v.setTextViewText(getResources().getIdentifier("an_title", "id", pkg), title);
+        v.setTextViewText(getResources().getIdentifier("an_body", "id", pkg), body);
+        if (arabic != null) v.setTextViewText(getResources().getIdentifier("an_arabic", "id", pkg), arabic);
+        if (open != null) v.setTextViewText(getResources().getIdentifier("an_open", "id", pkg), open);
+        return v;
     }
 
     private void silence() {

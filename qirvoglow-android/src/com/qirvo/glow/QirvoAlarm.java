@@ -18,6 +18,7 @@ public final class QirvoAlarm {
     static final String EXTRA_ID = "alarm_id";
     static final String SNOOZE_PREFIX = "snooze:";
     static final String TEST_ID = "test";
+    static final String TEST_PREFIX = "test:";
     private static final String[] PRAYERS = {"fajr", "dhuhr", "asr", "maghrib", "isha"};
 
     static SharedPreferences prefs(Context c) {
@@ -38,6 +39,7 @@ public final class QirvoAlarm {
     /** Alarm by id; a snoozed or test ring falls back to its source or a plain alarm. */
     static JSONObject find(Context c, String id) {
         if (id != null && id.startsWith(SNOOZE_PREFIX)) id = id.substring(SNOOZE_PREFIX.length());
+        if (id != null && id.startsWith(TEST_PREFIX)) id = id.substring(TEST_PREFIX.length());
         JSONArray list = config(c).optJSONArray("alarms");
         if (list != null) {
             for (int i = 0; i < list.length(); i++) {

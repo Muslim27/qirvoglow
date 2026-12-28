@@ -1,5 +1,5 @@
 import type { AlarmItem, AppSettings } from '../types';
-import { calculatePrayerTimes, CITY_PRESETS } from './islamicMath';
+import { bnDigits, calculatePrayerTimes, CITY_PRESETS } from './islamicMath';
 import { T } from './ui';
 
 export const PRAYER_KEYS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const;
@@ -51,6 +51,32 @@ export function alarmName(a: AlarmItem, bn: boolean): string {
   return a.label.trim() || (bn ? 'অ্যালার্ম' : T('Alarm'));
 }
 
+/** What the notification and the ring screen say for one alarm. */
+function ringText(a: AlarmItem, name: string, bn: boolean) {
+  if (a.type !== 'prayer') {
+    return {
+      ringTitle: name,
+      ringBody: bn ? 'উঠে পড়ুন — সময় হয়েছে' : T('Wake up — it is time'),
+      arabic: 'بِسْمِ اللَّهِ',
+    };
+  }
+  const of: Record<string, string> = { fajr: 'ফজরের', dhuhr: 'যোহরের', asr: 'আসরের', maghrib: 'মাগরিবের', isha: 'এশার' };
+  const arabic = a.prayer === 'fajr' ? 'الصَّلَاةُ خَيْرٌ مِنَ النَّوْمِ' : 'حَيَّ عَلَى الصَّلَاةِ';
+  if (a.offset < 0) {
+    const m = bn ? bnDigits(-a.offset) : String(-a.offset);
+    return {
+      ringTitle: bn ? `${of[a.prayer!]} আর ${m} মিনিট বাকি` : T('{0} in {1} min', name, m),
+      ringBody: bn ? 'উঠে অজু করে নিন' : T('Get up and make wudu'),
+      arabic,
+    };
+  }
+  return {
+    ringTitle: bn ? `${of[a.prayer!]} সময় হয়েছে` : T('Time for {0}', name),
+    ringBody: bn ? 'উঠে পড়ুন — নামাজ আদায় করুন' : T('Get up and pray'),
+    arabic,
+  };
+}
+
 /** Hand the alarms (with translated ring-screen texts) to the Android scheduler. */
 export function syncAlarms(s: AppSettings) {
   const bridge = (window as any).QirvoBridge;
@@ -69,7 +95,12 @@ export function syncAlarms(s: AppSettings) {
       phrase: bn ? 'লিখুন: Alhamdulillah' : T('Type: Alhamdulillah'),
       shake: bn ? 'ঝাঁকান বা চাপুন' : T('Shake or tap'),
       wrong: bn ? 'আবার চেষ্টা করুন' : T('Try again'),
+      shakeTitle: bn ? 'বন্ধ করতে ফোনটা ৫ বার ঝাঁকান' : T('Shake the phone 5 times to stop'),
+      shakeTap: bn ? '👆 না পারলে এখানে ৫ বার চাপুন' : T('👆 Or tap here 5 times'),
+      mathTitle: bn ? 'বন্ধ করতে অঙ্কটা মিলান' : T('Solve this to stop'),
+      phraseTitle: bn ? 'বন্ধ করতে নিচের শব্দটা লিখুন' : T('Type this word to stop'),
+      open: bn ? 'বন্ধ করতে এখানে চাপুন' : T('Tap to stop the alarm'),
     },
-    alarms: getAlarms(s).map((a) => ({ ...a, label: alarmName(a, bn) })),
+    alarms: getAlarms(s).map((a) => ({ ...a, label: alarmName(a, bn), ...ringText(a, alarmName(a, bn), bn) })),
   }));
 }

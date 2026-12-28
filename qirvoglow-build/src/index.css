@@ -3933,3 +3933,78 @@ html[data-theme] body main button.qga-time-btn *,html[data-theme] body main butt
 html[data-theme] body main .qg-al-card button.qga-reset{min-height:42px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;color:var(--qg-text) !important;background:var(--qg-gold-soft) !important;border:1.5px solid rgba(201,160,76,.8) !important}
 html[data-theme] body main button.qg-tp-btn.qga-time-btn .qg-tp-ico{display:none}
 html[data-theme] body main button.qg-tp-btn.qga-time-btn{padding:4px 12px;font-size:clamp(16px,5.4vw,21px)}
+
+/* Time wheel: midnight blue and gold, one still frame in the middle */
+html[data-theme] body .qg-tp-sheet{background:radial-gradient(ellipse at 50% -10%,rgba(96,132,230,.34),transparent 55%),linear-gradient(170deg,#18244a,#0c1330 60%,#070b1c) !important;color:#f7f1de !important;outline-color:rgba(230,198,124,.6);max-height:96vh;padding:16px 20px 22px}
+.qgp-calli{font-family:'Amiri Quran','Scheherazade New',serif;font-size:26px;line-height:1.7;color:#e9c97c}
+html[data-theme] body .qg-tp-title{color:#fff3cf !important;margin:0}
+.qgp-how{font-size:12.5px;font-weight:700;color:#aebbe0;margin:6px 0 8px;line-height:1.5}
+html[data-theme] body .qg-tp-preview{font-size:36px;padding:4px 20px;background:linear-gradient(180deg,#fdf3d6,#eccf86) !important;color:#14204a !important;border-color:#fff0c2}
+html[data-theme] body .qg-tp-preview span{color:#7a5510 !important}
+html[data-theme] body .qg-tp-wheels{align-items:center;gap:6px;margin:8px 0 10px;direction:ltr}
+html[data-theme] body .qgp-band{left:12px;right:12px;height:60px;margin-top:-30px;border:2px solid #e6c67c;background:linear-gradient(180deg,rgba(230,198,124,.3),rgba(230,198,124,.12));border-radius:18px;z-index:0}
+.qgw{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:104px}
+html[data-theme] body button.qgw-arrow{width:72px;height:34px;border-radius:999px;border:1.5px solid rgba(230,198,124,.55);background:rgba(255,255,255,.07) !important;color:#f2d89d !important;font-size:14px;cursor:pointer}
+.qgw-view{position:relative;width:100%;height:220px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 78%,transparent)}
+.qgw-row{position:absolute;left:0;right:0;top:84px;height:52px;line-height:52px;text-align:center;font-size:27px;font-weight:700;color:#c3cdee;pointer-events:none;font-variant-numeric:tabular-nums}
+.qgw-row.is-mid{font-size:39px;font-weight:900;color:#fff3cf;text-shadow:0 0 14px rgba(255,214,120,.55)}
+html[data-theme] body .qg-tp-colon{color:#e6c67c !important}
+.qgp-ampm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;direction:ltr}
+html[data-theme] body .qgp-ampm button{display:flex;flex-direction:column;align-items:center;padding:7px 4px;border-radius:18px;cursor:pointer;border:1.5px solid rgba(230,198,124,.5);background:rgba(255,255,255,.06) !important;color:#e8ecfb !important}
+.qgp-ampm b{font-size:19px;font-weight:900}
+.qgp-ampm i{font-style:normal;font-size:11px;font-weight:700;opacity:.8}
+html[data-theme] body .qgp-ampm button.is-sel{background:linear-gradient(180deg,#fbe9b4,#d3a84a) !important;color:#14204a !important;border-color:#fff0c2}
+html[data-theme] body button.qg-tp-cancel{background:rgba(255,255,255,.07) !important;color:#f7e3ac !important}
+html[data-theme] body button.qg-tp-save{background:linear-gradient(180deg,#fbe9b4,#d3a84a) !important;color:#14204a !important}
+
+/* Alarm cards: one clear "change time" plate */
+html[data-theme] body main .qga-timebox{display:flex;flex-direction:column;gap:8px;padding:0 12px 10px}
+html[data-theme] body main button.qg-tp-btn.qga-time-btn{align-self:stretch;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:12px 12px 12px 18px;border-radius:22px;font-size:clamp(22px,7.4vw,30px);color:#fff3cf !important;background:linear-gradient(160deg,#22325f,#0c1330) !important;border:2px solid #d8b268 !important;border-bottom-width:5px !important}
+html[data-theme] body main button.qga-time-btn em.qg-tp-hint{font-style:normal;font-size:12.5px;font-weight:900;padding:7px 11px;border-radius:999px;color:#14204a !important;background:linear-gradient(180deg,#fbe9b4,#d3a84a)}
+html[data-theme] body main div.qg-al-card.is-on{border-color:#c99a3c !important;background:linear-gradient(165deg,#fffaf0,#f8ebc8) !important;box-shadow:0 8px 20px rgba(140,100,20,.22) !important}
+html[data-theme="dark"] body main div.qg-al-card.is-on,html[data-theme="amoled"] body main div.qg-al-card.is-on{border-color:#e6c67c !important;background:linear-gradient(165deg,#1b2649,#0d1228) !important}
+html[data-theme="dark"] body main div.qg-al-card.is-on .qga-name,html[data-theme="amoled"] body main div.qg-al-card.is-on .qga-name{color:#fff3cf !important}
+html[data-theme="dark"] body main div.qg-al-card.is-on .qga-note,html[data-theme="amoled"] body main div.qg-al-card.is-on .qga-note{color:#b9c4e6 !important}
+html[data-theme] body main .qga-sound{display:flex;flex-direction:column;gap:8px}
+html[data-theme] body main .qga-sound p{font-size:14px;color:var(--qg-text) !important;overflow-wrap:anywhere}
+html[data-theme="dark"] body main .qg-al-card.is-on .qga-sound p,html[data-theme="amoled"] body main .qg-al-card.is-on .qga-sound p{color:#f7f1de !important}
+html[data-theme] body main .qga-sound > div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html[data-theme] body main .qga-sound button{min-height:46px;border-radius:16px;font-size:13.5px;font-weight:800;cursor:pointer;color:#14204a !important;background:linear-gradient(180deg,#fff7df,#efd594) !important;border:1.5px solid #b8892c !important;border-bottom-width:4px !important}
+html[data-theme] body main .qga-sound button.qga-listen{color:#fff3cf !important;background:linear-gradient(160deg,#2a3d72,#101a3d) !important}
+
+/* Settings footer with signature */
+.qgf-bism{font-family:'Amiri Quran','Scheherazade New',serif;font-size:23px;line-height:2;color:var(--qg-gold)}
+.qgf-name{font-family:'Playfair Display',Georgia,serif;font-size:27px;font-weight:800;color:var(--qg-text)}
+.qgf-name b{color:var(--qg-gold)}
+.qgf-tag{font-size:13px;font-weight:700;color:var(--qg-text-muted);margin-top:2px}
+.qgf-rule{display:flex;align-items:center;gap:10px;margin:12px 0;color:var(--qg-gold)}
+.qgf-rule i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#c99a3c)}
+.qgf-rule i:last-child{transform:scaleX(-1)}
+.qgf-src dt{font-size:12px;font-weight:800;color:var(--qg-text-muted);margin:8px 0 6px}
+.qgf-src dd{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;direction:ltr}
+.qgf-src span{padding:4px 12px;border-radius:999px;border:1px solid rgba(201,154,60,.7);font-size:12px;font-weight:700;color:var(--qg-text)}
+html[data-theme] body main .qg-set-footer .qgf-dev{margin:18px -4px 0;padding:14px 8px 8px;border-radius:24px;background:linear-gradient(170deg,#1b2a55,#090e24) !important;border:1.5px solid #d8b268 !important;text-align:center}
+html[data-theme] body main .qgf-dev small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;color:#c3cdee !important}
+.qgf-dev small b{color:#ff7b8a;font-size:14px}
+html[data-theme] body main svg.qgf-sign{display:block;width:min(260px,88%);height:auto;margin:2px auto 0;color:#f4d68c !important}
+.qgf-sign path{stroke-dasharray:1;animation:qgSign 1.1s ease-out both}
+.qgf-sign path:nth-of-type(2){animation-delay:.9s}
+.qgf-sign path:nth-of-type(3){animation-delay:1.4s}
+.qgf-sign path:nth-of-type(4){animation-delay:2.3s}
+@keyframes qgSign{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+
+/* Qibla compass: midnight blue card with gold, same in every theme */
+html[data-theme] body main .qg-qcompass{padding:16px 10px 18px;border-radius:30px;background:radial-gradient(ellipse at 50% 0%,rgba(96,132,230,.3),transparent 55%),linear-gradient(170deg,#18244a,#0b112c 60%,#070b1c);border:2px solid #d8b268;box-shadow:0 14px 30px rgba(8,12,36,.35)}
+.qgq-calli{font-family:'Amiri Quran','Scheherazade New',serif;font-size:21px;line-height:2;color:#e9c97c}
+html[data-theme] body main .qg-qcompass-read strong{color:#fff3cf !important}
+html[data-theme] body main .qg-qcompass-read span{color:#b9c4e6 !important}
+html[data-theme] body main .qg-qcompass-hint{color:#c3cdee !important;line-height:1.6}
+html[data-theme] body main .qg-qcompass-svg{box-shadow:0 18px 40px rgba(0,0,0,.55)}
+html[data-theme] body main .qg-qcompass.is-facing .qg-qcompass-svg{box-shadow:0 0 0 4px rgba(94,242,165,.6),0 0 44px rgba(94,242,165,.75)}
+html[data-theme] body main .qg-qcompass-turn{color:#14204a !important;background:linear-gradient(180deg,#fdeec0,#d3a84a);border:1px solid #fff0c2;font-size:16px}
+html[data-theme] body main .qg-qcompass.is-facing .qg-qcompass-turn{color:#032d1c !important;background:linear-gradient(180deg,#b9ffda,#34d399)}
+.qgq-halo{animation:qgqHalo 1.8s ease-in-out infinite;transform-origin:0 0}
+@keyframes qgqHalo{50%{opacity:.4;transform:scale(1.14)}}
+html[data-theme] body main button.qg-tp-btn.qga-time-btn{flex-wrap:wrap;font-size:clamp(21px,7vw,29px)}
+html[data-theme] body main button.qga-time-btn em.qg-tp-hint{font-family:'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif !important;letter-spacing:0;margin-inline-start:auto}
+html[data-theme] body main .qg-al-hero{background:radial-gradient(ellipse at 50% -20%,rgba(96,132,230,.4),transparent 60%),linear-gradient(170deg,#1b2a55,#0c1330 60%,#070b1c) !important}

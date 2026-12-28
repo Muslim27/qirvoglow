@@ -5,6 +5,7 @@ fs.mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
 const probe = {};
 let probeAlarm = '';
+let wheel = [];
 async function open(theme, language, width, boot) {
   const ctx = await browser.newContext({ viewport: { width, height: 726 }, deviceScaleFactor: 2 });
   await ctx.addInitScript(([theme, language, boot]) => {
@@ -41,15 +42,24 @@ async function run(name, theme, language, width = 360) {
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /অ্যালার্ম|Alarm/ }).first().click(); await page.waitForTimeout(900);
   await scroll(0); await shot('alarm');
   await page.locator('button.qga-more').first().click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-open');
-  await page.locator('.qg-al-card .qga-big-time').first().click(); await page.waitForTimeout(500); await shot('picker');
-  await page.locator('.qg-tp-wheels .qg-tp-col').nth(1).locator('button').nth(30).click(); await page.waitForTimeout(500);
+  await into('.qg-al-card'); await page.locator('.qg-al-card .qga-time-btn').first().click(); await page.waitForTimeout(600); await shot('picker');
+  const view = page.locator('.qgw-view').nth(1);
+  const value = () => view.getAttribute('aria-valuenow').then(Number);
+  const box = await view.boundingBox(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
+  const drag = async (rows) => { await page.mouse.move(cx, cy); await page.mouse.down(); for (let i = 1; i <= 20; i++) { await page.mouse.move(cx, cy - (52 * rows * i) / 20); await page.waitForTimeout(30); } await page.waitForTimeout(150); await page.mouse.up(); await page.waitForTimeout(600); };
+  const v0 = await value(); await drag(1); const v1 = await value(); await drag(-2); const v2 = await value();
+  await page.locator('.qgw').nth(1).locator('.qgw-arrow').nth(1).click(); await page.waitForTimeout(500); const v3 = await value();
+  await page.mouse.click(cx, cy + 104); await page.waitForTimeout(600); const v4 = await value();
+  wheel = [v0, v1, v2, v3, v4];
   await page.locator('.qg-tp-save').click(); await page.waitForTimeout(500); await into('.qg-al-card'); await shot('alarm-after');
+  await page.locator('.qga-sound').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot('alarm-sound');
   probeAlarm = await page.locator('.qg-al-card .qga-note').first().innerText();
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /কিবলা|Qibla/ }).first().click(); await page.waitForTimeout(1200);
   await page.evaluate(() => window.__qgCompassState && window.__qgCompassState(1));
   await page.evaluate(() => window.__qgHeading && window.__qgHeading(40));
   await into('.qg-qibla-card'); await shot('qibla');
-  probe[name] = { alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
+  await nav(4); await page.waitForTimeout(800); await scroll(99999); await page.waitForTimeout(3200); await scroll(99999); await shot('footer');
+  probe[name] = { wheel, alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
   await ctx.close();
 }
 async function splash(name, language) {

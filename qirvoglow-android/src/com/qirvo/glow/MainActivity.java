@@ -188,9 +188,12 @@ public class MainActivity extends Activity {
                 long now = android.os.SystemClock.elapsedRealtime();
                 if (now - sentAt < 100) return;
                 sentAt = now;
-                float[] orient = new float[3];
-                android.hardware.SensorManager.getOrientation(R, orient);
-                double deg = (Math.toDegrees(orient[0]) + compassDeclination + 720) % 360;
+                // Where the phone "points": its top edge when flat, the back camera when upright.
+                // Adding both directions keeps the heading right at any tilt in between.
+                double east = R[1] - R[2];
+                double north = R[4] - R[5];
+                if (Math.hypot(east, north) < 0.2) return;
+                double deg = (Math.toDegrees(Math.atan2(east, north)) + compassDeclination + 720) % 360;
                 webView.evaluateJavascript("window.__qgHeading && window.__qgHeading(" + deg + ")", null);
             }
             public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) {
@@ -356,7 +359,8 @@ public class MainActivity extends Activity {
             boolean full = android.os.Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent();
             return "notif=" + (nm.areNotificationsEnabled() ? 1 : 0)
                     + ",exact=" + (QirvoAlarm.canExact(MainActivity.this) ? 1 : 0)
-                    + ",full=" + (full ? 1 : 0);
+                    + ",full=" + (full ? 1 : 0)
+                    + ",overlay=" + (android.provider.Settings.canDrawOverlays(MainActivity.this) ? 1 : 0);
         }
 
         @android.webkit.JavascriptInterface
@@ -365,7 +369,9 @@ public class MainActivity extends Activity {
                 try {
                     Intent i;
                     android.net.Uri pkg = android.net.Uri.parse("package:" + getPackageName());
-                    if ("exact".equals(which) && android.os.Build.VERSION.SDK_INT >= 31) {
+                    if ("overlay".equals(which)) {
+                        i = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg);
+                    } else if ("exact".equals(which) && android.os.Build.VERSION.SDK_INT >= 31) {
                         i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg);
                     } else if ("full".equals(which) && android.os.Build.VERSION.SDK_INT >= 34) {
                         i = new Intent(android.provider.Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, pkg);
@@ -386,6 +392,39 @@ public class MainActivity extends Activity {
                 }
                 QirvoAlarm.setExact(MainActivity.this, QirvoAlarm.TEST_ID, System.currentTimeMillis() + 5000L);
             });
+        }
+
+        /** "Try it": rings this alarm's own screen and sound in 5 seconds. */
+        @android.webkit.JavascriptInterface
+        public void testAlarmFor(final String id) {
+            runOnUiThread(() -> QirvoAlarm.setExact(MainActivity.this, QirvoAlarm.TEST_PREFIX + id, System.currentTimeMillis() + 5000L));
+        }
+
+        /** Lets the user choose an alarm sound: a phone tone or any audio file. */
+        @android.webkit.JavascriptInterface
+        public void pickAlarmSound(final String alarmId, final String kind) {
+            runOnUiThread(() -> {
+                try {
+                    Intent i;
+                    if ("tone".equals(kind)) {
+                        i = new Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALL)
+                                .putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false);
+                    } else {
+                        i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*");
+                    }
+                    getSharedPreferences("qirvoglow", MODE_PRIVATE).edit().putString("sound_for", alarmId).commit();
+                    startActivityForResult(i, "tone".equals(kind) ? 71 : 72);
+                } catch (Exception ignored) {}
+            });
+        }
+
+        @android.webkit.JavascriptInterface
+        public String consumePickedSound() {
+            android.content.SharedPreferences p = getSharedPreferences("qirvoglow", MODE_PRIVATE);
+            String v = p.getString("sound_picked", "");
+            if (!v.isEmpty()) p.edit().remove("sound_picked").commit();
+            return v;
         }
 
         /** True once after a Fajr alarm was dismissed (for the wake streak). */
@@ -714,6 +753,74 @@ public class MainActivity extends Activity {
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
         }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if ((requestCode != 71 && requestCode != 72) || resultCode != RESULT_OK || data == null) return;
+        final Uri uri = requestCode == 71
+                ? (Uri) data.getParcelableExtra(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                : data.getData();
+        final String id = getSharedPreferences("qirvoglow", MODE_PRIVATE).getString("sound_for", "");
+        if (uri == null || id.isEmpty()) return;
+        final boolean tone = requestCode == 71;
+        new Thread(() -> keepSound(id, uri, tone)).start();
+    }
+
+    /** Copies the chosen audio into the app, so it still rings if the original moves. */
+    private void keepSound(String id, Uri uri, boolean tone) {
+        String name = "";
+        try {
+            if (tone) {
+                name = android.media.RingtoneManager.getRingtone(this, uri).getTitle(this);
+            } else {
+                android.database.Cursor c = getContentResolver().query(uri,
+                        new String[]{android.provider.OpenableColumns.DISPLAY_NAME}, null, null, null);
+                if (c != null) {
+                    if (c.moveToFirst()) name = c.getString(0);
+                    c.close();
+                }
+            }
+        } catch (Exception ignored) {}
+        String saved = uri.toString();
+        try {
+            java.io.File dir = new java.io.File(getFilesDir(), "alarm_sounds");
+            dir.mkdirs();
+            String safe = id.replaceAll("[^A-Za-z0-9-]", "_");
+            java.io.File out = new java.io.File(dir, safe + "_" + System.currentTimeMillis());
+            try (InputStream in = getContentResolver().openInputStream(uri);
+                 java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                byte[] buf = new byte[65536];
+                long total = 0;
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > 30L * 1024 * 1024) throw new IOException("too large");
+                    os.write(buf, 0, n);
+                }
+            } catch (Exception e) {
+                out.delete();
+                throw e;
+            }
+            java.io.File[] old = dir.listFiles();
+            if (old != null) for (java.io.File f : old) {
+                if (f.getName().startsWith(safe + "_") && !f.equals(out)) f.delete();
+            }
+            saved = Uri.fromFile(out).toString();
+        } catch (Exception e) {
+            if (!tone) {
+                runOnUiThread(() -> android.widget.Toast.makeText(this, "\u26a0 " + uri.getLastPathSegment(), android.widget.Toast.LENGTH_LONG).show());
+                return;
+            }
+        }
+        try {
+            String json = new org.json.JSONObject().put("id", id).put("sound", saved).put("name", name == null ? "" : name).toString();
+            getSharedPreferences("qirvoglow", MODE_PRIVATE).edit().putString("sound_picked", json).commit();
+            runOnUiThread(() -> {
+                if (webView != null) webView.evaluateJavascript("window.__qgSoundPicked && window.__qgSoundPicked()", null);
+            });
+        } catch (Exception ignored) {}
     }
 
     @Override

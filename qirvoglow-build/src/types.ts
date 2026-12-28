@@ -33,6 +33,8 @@ export interface AlarmItem {
   label: string;
   challenge: FajrChallengeType | 'none';
   enabled: boolean;
+  sound?: string; // phone audio chosen by the user (empty = default alarm tone)
+  soundName?: string;
 }
 
 export interface Bookmark {
