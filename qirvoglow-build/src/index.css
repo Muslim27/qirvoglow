@@ -4008,3 +4008,32 @@ html[data-theme] body main .qg-qcompass.is-facing .qg-qcompass-turn{color:#032d1
 html[data-theme] body main button.qg-tp-btn.qga-time-btn{flex-wrap:wrap;font-size:clamp(21px,7vw,29px)}
 html[data-theme] body main button.qga-time-btn em.qg-tp-hint{font-family:'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif !important;letter-spacing:0;margin-inline-start:auto}
 html[data-theme] body main .qg-al-hero{background:radial-gradient(ellipse at 50% -20%,rgba(96,132,230,.4),transparent 60%),linear-gradient(170deg,#1b2a55,#0c1330 60%,#070b1c) !important}
+
+/* Qibla: back to emerald green, with a soft living glow */
+html[data-theme] body main .qg-qcompass{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(94,242,165,.3),transparent 55%),linear-gradient(170deg,#0f5c41,#063323 58%,#02150e);border:2px solid #e6c67c;outline:1px solid rgba(230,198,124,.45);outline-offset:-9px}
+html[data-theme] body main .qg-qcompass > *:not(.qgq-motes){position:relative;z-index:1}
+html[data-theme] body main .qg-qcompass-read span,html[data-theme] body main .qg-qcompass-hint{color:#c4ecd9 !important}
+.qgq-stage{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:4px auto}
+html[data-theme] body main .qgq-stage .qg-qcompass-svg{position:relative;z-index:1;display:block;width:100%;max-width:none}
+.qgq-aura{position:absolute;inset:-12%;border-radius:50%;background:radial-gradient(circle,transparent 52%,rgba(94,242,165,.55) 62%,rgba(246,220,147,.22) 68%,transparent 74%);animation:qgqAura 3.2s ease-in-out infinite;pointer-events:none}
+.qgq-sweep{position:absolute;inset:0;z-index:2;border-radius:50%;pointer-events:none;background:conic-gradient(from 0deg,transparent 0 72%,rgba(255,252,225,.05) 80%,rgba(255,252,225,.85) 97%,transparent 100%);-webkit-mask-image:radial-gradient(circle closest-side,transparent 90%,#000 91%);mask-image:radial-gradient(circle closest-side,transparent 90%,#000 91%);animation:qgqSweep 4.5s linear infinite}
+.qg-qcompass.is-facing .qgq-aura{animation-duration:1.2s;background:radial-gradient(circle,transparent 50%,rgba(94,242,165,.95) 62%,transparent 75%)}
+.qgq-dot{animation:qgqDot 2.4s ease-in-out infinite}
+.qgq-dot.is-late{animation-delay:1.2s}
+.qgq-ripple{animation:qgqRipple 2s ease-out infinite}
+.qgq-calli{animation:qgqCalli 4s ease-in-out infinite}
+.qgq-motes{position:absolute;inset:0;pointer-events:none}
+.qgq-motes i{position:absolute;width:5px;height:5px;border-radius:50%;background:#d9ffe9;box-shadow:0 0 10px 3px rgba(94,242,165,.55);animation:qgqMote 3.4s ease-in-out infinite;opacity:0}
+html[data-theme] body main .qg-qcompass-turn{color:#fff !important;background:linear-gradient(180deg,#1aa876,#07563a);border:1.5px solid #f2d89d;animation:qgqBtn 2.6s ease-in-out infinite}
+@keyframes qgqAura{0%,100%{opacity:.45;transform:scale(.97)}50%{opacity:1;transform:scale(1.02)}}
+@keyframes qgqSweep{to{transform:rotate(360deg)}}
+@keyframes qgqDot{50%{opacity:.25}}
+@keyframes qgqRipple{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.5)}}
+@keyframes qgqCalli{50%{opacity:.68}}
+@keyframes qgqMote{0%,100%{opacity:0;transform:translateY(6px)}50%{opacity:.9;transform:translateY(-8px)}}
+@keyframes qgqBtn{50%{box-shadow:0 0 22px 4px rgba(94,242,165,.55)}}
+@media (prefers-reduced-motion:reduce){.qgq-aura,.qgq-sweep,.qgq-motes i{animation:none}}
+
+/* Opening screen: Skip sits below the ayah on the right again */
+html[data-theme] body .qgx-skip,.qgx-skip{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;flex:none;align-self:flex-end;margin:6px 36px 0 0;padding:4px 18px}
+html[data-theme] body .qgs-root,.qgs-root{padding-bottom:84px}
