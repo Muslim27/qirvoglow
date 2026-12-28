@@ -57,7 +57,7 @@ async function run(name, theme, language, width = 360) {
   await page.locator('.qg-tabbar:visible .qg-tab', { hasText: /কিবলা|Qibla/ }).first().click(); await page.waitForTimeout(1200);
   await page.evaluate(() => window.__qgCompassState && window.__qgCompassState(1));
   await page.evaluate(() => window.__qgHeading && window.__qgHeading(40));
-  await into('.qg-qibla-card'); await shot('qibla'); await page.waitForTimeout(900); await shot('qibla2');
+  await into('.qg-qibla-card'); await shot('qibla'); await page.waitForTimeout(900); await shot('qibla2'); await page.evaluate(() => window.__qgHeading && window.__qgHeading(277)); await page.waitForTimeout(900); await shot('qibla-facing');
   await nav(4); await page.waitForTimeout(800); await scroll(99999); await page.waitForTimeout(3200); await scroll(99999); await shot('footer');
   probe[name] = { wheel, alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
   await ctx.close();
