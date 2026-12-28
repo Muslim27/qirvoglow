@@ -46,6 +46,9 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
   };
 
   useEffect(() => {
+    // A tap on the very first Skip (before the app had loaded) must count too.
+    (window as any).__qgSkipNow = finish;
+    if ((window as any).__qgSkipBoot) { finish(); return; }
     const timers = [
       // Sequence: book arrives first, then slowly opens, then name shines.
       window.setTimeout(() => setPhase('opening'), 950),
@@ -83,6 +86,7 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
     return () => {
       timers.forEach(clearTimeout);
       audio.pause();
+      delete (window as any).__qgSkipNow;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -354,8 +358,9 @@ export const OpeningSplash: React.FC<OpeningSplashProps> = ({ isReturnLaunch, sk
       </p>
       <button
         type="button"
+        onPointerDown={(e) => { e.stopPropagation(); finish(); }}
         onClick={(e) => { e.stopPropagation(); finish(); }}
-        className="qgx-skip text-sm font-semibold rounded-full border border-[#d8b268]/70 text-[#f2d89d] bg-white/10 cursor-pointer z-10"
+        className="qgx-skip"
       >
         {skipLabel}
       </button>

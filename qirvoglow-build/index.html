@@ -41,7 +41,7 @@
       #qg-boot .qg-boot-frame2 { position: absolute; inset: 11px; border-radius: 4px; border: 0.7px solid rgba(216,178,104,0.45); pointer-events: none; }
       #qg-boot .qg-boot-emblem { width: 104px; height: 104px; filter: drop-shadow(0 0 10px rgba(216,178,104,0.55)); }
       #qg-boot .qg-boot-arabic { margin-top: 8px; font-size: 23px; font-weight: 700; line-height: 1.5; color: #f2d89d; text-shadow: 0 0 12px rgba(216,178,104,0.7); }
-      #qg-boot .qg-boot-skip { position: fixed; bottom: 32px; right: 24px; padding: 10px 20px; font-size: 14px; font-weight: 600; border-radius: 9999px; border: 1px solid rgba(216,178,104,.6); color: #f2d89d; background: rgba(255,255,255,.1); cursor: pointer; z-index: 10; font-family: inherit; }
+      #qg-boot .qg-boot-skip { position: fixed; bottom: 32px; right: 24px; height: 43px; box-sizing: border-box; padding: 0 20px; font-size: 14px; font-weight: 600; border-radius: 9999px; border: 1px solid rgba(216,178,104,.6); color: #f2d89d; background: rgba(255,255,255,.1); cursor: pointer; z-index: 10; font-family: inherit; }
     </style>
     <script>
       // Pre-paint theme: fresh installs default to Day Light;
@@ -87,7 +87,7 @@
         <div style="margin-top:24px;height:40px;flex:none"></div>
         <div style="margin-top:12px;height:20px;flex:none"></div>
         <div style="margin-top:20px;height:53px;flex:none"></div>
-        <button type="button" class="qg-boot-skip" onclick="window.__qgSkipBoot=1;this.parentNode.style.display='none'">Skip</button>
+        <button type="button" class="qg-boot-skip" onpointerdown="window.__qgSkipBoot=1" onclick="window.__qgSkipBoot=1;this.parentNode.style.display='none';window.__qgSkipNow&&window.__qgSkipNow()">Skip</button>
       </div>
     </div>
     <script>

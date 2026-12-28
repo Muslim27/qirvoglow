@@ -4035,5 +4035,5 @@ html[data-theme] body main .qg-qcompass-turn{color:#fff !important;background:li
 @media (prefers-reduced-motion:reduce){.qgq-aura,.qgq-sweep,.qgq-motes i{animation:none}}
 
 /* Opening screen: Skip sits below the ayah on the right again */
-html[data-theme] body .qgx-skip,.qgx-skip{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;flex:none;align-self:flex-end;margin:6px 36px 0 0;padding:4px 18px}
-html[data-theme] body .qgs-root,.qgs-root{padding-bottom:84px}
+/* Same button, same place as the very first frame's Skip (index.html .qg-boot-skip) */
+html[data-theme] body .qgx-skip,.qgx-skip{position:fixed;left:auto;top:auto;right:24px;bottom:32px;transform:none;margin:0;height:43px;min-height:43px;box-sizing:border-box;padding:0 20px;font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:600;line-height:normal;white-space:nowrap;border-radius:9999px;border:1px solid rgba(216,178,104,.6);color:#f2d89d;background:rgba(255,255,255,.1);cursor:pointer;z-index:30}

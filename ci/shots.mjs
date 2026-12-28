@@ -74,5 +74,33 @@ await run('dark-bn', 'dark', 'bn');
 await run('day-en', 'daylight', 'en', 320);
 await run('light-bn', 'light', 'bn');
 await splash('splash', 'bn');
+// The two Skip buttons must match, and both must work.
+{
+  const where = (page, sel) => page.locator(sel).evaluate((e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height), c.fontSize, c.borderRadius].join(' '); });
+  const res = {};
+  let ctx = await browser.newContext({ viewport: { width: 360, height: 726 }, deviceScaleFactor: 2 });
+  let page = await ctx.newPage();
+  let release; const gate = new Promise((ok) => { release = ok; });
+  await page.route(/assets\/.*\.js$/, async (r) => { await gate; await r.continue(); });
+  await page.goto('http://localhost:4173/', { waitUntil: 'commit' });
+  await page.locator('.qg-boot-skip').waitFor();
+  res.first = await where(page, '.qg-boot-skip');
+  await page.locator('.qg-boot-skip').click({ noWaitAfter: true }); release(); await page.waitForTimeout(4500);
+  res.afterFirstTap = await page.locator('.qgx-skip').count();
+  await ctx.close();
+  // Picture of the first frame: the app script never arrives.
+  ctx = await browser.newContext({ viewport: { width: 360, height: 726 }, deviceScaleFactor: 2 });
+  page = await ctx.newPage();
+  await page.route(/assets\/.*\.js$/, (r) => r.abort());
+  await page.goto('http://localhost:4173/'); await page.waitForTimeout(2000); await page.screenshot({ path: 'shots/skip-first.png' });
+  await ctx.close();
+  ({ ctx, page } = await open('light', 'en', 360, true));
+  await page.locator('.qgx-skip').waitFor(); await page.waitForTimeout(3200);
+  res.second = await where(page, '.qgx-skip'); await page.screenshot({ path: 'shots/skip-second.png' });
+  await page.locator('.qgx-skip').click(); await page.waitForTimeout(1200);
+  res.afterSecondTap = await page.locator('.qgx-skip').count();
+  await ctx.close();
+  probe.skip = res;
+}
 await browser.close();
 fs.writeFileSync('shots/probe.txt', JSON.stringify(probe, null, 1));
