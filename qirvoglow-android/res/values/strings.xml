@@ -1,4 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="accessibility_lock_desc">QirvoGlow Prayer Lock: notices the moment a locked app (like Facebook) opens so the lock screen covers it instantly. It does not read your screen content.</string>
 </resources>

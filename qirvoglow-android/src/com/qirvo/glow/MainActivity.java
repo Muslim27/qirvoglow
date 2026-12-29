@@ -575,44 +575,6 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        // ---- After-prayer summary (local only, opt-in) ----
-        @android.webkit.JavascriptInterface
-        public void setSummaryEnabled(boolean on) {
-            PrayerSummary.setEnabled(MainActivity.this, on);
-            if (on) runOnUiThread(() -> {
-                // Watcher must run so the window start/end is tracked
-                // even if app blocking / auto-silence are off.
-                Intent svc = new Intent(MainActivity.this, PrayerLockService.class);
-                try {
-                    if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
-                    else startService(svc);
-                } catch (Exception ignored) {}
-            });
-        }
-        @android.webkit.JavascriptInterface
-        public String getPrayerSummary() {
-            try { return PrayerSummary.json(MainActivity.this); }
-            catch (Exception e) { return "{\"ready\":false,\"calls\":[],\"msgs\":[]}"; }
-        }
-        @android.webkit.JavascriptInterface
-        public void clearPrayerSummary() { PrayerSummary.clear(MainActivity.this); }
-        @android.webkit.JavascriptInterface
-        public void requestCallLogPermission() {
-            runOnUiThread(() -> {
-                try {
-                    requestPermissions(new String[]{Manifest.permission.READ_CALL_LOG}, 44);
-                } catch (Exception ignored) {}
-            });
-        }
-        @android.webkit.JavascriptInterface
-        public void openNotificationListenerSettings() {
-            runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent(
-                        "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-                } catch (Exception ignored) {}
-            });
-        }
         @android.webkit.JavascriptInterface
         public void openDndAccess() {
             runOnUiThread(() -> {
@@ -660,27 +622,13 @@ public class MainActivity extends Activity {
                 android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);
                 battery = pm.isIgnoringBatteryOptimizations(getPackageName());
             } catch (Exception ignored) {}
-            boolean access = false;
-            try {
-                String enabled = android.provider.Settings.Secure.getString(getContentResolver(),
-                        android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-                access = enabled != null && enabled.contains(getPackageName() + "/"
-                        + LockAccessibilityService.class.getName());
-            } catch (Exception ignored) {}
-            boolean admin = false;
-            try {
-                android.app.admin.DevicePolicyManager dpm = (android.app.admin.DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
-                admin = dpm.isAdminActive(new android.content.ComponentName(MainActivity.this, QirvoDeviceAdminReceiver.class));
-            } catch (Exception ignored) {}
             boolean dnd = false;
             try {
                 android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
                 dnd = nm.isNotificationPolicyAccessGranted();
             } catch (Exception ignored) {}
             return "usage=" + (usage?1:0) + ",overlay=" + (overlay?1:0) + ",notif=" + (notif?1:0) + ",battery=" + (battery?1:0)
-                    + ",access=" + (access?1:0) + ",admin=" + (admin?1:0) + ",dnd=" + (dnd?1:0)
-                    + ",calllog=" + (PrayerSummary.callLogGranted(MainActivity.this)?1:0)
-                    + ",listener=" + (PrayerSummary.listenerGranted(MainActivity.this)?1:0);
+                    + ",dnd=" + (dnd?1:0);
         }
         @android.webkit.JavascriptInterface
         public void openBatterySettings() {
@@ -691,30 +639,6 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) {}
                 }
-            });
-        }
-        @android.webkit.JavascriptInterface
-        public void openAccessibilitySettings() {
-            runOnUiThread(() -> {
-                try { startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)); } catch (Exception ignored) {}
-            });
-        }
-        @android.webkit.JavascriptInterface
-        public void setDeviceAdmin(boolean enable) {
-            runOnUiThread(() -> {
-                try {
-                    android.content.ComponentName comp = new android.content.ComponentName(MainActivity.this, QirvoDeviceAdminReceiver.class);
-                    if (enable) {
-                        Intent i = new Intent(android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN);
-                        i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN, comp);
-                        i.putExtra(android.app.admin.DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                                "While this is ON, QirvoGlow cannot be uninstalled. Turn it OFF first (Prayer Lock page) if you ever want to delete the app.");
-                        startActivity(i);
-                    } else {
-                        android.app.admin.DevicePolicyManager dpm = (android.app.admin.DevicePolicyManager) getSystemService(DEVICE_POLICY_SERVICE);
-                        dpm.removeActiveAdmin(comp);
-                    }
-                } catch (Exception ignored) {}
             });
         }
         @android.webkit.JavascriptInterface

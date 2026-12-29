@@ -287,7 +287,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onChange={(v) => onUpdateSettings({ reciterId: v })}
               options={RECITERS.map((r) => ({
                 value: r.id,
-                img: `/reciters/${r.id}.jpg`,
+                icon: r.arabicName.trim()[0],
                 label: bn ? (r.bnName || r.name) : T(r.name),
                 sublabel: r.arabicName,
               }))}
@@ -444,9 +444,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="qgf-rule" aria-hidden="true"><i />✦<i /></div>
         <dl className="qgf-src">
           <dt>{settings.language === 'bn' ? 'কুরআনের পাঠ ও অনুবাদ' : T('Quran text & translations')}</dt>
-          <dd><span>Quran.com</span><span>Tanzil</span><span>AlQuran Cloud</span></dd>
+          <dd>
+            <a href="https://quran.com" target="_blank" rel="noopener noreferrer">Quran.com</a>
+            <a href="https://tanzil.net" target="_blank" rel="noopener noreferrer">Tanzil</a>
+            <a href="https://alquran.cloud" target="_blank" rel="noopener noreferrer">AlQuran Cloud</a>
+          </dd>
           <dt>{settings.language === 'bn' ? 'তিলাওয়াত' : T('Recitations')}</dt>
-          <dd><span>EveryAyah</span></dd>
+          <dd><a href="https://everyayah.com" target="_blank" rel="noopener noreferrer">EveryAyah</a></dd>
+          <dt>{settings.language === 'bn' ? 'অনুবাদক' : T('Translators')}</dt>
+          <dd className="qgf-translators">{settings.language === 'bn' ? 'অনুবাদের স্বত্ব সংশ্লিষ্ট অনুবাদকদের।' : T('Each translation remains the copyright of its own translator.')}</dd>
         </dl>
         <div className="qgf-dev" dir="ltr"><small>Developed with <b aria-label="love">♥</b> by</small><Signature /></div>
       </div>

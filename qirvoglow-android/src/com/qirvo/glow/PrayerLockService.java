@@ -26,7 +26,7 @@ import java.util.Set;
 
 public class PrayerLockService extends Service {
     static volatile PrayerLockService instance = null;
-    // Instant foreground hint from LockAccessibilityService: set the moment
+    // Instant foreground hint (no longer fed by Accessibility; kept for the
     // a window opens, long before UsageStats polling would notice.
     private static volatile String hintPkg = null;
     private static volatile long hintAt = 0;
@@ -415,9 +415,6 @@ public class PrayerLockService extends Service {
         // window end. Independent of whether app blocking is enabled; the
         // silence toggle is its own switch. Manual lock does not silence.
         PrayerSilent.update(this, inWindow, windowEndMs);
-        // After-prayer summary window tracking (same automatic window,
-        // custom jamaat included); no-op unless the user turned it on.
-        PrayerSummary.updateWindow(this, inWindow, windowEndMs);
         lockActiveCached = prayerActive || manualActive
                 || !p.getString("daily_limits", "").trim().isEmpty();
         String fg = foregroundApp();

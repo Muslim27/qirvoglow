@@ -6,7 +6,6 @@ import { T } from '../lib/ui';
 import { createPortal } from 'react-dom';
 import { QgDialog, type QgDialogData } from './QgDialog';
 import { QgSelect } from './QgSelect';
-import { PrayerSummaryCard } from './PrayerSummaryCard';
 import { QgTimePicker } from './QgTimePicker';
 import { QuizFireworks } from './QuizFireworks';
 import { playName, toggleAllNames, useNamesPlayer } from '../lib/namesPlayer';
@@ -22,7 +21,6 @@ import {
   Check,
   Compass,
   Gem,
-  ListChecks,
   LocateFixed,
   MoonStar,
   Map as MapIcon,
@@ -207,24 +205,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
     ar: { title: 'تعيين جماعة مسجدي', sub: 'اختر كيف يُحدَّد وقت الجماعة. يبدأ القفل والكتم التلقائي قبل الجماعة بـ٥ دقائق لمدة ٢٠ دقيقة.', auto: 'تلقائي', mine: 'خاص بي', reset: 'تلقائي', resetAll: 'حذف أوقاتي', waqt: 'الوقت', jamaat: 'الجماعة', warn: 'لا يمكن أن تكون الجماعة قبل دخول الوقت — اختر وقتًا لاحقًا.', cancel: 'إلغاء', save: 'حفظ', modeAuto: '🌍 تلقائي — حسب منطقتي', modeMine: '🕌 مسجدي', modeAutoSub: 'في سفر أو مسجد آخر؟ تُقدَّر الجماعة تلقائيًا للمنطقة التي أنت فيها الآن.', modeMineSub: 'استخدم أوقات جماعة مسجدك التي عيّنتها بالأسفل.', badgeAuto: 'الجماعة: تلقائي (حسب المنطقة)', badgeMine: 'الجماعة: عيّنتها بنفسي', explain: '«تلقائي» يعني أن التطبيق يقدّر الجماعة لمنطقتك الحالية. «عيّنتها بنفسي» يعني استخدام وقت مسجدك بالأسفل.' },
   };
   const jui = jamUi[settings.language] || jamUi.en;
-  // After-prayer summary strings, all 11 languages.
-  const sumUi: Record<string, { title: string; sub: string; callPerm: string; msgPerm: string; ready: string; empty: string; missed: string; message: string; appCall: string; clear: string; privacy: string }> = {
-    en: { title: 'After-Prayer Summary', sub: 'When the 20-minute prayer window ends, see together who called or messaged during prayer.', callPerm: '📞 Allow call log (missed calls)', msgPerm: '💬 Allow notification access (messages)', ready: 'Prayer finished — during prayer:', empty: 'No calls or messages during prayer. Alhamdulillah 🤲', missed: 'Missed call', message: 'Message', appCall: 'Call', clear: 'Clear summary', privacy: 'Only on this phone, never uploaded. Only who + app + time is kept (not the message text), only during prayer, deleted after 24 hours.' },
-    bn: { title: 'নামাজের পর সারাংশ', sub: 'নামাজের ২০ মিনিট শেষ হলে একসাথে দেখুন — নামাজের সময় কে কল/মেসেজ দিয়েছিল।', callPerm: '📞 কল লগের অনুমতি দিন (মিসড কল)', msgPerm: '💬 নোটিফিকেশন অনুমতি দিন (মেসেজ)', ready: 'নামাজ শেষ — নামাজের সময়:', empty: 'নামাজের সময় কোনো কল/মেসেজ আসেনি। আলহামদুলিল্লাহ 🤲', missed: 'মিসড কল', message: 'মেসেজ', appCall: 'কল', clear: 'সারাংশ মুছে ফেলুন', privacy: 'শুধু এই ফোনেই থাকে, কোথাও পাঠানো হয় না। শুধু কে + কোন অ্যাপ + সময় রাখা হয় (মেসেজের লেখা নয়), শুধু নামাজের সময়টুকু, ২৪ ঘণ্টা পর নিজে মুছে যায়।' },
-    ru: { title: 'Сводка после намаза', sub: 'Когда 20 минут намаза закончатся, увидите вместе, кто звонил или писал во время намаза.', callPerm: '📞 Разрешить журнал звонков (пропущенные)', msgPerm: '💬 Разрешить доступ к уведомлениям (сообщения)', ready: 'Намаз завершён — во время намаза:', empty: 'Во время намаза звонков и сообщений не было. Альхамдулиллях 🤲', missed: 'Пропущенный звонок', message: 'Сообщение', appCall: 'Звонок', clear: 'Очистить сводку', privacy: 'Только на этом телефоне, никуда не отправляется. Хранится только кто + приложение + время (не текст сообщения), только во время намаза, удаляется через 24 часа.' },
-    es: { title: 'Resumen después de la oración', sub: 'Al terminar los 20 minutos de oración, ve junto quién llamó o escribió durante la oración.', callPerm: '📞 Permitir registro de llamadas (perdidas)', msgPerm: '💬 Permitir acceso a notificaciones (mensajes)', ready: 'Oración terminada — durante la oración:', empty: 'Sin llamadas ni mensajes durante la oración. Alhamdulillah 🤲', missed: 'Llamada perdida', message: 'Mensaje', appCall: 'Llamada', clear: 'Borrar resumen', privacy: 'Solo en este teléfono, nunca se sube. Solo se guarda quién + app + hora (no el texto), solo durante la oración, se borra tras 24 horas.' },
-    ur: { title: 'نماز کے بعد خلاصہ', sub: 'نماز کے 20 منٹ ختم ہونے پر ایک ساتھ دیکھیں — نماز کے وقت کس نے کال/پیغام کیا تھا۔', callPerm: '📞 کال لاگ کی اجازت دیں (مسڈ کال)', msgPerm: '💬 نوٹیفکیشن اجازت دیں (پیغامات)', ready: 'نماز ختم — نماز کے وقت:', empty: 'نماز کے وقت کوئی کال/پیغام نہیں آیا۔ الحمدللہ 🤲', missed: 'مسڈ کال', message: 'پیغام', appCall: 'کال', clear: 'خلاصہ مٹائیں', privacy: 'صرف اسی فون پر رہتا ہے، کہیں نہیں بھیجا جاتا۔ صرف کون + ایپ + وقت رکھا جاتا ہے (پیغام کا متن نہیں)، صرف نماز کے وقت، 24 گھنٹے بعد خود مٹ جاتا ہے۔' },
-    hi: { title: 'नमाज़ के बाद सारांश', sub: 'नमाज़ के 20 मिनट ख़त्म होने पर एक साथ देखें — नमाज़ के समय किसने कॉल/मैसेज किया था।', callPerm: '📞 कॉल लॉग अनुमति दें (मिस्ड कॉल)', msgPerm: '💬 नोटिफ़िकेशन अनुमति दें (मैसेज)', ready: 'नमाज़ ख़त्म — नमाज़ के समय:', empty: 'नमाज़ के समय कोई कॉल/मैसेज नहीं आया। अल्हम्दुलिल्लाह 🤲', missed: 'मिस्ड कॉल', message: 'मैसेज', appCall: 'कॉल', clear: 'सारांश मिटाएँ', privacy: 'सिर्फ़ इसी फ़ोन पर रहता है, कहीं नहीं भेजा जाता। सिर्फ़ कौन + ऐप + समय रखा जाता है (मैसेज का लेख नहीं), सिर्फ़ नमाज़ के समय, 24 घंटे बाद खुद मिट जाता है।' },
-    id: { title: 'Ringkasan Setelah Salat', sub: 'Saat 20 menit salat selesai, lihat bersama siapa yang menelepon atau mengirim pesan saat salat.', callPerm: '📞 Izinkan log panggilan (tak terjawab)', msgPerm: '💬 Izinkan akses notifikasi (pesan)', ready: 'Salat selesai — selama salat:', empty: 'Tidak ada panggilan/pesan saat salat. Alhamdulillah 🤲', missed: 'Panggilan tak terjawab', message: 'Pesan', appCall: 'Panggilan', clear: 'Hapus ringkasan', privacy: 'Hanya di ponsel ini, tidak pernah diunggah. Hanya siapa + aplikasi + waktu (bukan isi pesan), hanya saat salat, terhapus setelah 24 jam.' },
-    tr: { title: 'Namaz Sonrası Özet', sub: '20 dakikalık namaz süresi bitince, namazda kim aradı/mesaj attı birlikte görün.', callPerm: '📞 Arama kaydına izin ver (cevapsız)', msgPerm: '💬 Bildirim erişimine izin ver (mesajlar)', ready: 'Namaz bitti — namaz sırasında:', empty: 'Namazda arama/mesaj gelmedi. Elhamdülillah 🤲', missed: 'Cevapsız arama', message: 'Mesaj', appCall: 'Arama', clear: 'Özeti sil', privacy: 'Yalnızca bu telefonda kalır, asla yüklenmez. Yalnızca kim + uygulama + saat saklanır (mesaj metni değil), yalnızca namazda, 24 saat sonra silinir.' },
-    fr: { title: 'Résumé après la prière', sub: 'À la fin des 20 minutes de prière, voyez ensemble qui a appelé ou écrit pendant la prière.', callPerm: '📞 Autoriser le journal d’appels (manqués)', msgPerm: '💬 Autoriser l’accès aux notifications (messages)', ready: 'Prière terminée — pendant la prière :', empty: 'Aucun appel ni message pendant la prière. Alhamdulillah 🤲', missed: 'Appel manqué', message: 'Message', appCall: 'Appel', clear: 'Effacer le résumé', privacy: 'Uniquement sur ce téléphone, jamais envoyé. Seuls qui + app + heure sont gardés (pas le texte), uniquement pendant la prière, effacé après 24 h.' },
-    ms: { title: 'Ringkasan Selepas Solat', sub: 'Apabila 20 minit solat tamat, lihat bersama siapa yang menelefon atau mesej waktu solat.', callPerm: '📞 Benarkan log panggilan (terlepas)', msgPerm: '💬 Benarkan akses notifikasi (mesej)', ready: 'Solat selesai — waktu solat:', empty: 'Tiada panggilan/mesej waktu solat. Alhamdulillah 🤲', missed: 'Panggilan terlepas', message: 'Mesej', appCall: 'Panggilan', clear: 'Padam ringkasan', privacy: 'Hanya dalam telefon ini, tidak pernah dimuat naik. Hanya siapa + aplikasi + masa disimpan (bukan teks mesej), hanya waktu solat, dipadam selepas 24 jam.' },
-    ar: { title: 'ملخص بعد الصلاة', sub: 'عند انتهاء ٢٠ دقيقة الصلاة، شاهد معًا من اتصل أو راسل وقت الصلاة.', callPerm: '📞 السماح بسجل المكالمات (الفائتة)', msgPerm: '💬 السماح بالوصول إلى الإشعارات (الرسائل)', ready: 'انتهت الصلاة — وقت الصلاة:', empty: 'لا مكالمات ولا رسائل وقت الصلاة. الحمد لله 🤲', missed: 'مكالمة فائتة', message: 'رسالة', appCall: 'مكالمة', clear: 'مسح الملخص', privacy: 'يبقى في هذا الهاتف فقط ولا يُرفع أبدًا. يُحفظ فقط من + التطبيق + الوقت (لا نص الرسالة)، وقت الصلاة فقط، ويُحذف بعد ٢٤ ساعة.' },
-  };
-  const sumUnknown: Record<string, string> = { en: 'Unknown', bn: 'অজানা নম্বর', ru: 'Неизвестный номер', es: 'Número desconocido', ur: 'نامعلوم نمبر', hi: 'अज्ञात नंबर', id: 'Nomor tak dikenal', tr: 'Bilinmeyen numara', fr: 'Numéro inconnu', ms: 'Nombor tidak dikenali', ar: 'رقم غير معروف' };
-  const sui = { ...(sumUi[settings.language] || sumUi.en), unknown: sumUnknown[settings.language] || sumUnknown.en };
-  const [prayerSummary, setPrayerSummary] = useState<any>(null);
-  const refreshSummary = () => { try { const raw = (window as any).QirvoBridge?.getPrayerSummary?.(); if (raw) setPrayerSummary(JSON.parse(raw)); } catch {} };
   const [jamaatWarn, setJamaatWarn] = useState<string | null>(null);
   const [jamaatOpen, setJamaatOpen] = useState(false);
   const [showAddLimit, setShowAddLimit] = useState(false);
@@ -232,11 +212,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
   const [appMenuOpen, setAppMenuOpen] = useState(false);
   const [appsOpen, setAppsOpen] = useState(false);
   const [openOffset, setOpenOffset] = useState<string | null>(null);
-  const [lockTab, setLockTab] = useState<'auto' | 'manual' | 'perms' | 'summary'>(() => { try { return (sessionStorage.getItem('qgLockTab') as any) || 'auto'; } catch { return 'auto'; } });
+  const [lockTab, setLockTab] = useState<'auto' | 'manual' | 'perms'>(() => { try { return (sessionStorage.getItem('qgLockTab') as any) || 'auto'; } catch { return 'auto'; } });
   useEffect(() => { try { sessionStorage.setItem('qgLockTab', lockTab); } catch {} }, [lockTab]);
   const [lockPerms, setLockPerms] = useState<Record<string, boolean>>({});
   const refreshPerms = () => { try { const csv: string = (window as any).QirvoBridge?.getLockPermissions?.() || ''; const map: Record<string, boolean> = {}; csv.split(',').forEach((part) => { const [k, v] = part.split('='); if (k) map[k] = v === '1'; }); if (Object.keys(map).length) setLockPerms((prev) => (JSON.stringify(prev) === JSON.stringify(map) ? prev : map)); } catch {} };
-  useEffect(() => { if (subView !== 'lock') return; try { (window as any).QirvoBridge?.setPrayerDnd?.(!!(settings as any).prayerDnd); (window as any).QirvoBridge?.setSummaryEnabled?.(!!(settings as any).prayerSummary); } catch {} refreshPerms(); refreshSummary(); const t = setInterval(() => { refreshPerms(); refreshSummary(); }, 5000); return () => clearInterval(t); }, [subView]);
+  useEffect(() => { if (subView !== 'lock') return; try { (window as any).QirvoBridge?.setPrayerDnd?.(!!(settings as any).prayerDnd); } catch {} refreshPerms(); const t = setInterval(refreshPerms, 5000); return () => clearInterval(t); }, [subView]);
   const [qgDialog, setQgDialog] = useState<QgDialogData | null>(null);
   const [instantLock, setInstantLock] = useState<{ minutes: number; until: number } | null>(() => { try { const v = JSON.parse(localStorage.getItem('qgInstantLock') || 'null'); return v && v.until > Date.now() ? v : null; } catch { return null; } });
   const startInstantLock = (minutes: number) => {
@@ -850,11 +830,11 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             </span>
           </label>
           <div className="qg-lock-tabs" role="tablist">
-            {([['auto', '🕌', bn ? 'অটো লক' : T("Auto Lock")], ['manual', '⏱️', bn ? 'নিজে লক ও লিমিট' : T("Manual & Limits")], ['perms', '🛡️', bn ? 'অনুমতি' : T("Permissions")], ['summary', '📋', bn ? 'সারাংশ' : T("Summary")]] as const).map(([id, icon, label]) => (
+            {([['auto', '🕌', bn ? 'অটো লক' : T("Auto Lock")], ['manual', '⏱️', bn ? 'নিজে লক ও লিমিট' : T("Manual & Limits")], ['perms', '🛡️', bn ? 'অনুমতি' : T("Permissions")]] as const).map(([id, icon, label]) => (
               <button key={id} type="button" role="tab" aria-selected={lockTab === id} onClick={() => setLockTab(id)} className={`qg-lock-tab ${lockTab === id ? 'is-active' : ''}`}>
                 <span aria-hidden="true">{icon}</span>
                 <span>{label}</span>
-                {id === 'perms' && (lockPerms.usage === false || lockPerms.overlay === false || lockPerms.access === false) && <i className="qg-lock-tab-dot" />}
+                {id === 'perms' && (lockPerms.usage === false || lockPerms.overlay === false) && <i className="qg-lock-tab-dot" />}
               </button>
             ))}
           </div>
@@ -1165,11 +1145,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
             <button type="button" onClick={() => (window as any).QirvoBridge?.openOverlay()} className="qg-perm-btn qg-perm-green cursor-pointer">{settings.language === 'bn' ? '২. Overlay অনুমতি' : T("2. Overlay Permission")}{badge(lockPerms.overlay)}</button>
           </div>
           <button type="button" onClick={() => (window as any).QirvoBridge?.openBatterySettings?.()} className="qg-perm-btn qg-perm-battery w-full cursor-pointer">{bn ? '৩. ব্যাটারি সাশ্রয় থেকে ছাড় দিন (Oppo-তে জরুরি)' : T("3. Allow background running (battery exemption)")}{badge(lockPerms.battery)}</button>
-          <button type="button" onClick={() => (window as any).QirvoBridge?.openAccessibilitySettings?.()} className="qg-perm-btn qg-perm-green w-full cursor-pointer">{bn ? '৪. সাথে সাথে লক চালু করুন (Accessibility)' : T("4. Instant lock (Accessibility)")}{badge(lockPerms.access)}</button>
-          {lockPerms.access === false && <div className="rounded-2xl border px-4 py-3 font-bold" style={{ borderColor: '#ef4444', color: '#ef4444' }}>{bn ? '⚠️ ৪ নম্বর (Instant Lock) বন্ধ আছে — এটা বন্ধ থাকলে Facebook-এ ক্লিক দিলে লক আসার আগে Facebook এক মুহূর্ত দেখা যাবেই। সাথে সাথে লকের জন্য ৪ নম্বরটা চালু করুন।' : T("⚠️ #4 Instant Lock is OFF — while it is off, Facebook will show for a moment before the lock covers it. Turn #4 on for instant lock.")}</div>}
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? '৪ নম্বরটা চালু থাকলে Facebook-এ ক্লিক দেওয়ার সাথে সাথেই লক স্ক্রিন আসবে, Facebook এক সেকেন্ডও দেখা যাবে না। সেটিংসে গিয়ে QirvoGlow Instant Lock খুঁজে চালু করুন।' : T("With #4 ON, the lock screen covers Facebook the moment you tap it — no 1-2 second glimpse. In Settings, find QirvoGlow Instant Lock and turn it on.")}</p>
-          <button type="button" onClick={() => (window as any).QirvoBridge?.setDeviceAdmin?.(!lockPerms.admin)} className="qg-perm-btn qg-perm-gold w-full cursor-pointer">{lockPerms.admin ? (bn ? '🛡️ ডিলিট সুরক্ষা চালু আছে — বন্ধ করতে টিপ দিন' : T("🛡️ Uninstall protection ON — tap to turn off")) : (bn ? '🛡️ ডিলিট সুরক্ষা চালু করুন (Device Admin)' : T("🛡️ Uninstall protection (Device Admin)"))}{badge(lockPerms.admin)}</button>
-          <p className="text-[11px] opacity-75" style={{ color: 'var(--qg-text-muted)' }}>{bn ? 'ডিলিট সুরক্ষা চালু থাকলে QirvoGlow অ্যাপটা ডিলিট/uninstall করা যাবে না। কখনো ডিলিট করতে চাইলে আগে এখান থেকে সুরক্ষা বন্ধ করুন, তারপর ডিলিট করুন।' : T("While uninstall protection is ON, QirvoGlow cannot be deleted/uninstalled. To delete it one day, turn this OFF here first, then uninstall.")}</p>
           </>); })()}
           </div>
           <div className={lockTab === 'auto' ? 'space-y-5' : 'hidden'}>
@@ -1190,23 +1165,6 @@ export const WorshipView: React.FC<WorshipViewProps> = ({
           )}
           {!!(settings as any).prayerDnd && lockPerms.dnd === true && (
             <p className="text-xs font-bold text-center" style={{ color: 'var(--qg-glow)' }}>{lui.dndOk}</p>
-          )}
-          </div>
-          <div className={lockTab === 'summary' ? 'space-y-5' : 'hidden'}>
-          <label className={`qg-enable-lock-row qg-premium-toggle-row qg-summary-row ${!!(settings as any).prayerSummary ? 'is-on' : 'is-off'} flex items-center gap-3.5 rounded-[26px] border p-4 cursor-pointer`}>
-            <span className="qg-enable-lock-icon qg-summary-toggle-icon shrink-0"><ListChecks size={28} strokeWidth={2.4} /></span>
-            <span className="flex-1 min-w-0">
-              <span className="block text-[17px] font-extrabold leading-snug" style={{ color: 'var(--qg-text)' }}>{sui.title}</span>
-              <span className="block text-xs mt-0.5 leading-snug" style={{ color: 'var(--qg-text-muted)' }}>{sui.sub}</span>
-            </span>
-            <span className="qg-toggle-controls shrink-0">
-              <span className="qg-enable-lock-state">{!!(settings as any).prayerSummary ? lui.on : lui.off}</span>
-              <input type="checkbox" className="qg-premium-switch" checked={!!(settings as any).prayerSummary}
-                onChange={(e) => { const on = e.target.checked; onUpdateSettings({ prayerSummary: on } as any); (window as any).QirvoBridge?.setSummaryEnabled?.(on); setTimeout(() => { refreshPerms(); refreshSummary(); }, 600); }} />
-            </span>
-          </label>
-          {!!(settings as any).prayerSummary && (
-            <PrayerSummaryCard language={settings.language} enabled />
           )}
           </div>
           <div className={lockTab === 'auto' ? 'space-y-5' : 'hidden'}>

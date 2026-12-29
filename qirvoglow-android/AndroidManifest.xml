@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.qirvo.glow"
-    android:versionCode="74"
+    android:versionCode="75"
     android:versionName="1.0.0">
-    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -22,7 +22,6 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <queries>
         <package android:name="com.facebook.katana" />
@@ -63,34 +62,6 @@
         <service android:name=".PrayerLockService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Prayer time app blocking chosen by the user" />
         </service>
-        <service android:name=".LockAccessibilityService"
-            android:exported="true"
-            android:label="QirvoGlow Instant Lock"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
-        <service android:name=".QirvoNotificationListener"
-            android:exported="true"
-            android:label="QirvoGlow Prayer Summary"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-        <receiver android:name=".QirvoDeviceAdminReceiver"
-            android:exported="true"
-            android:label="QirvoGlow Uninstall Protection"
-            android:permission="android.permission.BIND_DEVICE_ADMIN">
-            <meta-data android:name="android.app.device_admin"
-                android:resource="@xml/device_admin_policies" />
-            <intent-filter>
-                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
-            </intent-filter>
-        </receiver>
     <receiver android:name=".AlarmReceiver" android:exported="false" />
         <service android:name=".AlarmRingService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <activity android:name=".AlarmActivity" android:exported="false" android:excludeFromRecents="true" android:launchMode="singleTask" android:taskAffinity="com.qirvo.glow.alarm" android:showWhenLocked="true" android:turnScreenOn="true" android:screenOrientation="portrait" />

@@ -1085,7 +1085,7 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
           <div className="flex items-center justify-between gap-2">
             <button type="button" onClick={() => setShowReciters(true)} className="flex items-center gap-2.5 min-w-0 cursor-pointer text-left" aria-label={settings.language === 'bn' ? 'কারী বেছে নিন' : T("Select reciter")}>
               <span className="relative w-10 h-10 rounded-full shrink-0 flex items-center justify-center text-sm font-bold text-[#041410]" style={{ background: 'radial-gradient(circle at 35% 30%, #ebd091, #d8b268 55%, #9a742b)', boxShadow: isPlaying ? '0 0 16px rgba(94,242,165,0.55)' : '0 0 8px rgba(216,178,104,0.35)' }}>
-                <img decoding="async" src={`/reciters/${reciter.id}.jpg`} alt={reciter.name} className="w-full h-full rounded-full object-cover" />
+                <span className="font-quran-uthmani" aria-hidden="true">{reciter.arabicName.trim()[0]}</span>
                 {isPlaying && <span className="absolute inset-0 rounded-full animate-ping" style={{ boxShadow: '0 0 0 2px rgba(94,242,165,0.5)' }} />}
               </span>
               <span className="min-w-0">
@@ -1183,8 +1183,8 @@ export const QuranReader: React.FC<QuranReaderProps> = ({
                 <button key={r.id} type="button" onClick={() => { onUpdateSettings({ reciterId: r.id }); setShowReciters(false); preloadedIdxRef.current = -1; preloadedIdx2Ref.current = -1; if (isPlaying) playAyahAtIndex(currentAyahIdx, r); else preloadAyah(currentAyahIdx, r); }}
                   className="w-full flex items-center gap-3 rounded-2xl border px-3 py-2.5 text-left cursor-pointer transition-transform active:scale-[0.99]"
                   style={{ borderColor: r.id === settings.reciterId ? 'var(--qg-gold)' : 'var(--qg-border)', backgroundColor: r.id === settings.reciterId ? 'var(--qg-gold-soft)' : 'transparent' }}>
-                  <span className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-sm font-bold text-[#041410]" style={{ background: 'radial-gradient(circle at 35% 30%, #ebd091, #d8b268 55%, #9a742b)' }}>
-                    <img decoding="async" src={`/reciters/${r.id}.jpg`} alt={r.name} className="w-full h-full rounded-full object-cover" />
+                  <span className="w-11 h-11 rounded-full shrink-0 flex items-center justify-center text-base font-bold text-[#041410] font-quran-uthmani" style={{ background: 'radial-gradient(circle at 35% 30%, #ebd091, #d8b268 55%, #9a742b)' }} aria-hidden="true">
+                    {r.arabicName.trim()[0]}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-bold truncate" style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? r.bnName || r.name : T(r.name)}</span>

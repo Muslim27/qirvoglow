@@ -88,7 +88,7 @@ export default function App() {
        '/icons/dhikr.png', '/icons/adhkar.png', '/icons/hisnul.png',
        '/icons/names99.png', '/icons/hadith.png',
        // Settings page art: decode early so its first scroll is not blank.
-       '/icons/aqsa.svg', '/icons/chime.svg', '/icons/hanafi.svg', '/icons/indopak.svg', '/icons/madinah.svg', '/icons/makkah.svg', '/icons/set-appearance.svg', '/icons/set-ayah.svg', '/icons/set-bell.svg', '/icons/set-clear.svg', '/icons/set-database.svg', '/icons/set-export.svg', '/icons/set-hadith.svg', '/icons/set-language.svg', '/icons/set-moon.svg', '/icons/set-phone.svg', '/icons/set-reader.svg', '/icons/set-replay.svg', '/icons/set-restore.svg', '/icons/set-shield.svg', '/icons/set-sun.svg', '/icons/shafi.svg', '/icons/uthmani.svg', '/reciters/abdulbasit.jpg', '/reciters/ajamy.jpg', '/reciters/alafasy.jpg', '/reciters/ghamdi.jpg', '/reciters/husary.jpg', '/reciters/maher.jpg', '/reciters/minshawi.jpg', '/reciters/shatri.jpg', '/reciters/sudais.jpg', '/reciters/yasser.jpg',
+       '/icons/aqsa.svg', '/icons/chime.svg', '/icons/hanafi.svg', '/icons/indopak.svg', '/icons/madinah.svg', '/icons/makkah.svg', '/icons/set-appearance.svg', '/icons/set-ayah.svg', '/icons/set-bell.svg', '/icons/set-clear.svg', '/icons/set-database.svg', '/icons/set-export.svg', '/icons/set-hadith.svg', '/icons/set-language.svg', '/icons/set-moon.svg', '/icons/set-phone.svg', '/icons/set-reader.svg', '/icons/set-replay.svg', '/icons/set-restore.svg', '/icons/set-shield.svg', '/icons/set-sun.svg', '/icons/shafi.svg', '/icons/uthmani.svg',
       ].forEach((src) => { const im = new Image(); im.src = src; im.decode?.().catch(() => {}); });
     }, 60);
     return () => { timers.forEach(clearTimeout); clearTimeout(imgTimer); };
