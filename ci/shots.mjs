@@ -27,6 +27,20 @@ async function run(name, theme, language, width = 360) {
   const into = (sel) => page.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'start' }));
   const nav = async (i) => { await page.locator('.qg-nav-btn').nth(i).click(); await page.waitForTimeout(900); await scroll(0); };
   await scroll(0); await shot('home');
+  await page.locator('.qgh-ramadan').evaluate((e) => e.scrollIntoView({ block: 'center' })); await shot('home-ramadan');
+  await page.locator('.qgh-ramadan').click(); await page.waitForTimeout(900); await scroll(0); await shot('ramadan');
+  await into('.qgr-times'); await shot('ramadan-times'); await into('.qgr-cal'); await page.locator('.qgr-row button').first().click(); await shot('ramadan-cal');
+  await page.locator('.qg-lib-tab').nth(4).click(); await page.waitForTimeout(900); await scroll(0); await shot('zakat');
+  await page.locator('.qgz-field input').first().fill('2000000'); await scroll(0); await shot('zakat-due');
+  await into('.qgz-card'); await shot('zakat-form'); await scroll(99999); await shot('zakat-end');
+  // A dua keeps its Stop button after visiting another page.
+  await page.locator('.qg-lib-tab').first().click(); await page.waitForTimeout(700);
+  await page.locator('.qg-play-disc').first().click(); await page.waitForTimeout(900);
+  await nav(0); await page.waitForTimeout(600); await nav(3);
+  const duaBack = await page.locator('.qg-eq-playing').count();
+  await page.locator('.qg-play-disc').first().click(); await page.waitForTimeout(400);
+  const duaStopped = await page.locator('.qg-eq-playing').count() === 0;
+  await nav(0);
   await nav(2); await page.locator('.qg-tabbar:visible .qg-tab').last().click(); await page.waitForTimeout(900);
   await page.locator('.qgx-all').click(); await page.waitForTimeout(4500);
   await nav(0); await page.waitForTimeout(800); await nav(2); await page.waitForTimeout(1500);
@@ -59,7 +73,7 @@ async function run(name, theme, language, width = 360) {
   await page.evaluate(() => window.__qgHeading && window.__qgHeading(40));
   await into('.qg-qibla-card'); await shot('qibla'); await page.waitForTimeout(900); await shot('qibla2'); await page.evaluate(() => window.__qgHeading && window.__qgHeading(277)); await page.waitForTimeout(900); await shot('qibla-facing');
   await nav(4); await page.waitForTimeout(800); await scroll(99999); await page.waitForTimeout(3200); await scroll(99999); await shot('footer');
-  probe[name] = { wheel, alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
+  probe[name] = { duaBack, duaStopped, wheel, alarmNote: probeAlarm, errors, playing, label, afterStop, pageWide: await page.evaluate(() => document.getElementById('qg-scroll').scrollWidth > innerWidth) };
   await ctx.close();
 }
 async function splash(name, language) {

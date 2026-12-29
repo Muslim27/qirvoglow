@@ -6,6 +6,8 @@ import { ArrowRight, BookOpen, Flame, Gem, Moon, MoonStar, Sun, Sunrise, Sunset 
 import type { TranslationStrings } from '../data/i18n';
 import { DAILY_AYAHS } from '../data/offlineQuran';
 import { playName } from '../lib/namesPlayer';
+import { RamadanIcon } from './FeatureIcons';
+import { getRamadan } from '../lib/ramadan';
 import { GoldRule, PrayerArt } from './QgxArt';
 import { cleanAyahText } from '../lib/quranApi';
 import { translitInScript } from '../lib/translitScript';
@@ -85,6 +87,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const nowDecimal = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
   const nextPrayer = getNextPrayer(prayerTimes, nowDecimal);
   const hijri = gregorianToHijri(now, settings.hijriAdjustment);
+  const ramadan = useMemo(() => getRamadan(now, settings.hijriAdjustment), [now.toDateString(), settings.hijriAdjustment]);
+  const ramadanLine = ramadan.todayIndex >= 0
+    ? settings.language === 'bn' ? `আজ ${bnDigits(ramadan.todayIndex + 1)} রমজান` : T('Ramadan day {0}', ramadan.todayIndex + 1)
+    : settings.language === 'bn' ? `রমজান আসতে আর ${bnDigits(ramadan.daysUntil)} দিন` : T('Ramadan in {0} days', ramadan.daysUntil);
 
   const dayOfYear = Math.floor(
     (now.getTime() - new Date(now.getFullYear(), 0, 0).getTime()) / 86400000
@@ -386,6 +392,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
             );
           })}
         </div>
+
+        <button type="button" className="qgh-ramadan cursor-pointer" onClick={() => onOpenLibrary('calendar')}>
+          <span className="qgh-ramadan-ico"><RamadanIcon size={68} /></span>
+          <span className="qgh-ramadan-text">
+            <b>{settings.language === 'bn' ? 'রমজান ক্যালেন্ডার' : T('Ramadan Calendar')}</b>
+            <span>{ramadanLine}</span>
+            <em>
+              <span>{strings.sehriEnds}: <i dir="ltr">{formatPrayerHour(prayerTimes.sehriEnd, settings.use24Hour, settings.language)}</i></span>
+              <span>{strings.iftarTime}: <i dir="ltr">{formatPrayerHour(prayerTimes.maghrib, settings.use24Hour, settings.language)}</i></span>
+            </em>
+          </span>
+        </button>
       </section>
     </div>
   );
