@@ -1,0 +1,23 @@
+name: Build AAB (Play Store)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Download bundletool
+        run: curl -L -o bundletool.jar https://github.com/google/bundletool/releases/download/1.17.1/bundletool-all-1.17.1.jar
+      - name: Decode release keystore
+        run: echo "${{ secrets.RELEASE_KEYSTORE_B64 }}" | base64 -d > release.keystore
+      - run: ./build-aab.sh release.keystore "${{ secrets.RELEASE_KEYSTORE_PASSWORD }}" "${{ secrets.RELEASE_KEY_ALIAS }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: QirvoGlow-AAB, path: out/QirvoGlow.aab }
+      - run: shred -u release.keystore
+        if: always()

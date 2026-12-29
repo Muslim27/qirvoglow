@@ -455,6 +455,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <dd className="qgf-translators">{settings.language === 'bn' ? 'অনুবাদের স্বত্ব সংশ্লিষ্ট অনুবাদকদের।' : T('Each translation remains the copyright of its own translator.')}</dd>
         </dl>
         <div className="qgf-dev" dir="ltr"><small>Developed with <b aria-label="love">♥</b> by</small><Signature /></div>
+        <a className="qgf-privacy" href="https://muslim27.github.io/qirvoglow/privacy.html" target="_blank" rel="noopener noreferrer">{settings.language === 'bn' ? 'গোপনীয়তা নীতি' : T('Privacy Policy')}</a>
       </div>
 
       {showIOSGuide && (

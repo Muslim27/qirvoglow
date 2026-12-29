@@ -22,7 +22,7 @@ fi
 
 "$BT/aapt2" compile --dir "$APP/res" -o "$OUT/res.zip"
 "$BT/aapt2" link -I "$JAR" --manifest "$APP/AndroidManifest.xml" -A "$OUT/assets" \
-  --min-sdk-version 26 --target-sdk-version 34 -o "$OUT/base.apk" "$OUT/res.zip"
+  --min-sdk-version 26 --target-sdk-version 36 -o "$OUT/base.apk" "$OUT/res.zip"
 javac -encoding UTF-8 -source 11 -target 11 -classpath "$JAR" -d "$OUT/classes" \
   $(find "$APP/src" -name '*.java')
 "$BT/d8" --release --min-api 26 --lib "$JAR" --output "$OUT/dex" \
