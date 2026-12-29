@@ -1,0 +1,62 @@
+{
+ "dark-bn": {
+  "duaBack": 1,
+  "duaStopped": true,
+  "wheel": [
+   20,
+   21,
+   19,
+   20,
+   22
+  ],
+  "alarmNote": "২ মিনিট পরে",
+  "errors": [],
+  "playing": 1,
+  "label": "বন্ধ করুন",
+  "afterStop": 0,
+  "pageWide": false
+ },
+ "day-en": {
+  "duaBack": 1,
+  "duaStopped": true,
+  "wheel": [
+   20,
+   21,
+   19,
+   20,
+   22
+  ],
+  "alarmNote": "2 min after",
+  "errors": [],
+  "playing": 1,
+  "label": "Stop",
+  "afterStop": 0,
+  "pageWide": false
+ },
+ "light-bn": {
+  "duaBack": 1,
+  "duaStopped": true,
+  "wheel": [
+   20,
+   21,
+   19,
+   20,
+   22
+  ],
+  "alarmNote": "২ মিনিট পরে",
+  "errors": [],
+  "playing": 1,
+  "label": "বন্ধ করুন",
+  "afterStop": 0,
+  "pageWide": false
+ },
+ "splash": {
+  "errors": []
+ },
+ "skip": {
+  "first": "266 651 70 43 14px 9999px",
+  "afterFirstTap": 0,
+  "second": "266 651 70 43 14px 9999px",
+  "afterSecondTap": 0
+ }
+}
