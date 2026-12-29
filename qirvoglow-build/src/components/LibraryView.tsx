@@ -4,6 +4,8 @@ import { BookMarked, BookOpen, Bookmark, Calculator, Check, Copy, Heart, Moon, P
 import type { TranslationStrings } from '../data/i18n';
 import { DUAS } from '../data/duas';
 import { AllDuas } from './AllDuas';
+import { RamadanView } from './RamadanView';
+import { ZakatView } from './ZakatView';
 import { DUA_CATEGORY_LABELS, duaTitle, duaTranslation, duaUi } from '../data/duaI18n';
 import { HADITH_LIST } from '../data/hadith';
 import {
@@ -39,7 +41,8 @@ const NARRATOR_BN: Record<string, string> = {
   'Abu Hurairah (RA)': 'আবু হুরায়রা (রা.)', 'Abdullah ibn Amr (RA)': 'আব্দুল্লাহ ইবনে আমর (রা.)',
   'Abdullah ibn Masud (RA)': 'আব্দুল্লাহ ইবনে মাসউদ (রা.)', 'Abu Dharr (RA)': 'আবু যার (রা.)',
 };
-import { playBeadTuk, speakArabic, triggerHaptic } from '../lib/sound';
+import { playBeadTuk, triggerHaptic } from '../lib/sound';
+import { playDua, playingDuaId, stopDua, useDuaPlayer } from '../lib/duaPlayer';
 import { cleanAyahText } from '../lib/quranApi';
 import { translitInScript } from '../lib/translitScript';
 import type { AppSettings, DuaItem, LibrarySubView, UserProgress } from '../types';
@@ -67,11 +70,8 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   onIncrementAdhkarCount,
   onToggleFastedDay,
 }) => {
-  const [speakingDua, setSpeakingDua] = useState<string | null>(null);
-  const duaAudioRef = useRef<HTMLAudioElement | null>(null);
-  const duaTimerRef = useRef<number | null>(null);
-  const [speakWord, setSpeakWord] = useState(-1);
-  const [adhkarTab, setAdhkarTab] = useState<'morning' | 'evening'>('morning');
+  const { id: speakingDua, word: speakWord } = useDuaPlayer();
+  const [adhkarTab, setAdhkarTab] = useState<'morning' | 'evening'>(() => (DUAS.find((d) => d.id === playingDuaId())?.category === 'evening' ? 'evening' : 'morning'));
   const [hadithCollection, setHadithCollection] = useState<string>('all');
   const [hadithSearch, setHadithSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -152,59 +152,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
   ];
 
 
-  const stopDuaAudio = () => {
-    if (duaAudioRef.current) { duaAudioRef.current.pause(); duaAudioRef.current = null; }
-    if (duaTimerRef.current) { window.clearInterval(duaTimerRef.current); duaTimerRef.current = null; }
-    (window as any).QirvoBridge?.stopSpeak?.();
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setSpeakingDua(null);
-    setSpeakWord(-1);
-  };
-
-  const duaGenRef = useRef(0);
   const toggleDuaAudio = (dua: DuaItem) => {
-    if (speakingDua === dua.id) { duaGenRef.current++; stopDuaAudio(); return; }
-    stopDuaAudio();
-    const gen = ++duaGenRef.current;
-    const words = dua.arabic.split(/\s+/).length;
+    if (speakingDua === dua.id) { stopDua(); return; }
     const done0 = progress.adhkarCompletedCounts[dua.id] || 0;
     let repeats = dua.count - done0;
     if (repeats <= 0) { onIncrementAdhkarCount(dua.id, dua.count); repeats = dua.count; }
-    setSpeakingDua(dua.id);
-    let played = 0;
-    const playOnce = () => {
-      if (duaGenRef.current !== gen) return;
-      setSpeakWord(0);
-      const finishOne = () => {
-        if (duaGenRef.current !== gen) return;
-        played++;
-        onIncrementAdhkarCount(dua.id, dua.count);
-        playBeadTuk(played >= repeats);
-        if (played < repeats) { window.setTimeout(playOnce, 700); }
-        else stopDuaAudio();
-      };
-      if (['m1', 'm2', 'm3', 'm4', 'm5', 'e1', 'e2', 'e3'].includes(dua.id)) {
-        const a = new Audio(`/audio/${dua.id}.mp3`); a.playbackRate = 1;
-        duaAudioRef.current = a;
-        a.ontimeupdate = () => {
-          if (a.duration > 0) { const w = Math.min(words - 1, Math.floor((a.currentTime / a.duration) * words)); setSpeakWord((prev) => (prev === w ? prev : w)); }
-        };
-        a.onended = finishOne;
-        a.onerror = () => { if (duaGenRef.current === gen) stopDuaAudio(); };
-        a.play().catch(() => { if (duaGenRef.current === gen) { speakArabic(dua.arabic, 0.8, (settings as any).ttsVoice === 'female'); window.setTimeout(finishOne, words * 650); } });
-      } else {
-        speakArabic(dua.arabic, 0.8, (settings as any).ttsVoice === 'female');
-        let i = 0;
-        if (duaTimerRef.current) window.clearInterval(duaTimerRef.current);
-        duaTimerRef.current = window.setInterval(() => {
-          if (duaGenRef.current !== gen) { if (duaTimerRef.current) window.clearInterval(duaTimerRef.current); return; }
-          i++;
-          if (i >= words) { if (duaTimerRef.current) window.clearInterval(duaTimerRef.current); finishOne(); }
-          else setSpeakWord(i);
-        }, 650);
-      }
-    };
-    playOnce();
+    playDua(dua, repeats, (settings as any).ttsVoice === 'female', () => onIncrementAdhkarCount(dua.id, dua.count));
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -423,188 +376,10 @@ export const LibraryView: React.FC<LibraryViewProps> = ({
       )}
 
       {/* ================= HIJRI CALENDAR & RAMADAN MODE ================= */}
-      {subView === 'calendar' && (
-        <div className="qg-enter max-w-3xl mx-auto space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="qg-lib-hero sm:col-span-2 rounded-3xl p-6 border" style={{ borderColor: 'var(--qg-border-strong)' }}>
-              <span className="text-xs font-medium" style={{ color: 'var(--qg-glow)' }}>
-                {strings.hijriCalendar}
-              </span>
-              <h2 className="mt-1 font-display text-4xl font-semibold" style={{ color: 'var(--qg-gold-bright)' }}>
-                {settings.language === 'bn' ? `${bnDigits(hijriToday.day)} ${HIJRI_MONTHS_BN[hijriToday.month - 1]} ${bnDigits(hijriToday.year)} হিজরি` : T("{0} {1} {2} AH", hijriToday.day, T(hijriToday.monthName), hijriToday.year)}
-              </h2>
-              <p className="text-sm mt-1" style={{ color: 'var(--qg-text-muted)' }}>
-                {today.toLocaleDateString(settings.language === 'bn' ? 'bn-BD' : 'en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-              </p>
-            </div>
-            <div className="qg-lib-card rounded-3xl p-6 border space-y-3" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-              <div>
-                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{strings.sehriEnds}</span>
-                <span className="font-mono-num text-xl font-semibold" style={{ color: 'var(--qg-text)' }}>
-                  {formatPrayerHour(prayerTimes.sehriEnd, settings.use24Hour, settings.language)}
-                </span>
-              </div>
-              <div>
-                <span className="text-[11px] block" style={{ color: 'var(--qg-text-subtle)' }}>{strings.iftarTime}</span>
-                <span className="font-mono-num text-xl font-semibold" style={{ color: 'var(--qg-glow)' }}>
-                  {formatPrayerHour(prayerTimes.maghrib, settings.use24Hour, settings.language)}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* 30-Day Ramadan Fasting Tracker */}
-          <div className="qg-lib-card rounded-3xl p-6 border space-y-4" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-            <div className="flex items-center justify-between">
-              <h3 className="font-semibold text-base" style={{ color: 'var(--qg-text)' }}>
-                {settings.language === 'bn' ? 'রমজানের রোজার হিসাব' : T("Ramadan Fasting Tracker")}
-              </h3>
-              <span className="font-mono-num text-xs font-semibold" style={{ color: 'var(--qg-glow)' }}>
-                {settings.language === 'bn' ? `${bnDigits(progress.fastedDays.length)} / ${bnDigits(30)} দিন` : T("{0} / 30 days", progress.fastedDays.length)}
-              </span>
-            </div>
-            <div className="grid grid-cols-6 sm:grid-cols-10 gap-2">
-              {Array.from({ length: 30 }).map((_, i) => {
-                const day = i + 1;
-                const key = `ramadan-${hijriToday.year}-${day}`;
-                const fasted = progress.fastedDays.includes(key);
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic(12);
-                      onToggleFastedDay(key);
-                    }}
-                    className={`qg-lib-day ${fasted ? 'qg-lib-day-fasted' : ''}`}
-                    style={{
-                      backgroundColor: fasted ? 'var(--qg-glow-soft)' : 'var(--qg-surface)',
-                      borderColor: fasted ? 'var(--qg-glow)' : 'var(--qg-border)',
-                      color: fasted ? 'var(--qg-glow)' : 'var(--qg-text-muted)',
-                    }}
-                  >
-                    {fasted ? <Check className="w-4 h-4" /> : settings.language === 'bn' ? bnDigits(day) : day}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
+      {subView === 'calendar' && <RamadanView settings={settings} progress={progress} onToggleFastedDay={onToggleFastedDay} />}
 
       {/* ================= ZAKAT CALCULATOR ================= */}
-      {subView === 'zakat' && (
-        <div className="qg-enter max-w-3xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="qg-lib-card lg:col-span-7 rounded-3xl p-6 border space-y-4" style={{ backgroundColor: 'var(--qg-bg-elevated)', borderColor: 'var(--qg-border)' }}>
-            <h2 className="font-display text-3xl font-semibold" style={{ color: 'var(--qg-text)' }}>
-              {strings.zakatCalculator}
-            </h2>
-            <div className="flex gap-2">
-              {(['gold', 'silver'] as const).map((std) => (
-                <button
-                  key={std}
-                  type="button"
-                  onClick={() => setZakat((z) => ({ ...z, standard: std }))}
-                  className={`qg-lib-chip qg-lib-std ${zakat.standard === std ? 'qg-lib-chip-active' : ''}`}
-                  style={{
-                    borderColor: zakat.standard === std ? 'var(--qg-gold)' : 'var(--qg-border)',
-                    backgroundColor: zakat.standard === std ? 'var(--qg-gold-soft)' : 'transparent',
-                    color: zakat.standard === std ? 'var(--qg-gold)' : 'var(--qg-text-muted)',
-                  }}
-                >
-                  {std === 'gold' ? `${settings.language === 'bn' ? 'সোনা' : T("Gold")} (${settings.language === 'bn' ? bnDigits(GOLD_NISAB_GRAMS) : GOLD_NISAB_GRAMS}g)` : `${settings.language === 'bn' ? 'রুপা' : T("Silver")} (${settings.language === 'bn' ? bnDigits(SILVER_NISAB_GRAMS) : SILVER_NISAB_GRAMS}g)`}
-                </button>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-              {(
-                [
-                  ['cash', settings.language === 'bn' ? 'হাতে নগদ টাকা' : T("Cash on Hand")],
-                  ['bankSavings', settings.language === 'bn' ? 'ব্যাংকে জমানো টাকা' : T("Bank Savings")],
-                  ['goldValue', settings.language === 'bn' ? 'সোনার মূল্য' : T("Gold Value")],
-                  ['silverValue', settings.language === 'bn' ? 'রুপার মূল্য' : T("Silver Value")],
-                  ['investments', settings.language === 'bn' ? 'শেয়ার ও বিনিয়োগ' : T("Shares & Investments")],
-                  ['businessInventory', settings.language === 'bn' ? 'ব্যবসার মালামাল' : T("Business Inventory")],
-                  ['receivables', settings.language === 'bn' ? 'পাওনা টাকা' : T("Money Owed to You")],
-                  ['debtsDue', settings.language === 'bn' ? 'দেনা (শোধ করতে হবে)' : T("Short-Term Debts Due")],
-                ] as const
-              ).map(([field, label]) => (
-                <label key={field} className="space-y-1 block">
-                  <span style={{ color: 'var(--qg-text-muted)' }}>{label}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={zakat[field] || ''}
-                    onChange={(e) => setZakat((z) => ({ ...z, [field]: Number(e.target.value) || 0 }))}
-                    className="qg-lib-input w-full px-3.5 font-mono-num text-sm outline-none"
-                    style={{ borderColor: 'var(--qg-border)', color: 'var(--qg-text)' }}
-                    placeholder="0"
-                  />
-                </label>
-              ))}
-              {(
-                [
-                  ['goldPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম সোনার দাম (৳)' : T("Gold price per gram ($)")],
-                  ['silverPricePerGram', settings.language === 'bn' ? 'প্রতি গ্রাম রুপার দাম (৳)' : T("Silver price per gram ($)")],
-                ] as const
-              ).map(([field, label]) => (
-                <label key={field} className="space-y-1 block">
-                  <span style={{ color: 'var(--qg-gold)' }}>{label}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={zakat[field] || ''}
-                    onChange={(e) => setZakat((z) => ({ ...z, [field]: Number(e.target.value) || 0 }))}
-                    className="qg-lib-input w-full px-3.5 font-mono-num text-sm outline-none"
-                    style={{ borderColor: 'var(--qg-border-strong)', color: 'var(--qg-text)' }}
-                    placeholder="0"
-                  />
-                </label>
-              ))}
-            </div>
-            <p className="text-[11px]" style={{ color: 'var(--qg-text-subtle)' }}>
-              {settings.language === 'bn' ? 'নিসাবের হিসাবের জন্য আজকের বাজারদর বসান।' : T("Enter today’s market price for an accurate Nisab.")}
-            </p>
-          </div>
-
-          <div
-            className="qg-lib-hero lg:col-span-5 rounded-3xl p-6 border flex flex-col justify-between"
-            style={{ borderColor: 'var(--qg-border-strong)' }}
-          >
-            <div className="space-y-4">
-              <span className="text-xs font-medium" style={{ color: 'var(--qg-gold)' }}>
-                {strings.zakatDue}
-              </span>
-              <div className="qg-lib-zakat-amount font-mono-num text-4xl font-bold" style={{ color: zakatResult.isEligible ? 'var(--qg-glow)' : 'var(--qg-text-muted)' }}>
-                {settings.language === 'bn' ? `৳${bnDigits(zakatResult.zakatDue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}` : `$${zakatResult.zakatDue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-              </div>
-              <p className="text-xs" style={{ color: zakatResult.isEligible ? 'var(--qg-glow)' : 'var(--qg-text-muted)' }}>
-                {zakatResult.isEligible
-                  ? settings.language === 'bn' ? 'নিসাব পূর্ণ হয়েছে, যাকাত ফরজ (২.৫%)।' : T("Your net wealth meets or exceeds Nisab. Zakat is obligatory (2.5%).")
-                  : settings.language === 'bn' ? 'নিসাবের নিচে আছে, এখন যাকাত ফরজ নয়।' : T("Below Nisab threshold. Zakat is not currently obligatory.")}
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t space-y-2 text-xs font-mono-num" style={{ borderColor: 'var(--qg-border)' }}>
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'মোট সম্পদ' : T("Total Assets")}</span>
-                <span style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? `৳${bnDigits(zakatResult.totalAssets.toLocaleString('en-IN'))}` : `$${zakatResult.totalAssets.toLocaleString()}`}</span>
-              </div>
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'দেনা বাদ' : T("Debts Deducted")}</span>
-                <span style={{ color: 'var(--qg-text)' }}>-{settings.language === 'bn' ? `৳${bnDigits(zakatResult.deductibleDebts.toLocaleString('en-IN'))}` : `$${zakatResult.deductibleDebts.toLocaleString()}`}</span>
-              </div>
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{settings.language === 'bn' ? 'নিট সম্পদ' : T("Net Wealth")}</span>
-                <span style={{ color: 'var(--qg-gold)' }}>{settings.language === 'bn' ? `৳${bnDigits(zakatResult.netZakatableWealth.toLocaleString('en-IN'))}` : `$${zakatResult.netZakatableWealth.toLocaleString()}`}</span>
-              </div>
-              <div className="flex justify-between">
-                <span style={{ color: 'var(--qg-text-muted)' }}>{strings.nisabThreshold}</span>
-                <span style={{ color: 'var(--qg-text)' }}>{settings.language === 'bn' ? `৳${bnDigits(zakatResult.nisabThreshold.toLocaleString('en-IN'))}` : `$${zakatResult.nisabThreshold.toLocaleString()}`}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {subView === 'zakat' && <ZakatView bn={settings.language === 'bn'} strings={strings} zakat={zakat} setZakat={setZakat} result={zakatResult} />}
     </div>
   );
 };

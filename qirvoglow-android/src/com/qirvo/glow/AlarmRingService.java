@@ -104,6 +104,7 @@ public class AlarmRingService extends Service {
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             player.setDataSource(this, tone);
+            useSpeaker(player);
             player.setLooping(true);
             player.prepare();
             player.start();
@@ -112,6 +113,21 @@ public class AlarmRingService extends Service {
             if (player != null) { player.release(); player = null; }
             return false;
         }
+    }
+
+    /** The alarm is for the person next to the phone: keep it on the phone's own
+     *  speaker even while Bluetooth or earphones are connected (Android 9+). */
+    private void useSpeaker(MediaPlayer mp) {
+        if (Build.VERSION.SDK_INT < 28) return;
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            for (android.media.AudioDeviceInfo d : am.getDevices(android.media.AudioManager.GET_DEVICES_OUTPUTS)) {
+                if (d.getType() == android.media.AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) {
+                    mp.setPreferredDevice(d);
+                    return;
+                }
+            }
+        } catch (Exception ignored) {}
     }
 
     private android.widget.RemoteViews card(String layout, String title, String body, String arabic, String open) {
