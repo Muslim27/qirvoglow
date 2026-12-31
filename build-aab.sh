@@ -39,6 +39,8 @@ javac -encoding UTF-8 -source 11 -target 11 -classpath "$JAR" -d "$OUT/classes" 
   $(find "$OUT/classes" -name '*.class')
 
 (cd "$OUT/module" && unzip -q -o "$OUT/base_module.zip")
+mkdir -p "$OUT/module/manifest"
+mv "$OUT/module/AndroidManifest.xml" "$OUT/module/manifest/AndroidManifest.xml"
 mv "$OUT/module/dex" "$OUT/module/dex_tmp"
 mkdir -p "$OUT/module/dex"
 mv "$OUT/module/dex_tmp"/* "$OUT/module/dex/"
